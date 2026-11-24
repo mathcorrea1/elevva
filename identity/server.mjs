@@ -20,4 +20,4 @@ createServer((req, res) => {
   }
   if (req.method === 'OPTIONS') {res.writeHead(204); res.end(); return;}
   handler(req, res);
-}).listen(Number(process.env.PORT || 3001), '127.0.0.1', () => console.log('Better Auth development identity listening. No credentials logged.'));
+}).listen(Number(process.env.PORT || 3001), process.env.HOST || '127.0.0.1', () => console.log('Eleva identity listening. No credentials logged.'));

@@ -1,0 +1,24 @@
+**/node_modules
+**/.venv
+**/.env
+**/.env.*
+**/*.local.*
+**/*.db*
+**/*.sqlite*
+**/dist*
+**/.expo
+**/tmpcheck
+**/tmpcheck2
+**/.runtime
+**/coverage
+**/.pytest_cache
+**/android
+**/ios
+**/__pycache__
+**/*.log
+.git
+.eleva-local
+TCC Imagens*
+Eleva V2
+**/*.zip
+**/*.pdf

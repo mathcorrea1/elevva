@@ -243,6 +243,7 @@ function Root() {
   const [booting, setBooting] = useState(true);
   const [executing, setExecuting] = useState(false);
   const [error, setError] = useState('');
+  const [noticeIsError, setNoticeIsError] = useState(true);
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -262,6 +263,7 @@ function Root() {
         setAccount(null);
         setExecuting(false);
         scope(null);
+        setNoticeIsError(true);
         setError('Sua sessão expirou. Entre novamente.');
       }),
     [],
@@ -290,16 +292,26 @@ function Root() {
   async function login() {
     setBusy(true);
     setError('');
+    setNoticeIsError(true);
     try {
       if (mode === 'reset') {
         await authRequest('/request-password-reset', {
           email,
           redirectTo: Platform.OS === 'web' ? window.location.origin : 'alfabeta://',
         });
+        setNoticeIsError(false);
         setError('Se houver conta e envio de e-mail configurado, você receberá o link.');
       } else {
-        if (mode === 'register') await betterAuthSession.signUp(name, email, password);
-        else await betterAuthSession.signIn(email, password);
+        if (mode === 'register') {
+          const signed = await betterAuthSession.signUp(name, email, password);
+          if (!signed) {
+            setMode('login');
+            setPassword('');
+            setNoticeIsError(false);
+            setError('Confira seu e-mail para confirmar a conta. Depois, entre com sua senha.');
+            return;
+          }
+        } else await betterAuthSession.signIn(email, password);
         await load();
         setPassword('');
       }
@@ -318,6 +330,7 @@ function Root() {
     try {
       await betterAuthSession.logout();
     } catch {
+      setNoticeIsError(true);
       setError(
         'Sessão local encerrada. O servidor de identidade não confirmou a saída; reconecte para revogar a sessão.',
       );
@@ -413,7 +426,7 @@ function Root() {
               />
             )}
           </Card>
-          {!!error && <Notice text={error} error />}
+          {!!error && <Notice text={error} error={noticeIsError} />}
         </PublicEntry>
       ) : (
         <WorkspaceProvider

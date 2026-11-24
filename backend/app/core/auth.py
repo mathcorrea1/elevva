@@ -49,7 +49,7 @@ def identity(request: Request, db: Session = Depends(session, scope='function'))
         raise HTTPException(401, 'Entre novamente')
     try:
         # Server-side introspection also catches logout/revocation; no JWT cache accepting revoked sessions.
-        response = introspect(config.auth_base_url.rstrip('/') + '/api/auth/get-session',headers)
+        response = introspect((config.auth_internal_url or config.auth_base_url).rstrip('/') + '/api/auth/get-session',headers)
         if response.status_code != 200:
             raise HTTPException(401, 'Sessão inválida')
         result = response.json()

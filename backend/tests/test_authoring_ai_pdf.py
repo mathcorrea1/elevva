@@ -80,7 +80,9 @@ def test_provider_failures_preserve_manual_authoring(client,configured,monkeypat
 def test_generation_validation_timeout_and_privacy(client,configured,monkeypatch):
     bad=proposal();bad['screens'][1]['question']['answer_indices']=[55]
     monkeypatch.setattr(g,'provider',lambda *_:('completed',bad,None,None))
-    assert client.post('/ai/lesson-generations',json=request(),headers=headers('P','invalid')).json()['status']=='invalid_response'
+    rejected=client.post('/ai/lesson-generations',json=request(),headers=headers('P','invalid')).json()
+    assert rejected['status']=='invalid_response'
+    assert rejected['usage']['validation_errors']==[{'code':'invalid answer index'}]
     def timeout(*_):raise httpx.ReadTimeout('technical timeout')
     monkeypatch.setattr(g,'provider',timeout)
     assert client.post('/ai/lesson-generations',json=request(),headers=headers('P','timeout')).json()['status']=='timeout'

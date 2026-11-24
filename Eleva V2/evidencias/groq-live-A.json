@@ -1,0 +1,207 @@
+{
+  "id": "21f0d1e0-06fd-469a-ab6a-eaeb6e8840db",
+  "student_id": "bca07dfd-4dd8-4a43-998c-756f565d31d0",
+  "adult_id": "4UYhiDywJM8kSO5UYKLoqGfzdyM0wrht",
+  "status": "completed",
+  "snapshot": {
+    "schema_version": "2",
+    "evidence": [
+      {
+        "id": "94a755d3-46d1-41ef-b495-0a4b1e982527",
+        "type": "attempt",
+        "assignment_id": "7834637f-0849-4154-92ff-87fcd7144873",
+        "attempt_policy": "submissions_preserved_do_not_average_retries",
+        "content_id": "synthetic-activity-1",
+        "version": 1,
+        "items": [
+          {
+            "id": "letra-a",
+            "kind": "single_legacy",
+            "correct": true,
+            "needs_review": false
+          },
+          {
+            "id": "letra-b",
+            "kind": "single_legacy",
+            "correct": true,
+            "needs_review": false
+          }
+        ]
+      },
+      {
+        "id": "bc509849-ddd5-43b5-a201-550c1b841db9",
+        "type": "attempt",
+        "assignment_id": "2e3c279f-8e52-41c5-8a8a-6c98987115a5",
+        "attempt_policy": "submissions_preserved_do_not_average_retries",
+        "content_id": "synthetic-activity-1",
+        "version": 1,
+        "items": [
+          {
+            "id": "letra-a",
+            "kind": "single_legacy",
+            "correct": true,
+            "needs_review": false
+          },
+          {
+            "id": "letra-b",
+            "kind": "single_legacy",
+            "correct": true,
+            "needs_review": false
+          }
+        ]
+      },
+      {
+        "id": "a8aeecd4-5066-4135-a3b2-96ab64ac2ebc",
+        "type": "assessment",
+        "items": [
+          {
+            "item": "som-inicial",
+            "response": "A"
+          }
+        ],
+        "synthetic": true
+      }
+    ],
+    "technical_test": true,
+    "literacy_levels": {
+      "pre-silabico": "Pré-silábico",
+      "silabico-sem-valor": "Silábico sem valor sonoro",
+      "silabico-com-valor": "Silábico com valor sonoro",
+      "silabico-alfabetico": "Silábico-alfabético",
+      "alfabetico": "Alfabético"
+    },
+    "previous_confirmed_level": null,
+    "rubric": {
+      "id": "synthetic-integration-v1",
+      "approved": false,
+      "scope": "technical_test_only",
+      "rules": "Teste sintético: apenas quando item som-inicial=A e resposta=A sugerir silabico-sem-valor; resposta=B sugerir pre-silabico. Sem correspondência, insuficiência. Não constitui rubrica pedagógica."
+    },
+    "allowed_activities": [
+      {
+        "id": "synthetic-activity-1",
+        "title": "Escolhas de letras — exemplo técnico",
+        "instructions": "Exemplo fictício para testar respostas e salvamento. Não é instrumento pedagógico aprovado."
+      },
+      {
+        "id": "fc27db02-1bb6-56a6-b460-cc9b497ff702",
+        "title": "Descobrindo as letras · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "f3f85de1-4eda-5194-a73e-a6e19b3bcdc5",
+        "title": "Um encontro de sílabas · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "01f93918-8117-55ed-ba0c-5f39c240f768",
+        "title": "Palavras do nosso dia · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "e69ee1a4-13fc-5b2e-a73f-75e7fd622c38",
+        "title": "Como a palavra começa? · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "d14482e0-a2e2-545d-9cea-0e276feac3d9",
+        "title": "As vogais por perto · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "8a2c29b7-7daa-5dc5-834c-3394f10624bf",
+        "title": "Letras e encontros · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "ed73b680-2195-51bc-8f22-8aa1c7c593fb",
+        "title": "Escolhas comparáveis · demonstração técnica",
+        "instructions": "Exemplo sintético: leia a palavra apresentada e escolha a opção correspondente. Conteúdo não validado pedagogicamente."
+      },
+      {
+        "id": "6b83f946-921c-4472-9d37-bd5ecaab1019",
+        "title": "Um novo encontro",
+        "instructions": "Escolha uma opção e confirme sua resposta."
+      },
+      {
+        "id": "9d5086a3-d994-40ff-bc47-2e324fb82a90",
+        "title": "Palavras num barquinho",
+        "instructions": "Escolha uma opção e confirme sua resposta."
+      }
+    ],
+    "sources": [
+      {
+        "id": "synthetic-corpus-v1",
+        "text": "Exemplo inteiramente fictício para teste de integração, sem validade pedagógica."
+      }
+    ]
+  },
+  "snapshot_hash": "ee2c4d4771fe762c984f703728aaac5d5aec2719fb12e67f7eda1148b25162b1",
+  "prompt_version": "e5476ea2f68fb8e161d6b47738d4928624e37bdcaf73178b1cc6757a5f96a416",
+  "model": "openai/gpt-oss-120b",
+  "origin": "live",
+  "result": {
+    "state": "suggestion",
+    "suggested_level": "silabico-sem-valor",
+    "summary": "Com base na única avaliação sintética (item som-inicial = A) a regra da rubrica indica nível silábico sem valor sonoro. A rubrica não é aprovada e o teste é apenas técnico, portanto a sugestão tem validade limitada.",
+    "evidence_ids": [
+      "94a755d3-46d1-41ef-b495-0a4b1e982527",
+      "bc509849-ddd5-43b5-a201-550c1b841db9",
+      "a8aeecd4-5066-4135-a3b2-96ab64ac2ebc"
+    ],
+    "limitations": [
+      "Rubrica não aprovada; uso restrito a teste técnico.",
+      "Dados limitados a um único item de avaliação sintética.",
+      "Nenhum contexto adicional de alfabetização foi fornecido."
+    ],
+    "recommendations": [
+      {
+        "activity_id": "synthetic-activity-1",
+        "reason": "Atividade de escolha de letras permite observar reconhecimento de letras, coerente com nível silábico sem valor sonoro.",
+        "evidence_ids": [
+          "94a755d3-46d1-41ef-b495-0a4b1e982527",
+          "bc509849-ddd5-43b5-a201-550c1b841db9"
+        ],
+        "source_ids": [
+          "synthetic-corpus-v1"
+        ]
+      },
+      {
+        "activity_id": "fc27db02-1bb6-56a6-b460-cc9b497ff702",
+        "reason": "Demo de descoberta de letras reforça a associação inicial de sons, alinhada ao nível sugerido.",
+        "evidence_ids": [
+          "a8aeecd4-5066-4135-a3b2-96ab64ac2ebc"
+        ],
+        "source_ids": [
+          "synthetic-corpus-v1"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "queue_time": 0.248100962,
+    "prompt_tokens": 2394,
+    "prompt_time": 0.108600826,
+    "completion_tokens": 597,
+    "completion_time": 1.241573599,
+    "total_tokens": 2991,
+    "total_time": 1.350174425,
+    "completion_tokens_details": {
+      "reasoning_tokens": 131
+    },
+    "reported_model": "openai/gpt-oss-120b",
+    "completion_id": "chatcmpl-98de890d-7216-4e25-b051-9dd7331188fb",
+    "rate_limits": {
+      "x-ratelimit-remaining-requests": "999",
+      "x-ratelimit-remaining-tokens": "5189"
+    }
+  },
+  "request_id": "req_01m87wcyagen4t5bkbv1kcj3eq",
+  "command_key": "547ef6ff4c1b6e929b5eea477d0139c76632cd97d1a64f9be69576eb139c544e",
+  "reviewed_by": null,
+  "review": null,
+  "reviewed_at": null,
+  "revised_result": null,
+  "review_note": null,
+  "created_at": "2026-11-24T22:56:35.526105+00:00"
+}

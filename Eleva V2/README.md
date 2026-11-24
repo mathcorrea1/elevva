@@ -1,5 +1,7 @@
 # Eleva V2 — documentação e implementação
 
+**Atualização vigente — 24/11/2026:** [Railway, provas reais Groq/Neon e configuração](26-railway-integracoes-reais.md). Railway substitui a direção Oracle conforme pedido atual. Duas análises e duas autorias reais verificadas tecnicamente; PostgreSQL/Better Auth testados em schemas descartáveis. Deploy, e-mail, APK e revisões pedagógica/infantil/Libras continuam pendentes. As indicações históricas de IA live não testada abaixo foram superadas por esses recibos.
+
 **Adendo mais recente — atalhos de IA e Libras:** [registro25](25-atalhos-flutuantes.md), [capturas](evidencias/atalhos-galeria.html) e [recibo](evidencias/atalhos-verificacao.json). Atalhos fixos na área autenticada, IA fora do executor infantil; prova técnica positiva de um trecho curto no VLibras web, sem aprovação linguística/nativa. Frontend atual:33 testes/19 suítes. Cortes anteriores preservam seus resultados históricos.
 
 **Corte vigente da implementação — 19/11/2026:** [experiência integrada, rascunhos, perfis e relatório coletivo corrigido](24-implementacao-ux-integrada.md) · [galeria da aplicação atual](evidencias/ux-final-galeria.html) · [recibo de verificações](evidencias/ux-final-verificacao.json). Este corte supera descrições anteriores de navegação, início centrado em IA e schema legado de quatro níveis. Mantém fontes/prioridades originais e dependências externas explícitas. O TCC que o colega está revisando ainda precisa ser recebido e conferido.

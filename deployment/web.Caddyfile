@@ -1,0 +1,42 @@
+{
+	auto_https off
+	admin off
+}
+:{$PORT:8080} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	handle /__eleva/web-health {
+		respond "eleva-web-ready" 200
+	}
+	handle /api/auth/* {
+		reverse_proxy {$IDENTITY_UPSTREAM} {
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {host}
+			transport http {
+				response_header_timeout 30s
+			}
+		}
+	}
+	handle_path /api/* {
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				response_header_timeout 65s
+			}
+		}
+	}
+	# Third-party translation executes on an isolated public origin only.
+	@isolatedLibras path /libras-frame.html /libras-frame.js /ajuda-publica-libras-frame.html
+	handle @isolatedLibras {
+		respond "Use the isolated public Libras origin." 404
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		header /index.html Cache-Control "no-cache"
+		file_server
+	}
+}

@@ -24,7 +24,7 @@ export type Identity = { id: string; name: string };
 export interface SessionAdapter {
   restore(): Promise<Identity | null>;
   signIn(email: string, password: string): Promise<Identity>;
-  signUp(name: string, email: string, password: string): Promise<Identity>;
+  signUp(name: string, email: string, password: string): Promise<Identity | null>;
   logout(): Promise<void>;
   headers(): Promise<Record<string, string>>;
 }
@@ -75,9 +75,18 @@ export const betterAuthSession: SessionAdapter = {
     return result.user;
   },
   async signUp(name, email, password) {
-    const result = await authRequest('/sign-up/email', { name, email, password });
+    const result = await authRequest('/sign-up/email', {
+      name,
+      email,
+      password,
+      callbackURL:
+        Platform.OS === 'web'
+          ? (typeof window !== 'undefined' && window.location?.origin) || base
+          : 'alfabeta://',
+    });
     generation++;
-    return result.user;
+    // Production requires email verification: an account is not an authenticated session.
+    return result.token === null ? null : result.user;
   },
   async logout() {
     generation++;

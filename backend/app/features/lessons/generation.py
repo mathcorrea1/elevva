@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator, ValidationError
 from sqlalchemy import select, func, update, or_
 from sqlalchemy.orm import Session
 from app.core.auth import identity
@@ -185,7 +185,15 @@ def generate(body:Generate,adult=Depends(identity),db:Session=Depends(session,sc
         row.status=status
     except httpx.TimeoutException:row.status='timeout'
     except httpx.HTTPError:row.status='unavailable'
-    except (ValueError,TypeError,KeyError,IndexError):row.status='invalid_response'
+    except (ValueError,TypeError,KeyError,IndexError) as error:
+        row.status='invalid_response'
+        # Operational diagnostics only: never provider text, input, links or exception bodies.
+        codes = ([{'path':list(e['loc']), 'code':e['type']} for e in error.errors()[:5]]
+                 if isinstance(error,ValidationError) else [{'code':str(error) if str(error) in {
+                     'unsupported mechanic','invalid element','unused answer field','text has options',
+                     'invalid pairs','invalid answer index','single answer length','content has question',
+                     'missing boundaries','wrong activity coverage','unsafe content'} else type(error).__name__}])
+        row.usage={**(row.usage or {}),'validation_errors':codes}
     finally:db.execute(update(m.AIGate).where(m.AIGate.id==1).values(busy=False))
     db.commit()
     return generation_dto(row)

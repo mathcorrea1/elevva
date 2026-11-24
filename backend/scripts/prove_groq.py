@@ -10,7 +10,16 @@ def prove(label, accounts, root):
     signed = httpx.post('http://127.0.0.1:3001/api/auth/sign-in/email', json={'email': account['email'], 'password': account['password']}, timeout=15)
     signed.raise_for_status()
     headers = {'Authorization': 'Bearer ' + signed.json()['token'], 'Idempotency-Key': str(uuid.uuid4())}
-    students = httpx.get('http://127.0.0.1:8100/students', headers=headers).json()
+    try:
+        _prove_signed(label, root, headers)
+    finally:
+        httpx.post('http://127.0.0.1:3001/api/auth/sign-out', headers=headers, json={}, timeout=15)
+
+
+def _prove_signed(label, root, headers):
+    students_response = httpx.get('http://127.0.0.1:8100/students', headers=headers, timeout=15)
+    students_response.raise_for_status()
+    students = students_response.json()
     if len(students) != 1:
         raise SystemExit('Use the isolated full-stack synthetic seed: exactly one student per demo owner.')
     response = httpx.post(f"http://127.0.0.1:8100/students/{students[0]['id']}/analyses", json={'synthetic_instrument': True}, headers=headers, timeout=55)

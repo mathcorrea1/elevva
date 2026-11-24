@@ -1,0 +1,22 @@
+{
+	auto_https off
+	admin off
+}
+:{$PORT:8080} {
+	root * /srv
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	handle /__eleva/public-health {
+		respond "eleva-public-libras-ready" 200
+	}
+	@allowed path /libras-frame.html /libras-frame.js
+	handle @allowed {
+		file_server
+	}
+	handle {
+		respond "Public Libras content only." 404
+	}
+}

@@ -1,13 +1,18 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
+import re
+from urllib.parse import urlsplit
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
     eleva_env: str = 'development'
     database_url: str = 'sqlite:///./eleva-development.db'
+    database_schema: str = 'public'
     auth_base_url: str = ''
+    auth_internal_url: str = ''
+    api_root_path: str = ''
     cors_origins: str = 'http://localhost:8081'
     enable_test_identities: bool = False
     test_identity_secret: str = ''
@@ -24,6 +29,12 @@ class Settings(BaseSettings):
     pedagogical_reviewer_subjects: str = ''
 
     def validate_environment(self):
+        if not re.fullmatch(r'[a-z][a-z0-9_]{0,62}', self.database_schema) or self.database_schema == 'neon_auth':
+            raise RuntimeError('Invalid application database schema')
+        if self.auth_internal_url:
+            internal = urlsplit(self.auth_internal_url)
+            if internal.scheme != 'http' or not internal.hostname or not internal.hostname.endswith('.railway.internal') or internal.username or internal.password or internal.path not in ('', '/') or internal.query or internal.fragment:
+                raise RuntimeError('AUTH_INTERNAL_URL must be a private Railway HTTP service origin')
         if self.eleva_env not in ('development', 'test'):
             trusted_identity = self.auth_base_url.startswith('https://') or self.auth_base_url == 'http://127.0.0.1:3001'
             if self.enable_test_identities or not self.database_url.startswith('postgresql') or not trusted_identity:

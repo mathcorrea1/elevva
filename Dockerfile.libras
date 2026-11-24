@@ -1,0 +1,7 @@
+# Optional public-only translation origin. No app, API, cookies or private assets copied.
+FROM caddy:2.10.2-alpine
+COPY alfabeta/public/libras-frame.html alfabeta/public/libras-frame.js /srv/
+COPY deployment/libras.Caddyfile /etc/caddy/Caddyfile
+ENV PORT=8080
+EXPOSE 8080
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

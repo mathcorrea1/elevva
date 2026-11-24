@@ -1,0 +1,193 @@
+{
+  "id": "cc842d05-0d02-4fd5-bdf0-58daf273aaf8",
+  "student_id": "c9935632-f637-40e3-8d0b-150d5427f190",
+  "adult_id": "witERkwgSj3EgBDdQ3pz2dwRjfBjmZh1",
+  "status": "completed",
+  "snapshot": {
+    "schema_version": "2",
+    "evidence": [
+      {
+        "id": "9953c49e-2486-4a79-9c89-4648d3a1ce68",
+        "type": "attempt",
+        "assignment_id": "c4e7feec-60f7-4246-bcf5-d252153f18e7",
+        "attempt_policy": "submissions_preserved_do_not_average_retries",
+        "content_id": "synthetic-activity-1",
+        "version": 1,
+        "items": [
+          {
+            "id": "letra-a",
+            "kind": "single_legacy",
+            "correct": true,
+            "needs_review": false
+          },
+          {
+            "id": "letra-b",
+            "kind": "single_legacy",
+            "correct": false,
+            "needs_review": false
+          }
+        ]
+      },
+      {
+        "id": "dccbcb9e-e3b5-4bc5-a30a-ae4081d2d1d5",
+        "type": "assessment",
+        "items": [
+          {
+            "item": "som-inicial",
+            "response": "B"
+          }
+        ],
+        "synthetic": true
+      }
+    ],
+    "technical_test": true,
+    "literacy_levels": {
+      "pre-silabico": "Pré-silábico",
+      "silabico-sem-valor": "Silábico sem valor sonoro",
+      "silabico-com-valor": "Silábico com valor sonoro",
+      "silabico-alfabetico": "Silábico-alfabético",
+      "alfabetico": "Alfabético"
+    },
+    "previous_confirmed_level": null,
+    "rubric": {
+      "id": "synthetic-integration-v1",
+      "approved": false,
+      "scope": "technical_test_only",
+      "rules": "Teste sintético: apenas quando item som-inicial=A e resposta=A sugerir silabico-sem-valor; resposta=B sugerir pre-silabico. Sem correspondência, insuficiência. Não constitui rubrica pedagógica."
+    },
+    "allowed_activities": [
+      {
+        "id": "synthetic-activity-1",
+        "title": "Escolhas de letras — exemplo técnico",
+        "instructions": "Exemplo fictício para testar respostas e salvamento. Não é instrumento pedagógico aprovado."
+      },
+      {
+        "id": "fc27db02-1bb6-56a6-b460-cc9b497ff702",
+        "title": "Descobrindo as letras · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "f3f85de1-4eda-5194-a73e-a6e19b3bcdc5",
+        "title": "Um encontro de sílabas · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "01f93918-8117-55ed-ba0c-5f39c240f768",
+        "title": "Palavras do nosso dia · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "e69ee1a4-13fc-5b2e-a73f-75e7fd622c38",
+        "title": "Como a palavra começa? · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "d14482e0-a2e2-545d-9cea-0e276feac3d9",
+        "title": "As vogais por perto · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "8a2c29b7-7daa-5dc5-834c-3394f10624bf",
+        "title": "Letras e encontros · demo",
+        "instructions": "Exemplo sintético para testar escolhas e salvamento. Conteúdo não revisado para uso pedagógico real."
+      },
+      {
+        "id": "ed73b680-2195-51bc-8f22-8aa1c7c593fb",
+        "title": "Escolhas comparáveis · demonstração técnica",
+        "instructions": "Exemplo sintético: leia a palavra apresentada e escolha a opção correspondente. Conteúdo não validado pedagogicamente."
+      },
+      {
+        "id": "6b83f946-921c-4472-9d37-bd5ecaab1019",
+        "title": "Um novo encontro",
+        "instructions": "Escolha uma opção e confirme sua resposta."
+      },
+      {
+        "id": "9d5086a3-d994-40ff-bc47-2e324fb82a90",
+        "title": "Palavras num barquinho",
+        "instructions": "Escolha uma opção e confirme sua resposta."
+      }
+    ],
+    "sources": [
+      {
+        "id": "synthetic-corpus-v1",
+        "text": "Exemplo inteiramente fictício para teste de integração, sem validade pedagógica."
+      }
+    ]
+  },
+  "snapshot_hash": "1cd0a6559fa5d24f2ab4cca06241b28f58ad2b19b0b4db5fa7fede9f5a0d08ff",
+  "prompt_version": "e5476ea2f68fb8e161d6b47738d4928624e37bdcaf73178b1cc6757a5f96a416",
+  "model": "openai/gpt-oss-120b",
+  "origin": "live",
+  "result": {
+    "state": "suggestion",
+    "suggested_level": "pre-silabico",
+    "summary": "Com base na resposta ao item \"som-inicial\" (resposta B) e nas regras da rubrica sintética, o nível sugerido é pré-silábico.",
+    "evidence_ids": [
+      "9953c49e-2486-4a79-9c89-4648d3a1ce68",
+      "dccbcb9e-e3b5-4bc5-a30a-ae4081d2d1d5"
+    ],
+    "limitations": [
+      "Rubrica não aprovada; uso restrito a teste técnico.",
+      "Dados limitados a um único item de avaliação.",
+      "Resultado não possui validade pedagógica."
+    ],
+    "recommendations": [
+      {
+        "activity_id": "synthetic-activity-1",
+        "reason": "Atividade de escolha de letras relacionada ao conteúdo já apresentado.",
+        "evidence_ids": [
+          "9953c49e-2486-4a79-9c89-4648d3a1ce68"
+        ],
+        "source_ids": [
+          "synthetic-corpus-v1"
+        ]
+      },
+      {
+        "activity_id": "fc27db02-1bb6-56a6-b460-cc9b497ff702",
+        "reason": "Demo que reforça a identificação de sons iniciais de palavras.",
+        "evidence_ids": [
+          "dccbcb9e-e3b5-4bc5-a30a-ae4081d2d1d5"
+        ],
+        "source_ids": [
+          "synthetic-corpus-v1"
+        ]
+      },
+      {
+        "activity_id": "f3f85de1-4eda-5194-a73e-a6e19b3bcdc5",
+        "reason": "Atividade de encontros silábicos para prática adicional.",
+        "evidence_ids": [
+          "dccbcb9e-e3b5-4bc5-a30a-ae4081d2d1d5"
+        ],
+        "source_ids": [
+          "synthetic-corpus-v1"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "queue_time": 0.209476423,
+    "prompt_tokens": 2247,
+    "prompt_time": 0.094626344,
+    "completion_tokens": 588,
+    "completion_time": 1.225919296,
+    "total_tokens": 2835,
+    "total_time": 1.32054564,
+    "completion_tokens_details": {
+      "reasoning_tokens": 94
+    },
+    "reported_model": "openai/gpt-oss-120b",
+    "completion_id": "chatcmpl-6a96c2c2-667e-4e45-9047-939b38d25175",
+    "rate_limits": {
+      "x-ratelimit-remaining-requests": "999",
+      "x-ratelimit-remaining-tokens": "5509"
+    }
+  },
+  "request_id": "req_01m87wfy3hee29a33fa9reqy9v",
+  "command_key": "e1b581b772aa0a05e62dba53d8f80b97247a327a0190d6627402150dea88187a",
+  "reviewed_by": null,
+  "review": null,
+  "reviewed_at": null,
+  "revised_result": null,
+  "review_note": null,
+  "created_at": "2026-11-24T22:58:13.507977+00:00"
+}

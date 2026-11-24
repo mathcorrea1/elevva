@@ -1,0 +1,16 @@
+{
+  "scope": "temporary loopback gateway, synthetic existing adult, SQLite services",
+  "checks": {
+    "web": true,
+    "api": true,
+    "anonymous_session": true,
+    "isolated_/libras-frame.html": true,
+    "isolated_/libras-frame.js": true,
+    "isolated_/ajuda-publica-libras-frame.html": true,
+    "login_cookie": true,
+    "cookie_api": true,
+    "logout": true
+  },
+  "docker_image_built": false,
+  "preview_public_urls": "non-routable compilation placeholders, not final URLs"
+}

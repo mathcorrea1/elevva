@@ -1,0 +1,16 @@
+{
+  "scope": "synthetic integration in disposable Neon schemas",
+  "checks": [
+    "Full Alembic chain and real Better Auth PostgreSQL migrations",
+    "Four real Better Auth accounts and FastAPI session introspection using Neon",
+    "Isolation, explicit recipient grants, forbidden invitation acceptance, retry without duplication",
+    "Assessment, response, completion validation and report calculated from persisted events",
+    "Reopened PostgreSQL connections preserve progress; revocation and logout immediately block access; AI failure preserves core",
+    "Existing neon_auth schema untouched"
+  ],
+  "hosting": "temporary local development identity/API; PostgreSQL hosted by Neon",
+  "groq_live": false,
+  "email_sent": false,
+  "cleanup": true,
+  "passed": true
+}

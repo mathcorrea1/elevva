@@ -11,6 +11,12 @@ def make_engine(url, **options):
     if url.startswith('postgresql://'):
         url = url.replace('postgresql://', 'postgresql+psycopg://', 1)
     engine = create_engine(url, connect_args={'check_same_thread': False} if url.startswith('sqlite') else {}, pool_pre_ping=True, **options)
+    if engine.dialect.name == 'postgresql' and settings().database_schema != 'public':
+        @event.listens_for(engine, 'begin')
+        def postgres_schema(connection):
+            # Transaction-local for Neon/PgBouncer: no reliance on session state surviving pooling.
+            schema = settings().database_schema  # Validated identifier, never request input.
+            connection.exec_driver_sql(f'SET LOCAL search_path TO "{schema}"')
     if url.startswith('sqlite'):
         @event.listens_for(engine, 'connect')
         def sqlite_integrity(connection, _):

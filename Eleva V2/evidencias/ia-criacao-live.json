@@ -1,0 +1,64 @@
+{
+  "scope": "technical synthetic adult-operated authoring, not pedagogical validation",
+  "calls": [
+    {
+      "id": "f78d169c-aada-4f6f-bfd4-2941dd490cad",
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m87wpsn8e6c9q1wfc99bejdv",
+      "prompt_version": "836d748210c02d9fc531dec02f16c5a3d59d91344be6a6da66e3c25df0bc7439",
+      "created_at": "2026-11-24T23:01:58.461966+00:00",
+      "usage": {
+        "queue_time": 0.212717859,
+        "prompt_tokens": 1243,
+        "prompt_time": 0.05510751,
+        "completion_tokens": 1073,
+        "completion_time": 2.22960728,
+        "total_tokens": 2316,
+        "total_time": 2.2847147899999998,
+        "completion_tokens_details": {
+          "reasoning_tokens": 168
+        },
+        "reported_model": "openai/gpt-oss-120b",
+        "completion_id": "chatcmpl-ba2962ad-da20-4b5b-a7f3-bd17a852025c",
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-remaining-tokens": "6169"
+        }
+      },
+      "title": "Atividades de Alfabetização – Palavras de Animais",
+      "result_sha256": "dca36ad1881fc696bcb954c520b9b7c4b3b0cad2230fbaaf8066298666d1878f"
+    },
+    {
+      "id": "a14af61a-b899-4232-9d24-90892de7dad1",
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m87wrr4eeapvs9btb18jnc0h",
+      "prompt_version": "836d748210c02d9fc531dec02f16c5a3d59d91344be6a6da66e3c25df0bc7439",
+      "created_at": "2026-11-24T23:03:02.386040+00:00",
+      "usage": {
+        "queue_time": 0.2649552,
+        "prompt_tokens": 1249,
+        "prompt_time": 0.124390909,
+        "completion_tokens": 1062,
+        "completion_time": 2.243153989,
+        "total_tokens": 2311,
+        "total_time": 2.3675448980000002,
+        "completion_tokens_details": {
+          "reasoning_tokens": 56
+        },
+        "reported_model": "openai/gpt-oss-120b",
+        "completion_id": "chatcmpl-fd92a08d-8b42-490b-b71d-8921947b04b1",
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "997",
+          "x-ratelimit-remaining-tokens": "5678"
+        }
+      },
+      "title": "Atividades de Ordenação de Sílabas e Reconhecimento de Palavras – Tema Jardim",
+      "result_sha256": "74c63178f25ba4519ddacf7050060f28b9ff98ddb3df30cffe275da5693c42ba"
+    }
+  ],
+  "distinct_outputs": true
+}
