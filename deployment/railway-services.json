@@ -1,0 +1,45 @@
+{
+  "configuration": "Railway dashboard settings; legacy Config as Code is not used",
+  "services": {
+    "web": {
+      "rootDirectory": "/",
+      "builder": "DOCKERFILE",
+      "dockerfilePath": "Dockerfile",
+      "healthcheckPath": "/__eleva/web-health",
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 3,
+      "publicPort": 8080,
+      "variablesTemplate": "deployment/.env.web.example"
+    },
+    "api": {
+      "rootDirectory": "/backend",
+      "builder": "DOCKERFILE",
+      "dockerfilePath": "Dockerfile",
+      "preDeployCommand": "alembic upgrade head",
+      "healthcheckPath": "/health/ready",
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 3,
+      "privatePort": 8100,
+      "variablesTemplate": "deployment/.env.api.example"
+    },
+    "identity": {
+      "rootDirectory": "/identity",
+      "builder": "DOCKERFILE",
+      "dockerfilePath": "Dockerfile",
+      "preDeployCommand": "node migrate-postgres.mjs --apply",
+      "healthcheckPath": "/__eleva/health",
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 3,
+      "privatePort": 3001,
+      "variablesTemplate": "deployment/.env.identity.example"
+    }
+  },
+  "optionalPublicLibras": {
+    "rootDirectory": "/",
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "Dockerfile.libras",
+    "healthcheckPath": "/__eleva/public-health",
+    "publicPort": 8080,
+    "containsPrivateServices": false
+  }
+}

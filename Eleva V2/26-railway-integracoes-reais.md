@@ -1,5 +1,9 @@
 # Railway e integrações reais — 24/11/2026
 
+**Correção após acesso ao painel:** serviços novos não podem adotar o Config as Code legado; os arquivos `railway.toml` deixam de ser lidos em 01/12/2026. A configuração vigente é feita em **Settings de cada serviço**, conforme [valores reproduzíveis](../deployment/railway-services.json). Os quatro TOML criados anteriormente foram removidos, sem Config File Path configurado. As referências a esses arquivos no procedimento inicial abaixo são históricas e não devem ser preenchidas. Fonte: [migração oficial do Railway](https://docs.railway.com/infrastructure-as-code).
+
+No painel: web/raiz `/`, API/raiz `/backend`, identidade/raiz `/identity`, todos com builder Dockerfile, healthchecks e comandos de pré-deploy descritos no JSON. Portas8080/8100/3001. Variáveis separadas por serviço, nunca compartilhadas em um único Raw Editor. O domínio gerado foi `https://web-production-56933b0d.up.railway.app`; disponibilidade será registrada após teste, não é presumida pela existência do domínio.
+
 Este registro atualiza o estado técnico dos registros18–25. Preserva prioridades do TCC, D03 (revisão pedagógica), D15 (termos/liberação para menores) e produção/revisão de vídeos em Libras. Uma chave de API não substitui essas validações.
 
 ## Resultados verificados
