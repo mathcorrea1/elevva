@@ -1,5 +1,7 @@
 # Abrir e testar o Eleva
 
+**29/11/2026:** [retomada e próximo passo](Eleva%20V2/27-retomada-e-fechamento.md). Web/API/identidade/Libras estão online; confirmação e recuperação do proprietário testadas. Acesso público com a senha definida pelo usuário. Os acessos fictícios locais abaixo continuam locais. Perfil APK preparado em `alfabeta/eas.json`, ainda sem build/instalação.
+
 **24/11/2026:** [Railway e integrações reais](Eleva%20V2/26-railway-integracoes-reais.md). Arquivos privados para Variables → RAW Editor em `.eleva-local/railway/`. Groq e PostgreSQL reais testados com dados sintéticos; deploy/e-mail/APK pendentes. Os comandos locais abaixo continuam usando SQLite protegido, com os dados de revisão preservados.
 
 **Atalhos fixos atualizados:** Libras e IA estão no canto inferior direito da área autenticada; IA abre a área existente. No executor infantil permanece só Libras. [Capturas atuais](Eleva%20V2/evidencias/atalhos-galeria.html) · [prova e limites do VLibras web](Eleva%20V2/25-atalhos-flutuantes.md). Login continua sem esses atalhos.

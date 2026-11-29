@@ -1,0 +1,40 @@
+{
+  "scope": "adult-operated real Railway integrations; no student data submitted",
+  "checks": {
+    "verified_adult_login": true,
+    "deployed_prompt_matches_workspace": true,
+    "completed_live_generation": true,
+    "complete_lesson_sequence": true,
+    "requested_mechanics": true,
+    "human_review_required": true,
+    "original_profession_restored": true,
+    "logout_revokes_session": true
+  },
+  "authoring": {
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m8m2emvte0cr26sn3g8ezj00",
+    "prompt_version": "bfcd012eec42abc56ccb5218e8aa5259bd57ace4363aaeeac38a38d88de2a9ad",
+    "created_at": "2026-11-29T16:33:15.348474+00:00",
+    "usage": {
+      "queue_time": 0.082770715,
+      "prompt_tokens": 1419,
+      "prompt_time": 0.058136468,
+      "completion_tokens": 890,
+      "completion_time": 1.861581336,
+      "total_tokens": 2309,
+      "total_time": 1.919717804,
+      "completion_tokens_details": {
+        "reasoning_tokens": 53
+      },
+      "reported_model": "openai/gpt-oss-120b",
+      "completion_id": "chatcmpl-dec496ff-b719-495b-948a-1d584a2ff85a",
+      "rate_limits": {
+        "x-ratelimit-remaining-requests": "999",
+        "x-ratelimit-remaining-tokens": "6432"
+      }
+    }
+  },
+  "published": false
+}

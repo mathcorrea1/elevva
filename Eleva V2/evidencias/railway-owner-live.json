@@ -1,0 +1,41 @@
+{
+  "scope": "adult-operated real Railway integrations, no student data submitted",
+  "checks": {
+    "verified_login": true,
+    "remote_live_generation": false,
+    "automatic_publication": false,
+    "original_profession_restored": true,
+    "logout_revokes_session": true
+  },
+  "mail_delivery": "owner confirmed verification link; server login succeeded",
+  "authoring": {
+    "status": "invalid_response",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m8m25pfdedvsct0vkte3qbq4",
+    "created_at": "2026-11-29T16:28:22.050746+00:00",
+    "usage": {
+      "queue_time": 0.091238627,
+      "prompt_tokens": 1255,
+      "prompt_time": 0.052956028,
+      "completion_tokens": 889,
+      "completion_time": 1.858821196,
+      "total_tokens": 2144,
+      "total_time": 1.9117772240000002,
+      "completion_tokens_details": {
+        "reasoning_tokens": 81
+      },
+      "reported_model": "openai/gpt-oss-120b",
+      "completion_id": "chatcmpl-2baad74f-3ecc-4573-b001-9c5e89d7fbac",
+      "rate_limits": {
+        "x-ratelimit-remaining-requests": "999",
+        "x-ratelimit-remaining-tokens": "6615"
+      },
+      "validation_errors": [
+        {
+          "code": "missing boundaries"
+        }
+      ]
+    }
+  }
+}

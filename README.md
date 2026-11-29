@@ -1,5 +1,7 @@
 # Eleva
 
+**29/11/2026:** [estado vigente e pendências de fechamento](Eleva%20V2/27-retomada-e-fechamento.md). [Aplicativo online](https://web-production-56933b0d.up.railway.app), login/recuperação reais, Groq testado no Railway e VLibras web em origem isolada. APK, carga remota completa e revisões humanas permanecem pendentes.
+
 **24/11/2026:** [Railway, configuração privada e testes reais de Groq/Neon](Eleva%20V2/26-railway-integracoes-reais.md). Duas análises e duas criações de aulas por IA verificadas com dados sintéticos. Persistência/isolamento testados no PostgreSQL real em schemas descartáveis. Deploy Railway, entrega de e-mail e APK ainda aguardam configuração/validação. Este registro atualiza os estados históricos abaixo.
 
 Aplicativo educacional de alfabetização e acompanhamento. React Native/Expo/TypeScript em `alfabeta/`, API FastAPI em `backend/` e identidade Better Auth em `identity/`.

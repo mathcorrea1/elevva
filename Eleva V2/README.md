@@ -1,5 +1,7 @@
 # Eleva V2 — documentação e implementação
 
+**Estado vigente — 29/11/2026:** [retomada e fechamento](27-retomada-e-fechamento.md). Serviços Railway online, confirmação/recuperação reais, autoria Groq v2 validada no servidor hospedado, tradução VLibras web real e novo registro fictício persistido pela interface. APK/carga remota completa e revisões humanas ainda pendentes. Esta atualização prevalece sobre os estados históricos abaixo.
+
 **Atualização vigente — 24/11/2026:** [Railway, provas reais Groq/Neon e configuração](26-railway-integracoes-reais.md). Railway substitui a direção Oracle conforme pedido atual. Duas análises e duas autorias reais verificadas tecnicamente; PostgreSQL/Better Auth testados em schemas descartáveis. Deploy, e-mail, APK e revisões pedagógica/infantil/Libras continuam pendentes. As indicações históricas de IA live não testada abaixo foram superadas por esses recibos.
 
 **Adendo mais recente — atalhos de IA e Libras:** [registro25](25-atalhos-flutuantes.md), [capturas](evidencias/atalhos-galeria.html) e [recibo](evidencias/atalhos-verificacao.json). Atalhos fixos na área autenticada, IA fora do executor infantil; prova técnica positiva de um trecho curto no VLibras web, sem aprovação linguística/nativa. Frontend atual:33 testes/19 suítes. Cortes anteriores preservam seus resultados históricos.

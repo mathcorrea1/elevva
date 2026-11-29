@@ -1,0 +1,54 @@
+{
+  "checked_at": "2026-11-29T16:46:13.363600+00:00",
+  "public_app": "https://web-production-56933b0d.up.railway.app",
+  "public_libras": "https://libras-production-5dd07dab.up.railway.app",
+  "health_http_status": {
+    "web": 200,
+    "api": 200,
+    "identity": 200,
+    "libras": 200,
+    "public_libras_has_no_identity": 404
+  },
+  "manual_web_checks": {
+    "verified_adult_login": true,
+    "student_created_via_form": true,
+    "student_recovered_after_reload": true,
+    "adult_observation_persisted": true,
+    "report_observations": 1,
+    "report_completed_tasks": 0,
+    "report_confirmed_level": null,
+    "fictional_student_only": true,
+    "mobile_web_viewport": 390,
+    "mobile_web_document_width": 390,
+    "dark_high_contrast_font_150_persisted": true,
+    "original_preferences_restored": true,
+    "libras_consented_fragment": "Bom dia",
+    "libras_translation_http_status": 200,
+    "libras_avatar_visible": true,
+    "widget_absent_from_private_document": true,
+    "public_frame_cannot_read_parent": true,
+    "escape_closes_dialog_and_restores_focus": true,
+    "ui_logout_clears_password": true
+  },
+  "automated_checks": {
+    "backend_tests": 88,
+    "frontend_tests": 38,
+    "frontend_suites": 20,
+    "identity_transport_tests_previous": 3,
+    "typecheck": true,
+    "lint": true,
+    "web_export": true,
+    "android_javascript_export": true,
+    "configured_server_secrets_found_in_checked_exports": false
+  },
+  "not_completed": [
+    "APK generated and installed",
+    "Android TalkBack and native acceptance",
+    "reviewed Libras videos",
+    "pedagogical instrument/corpus approval D03",
+    "real-child provider terms/release D15",
+    "full remote demo seed with separate actors and classrooms",
+    "verified sender domain for email to different users",
+    "rotation of external provider credentials exposed previously"
+  ]
+}

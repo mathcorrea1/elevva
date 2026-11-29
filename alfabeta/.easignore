@@ -1,0 +1,39 @@
+# Frontend source and native projects stay included. No private runtime files.
+**/node_modules/
+**/.git/
+**/.expo/
+**/.venv/
+**/.env
+**/.env.*
+**/*.local.*
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+!**/android/app/debug.keystore
+**/.eleva-local/
+**/backend/
+**/identity/
+**/Eleva V2/
+**/Eleva-para-Codex/
+**/TCC Imagens/
+**/*.zip
+**/*.pdf
+**/dist/
+**/dist-android/
+**/dist-railway-preview/
+**/coverage/
+**/tmpcheck/
+**/tmpcheck2/
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/.cxx/
+**/android/app/.cxx/
+**/android/local.properties
+**/*.log
