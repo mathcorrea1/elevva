@@ -1,4 +1,10 @@
-# Frontend source and native projects stay included. No private runtime files.
+# EAS archives the Git root of this monorepo, not just alfabeta/.
+# Allow only the mobile project and this upload policy.
+/*
+!/alfabeta
+!/alfabeta/**
+!/.easignore
+
 **/node_modules/
 **/.git/
 **/.expo/
@@ -17,11 +23,7 @@
 **/*.keystore
 !**/android/app/debug.keystore
 **/.eleva-local/
-**/backend/
-**/identity/
-**/Eleva V2/
 **/Eleva-para-Codex/
-**/TCC Imagens/
 **/*.zip
 **/*.pdf
 **/dist/
