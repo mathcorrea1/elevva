@@ -21,6 +21,33 @@ export function expireSession() {
   expiryListeners.forEach((listener) => listener());
 }
 export type Identity = { id: string; name: string };
+export class AuthError extends Error {
+  constructor(public code: string, message: string) {
+    super(message);
+    this.name = 'AuthError';
+  }
+}
+export const verificationCallbackURL = () =>
+  Platform.OS === 'web'
+    ? ((typeof window !== 'undefined' && window.location?.origin) || base) + '/?flow=verify-email'
+    : 'alfabeta://';
+export function verificationLinkNotice(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.searchParams.get('flow') !== 'verify-email') return null;
+    const code = parsed.searchParams.get('error');
+    if (code === 'TOKEN_EXPIRED')
+      return 'O link de confirmação expirou. Solicite um novo link abaixo.';
+    if (code === 'INVALID_TOKEN')
+      return 'Não foi possível confirmar esse link. Solicite um novo e-mail e use o link mais recente.';
+  } catch {
+    // Only known provider codes produce a message; never display arbitrary URL content.
+  }
+  return null;
+}
+export async function resendVerification(email: string) {
+  await authRequest('/send-verification-email', { email, callbackURL: verificationCallbackURL() });
+}
 export interface SessionAdapter {
   restore(): Promise<Identity | null>;
   signIn(email: string, password: string): Promise<Identity>;
@@ -46,7 +73,15 @@ export async function authRequest(path: string, data?: object) {
       ...(data ? { body: JSON.stringify(data) } : {}),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || 'Não foi possível autenticar.');
+    if (!response.ok) {
+      const code = typeof result.code === 'string' ? result.code : '';
+      const message = code === 'EMAIL_NOT_VERIFIED'
+        ? 'Confirme seu e-mail antes de entrar. Você pode solicitar um novo link abaixo.'
+        : code === 'INVALID_EMAIL_OR_PASSWORD'
+          ? 'E-mail ou senha inválidos. Confira os dados e tente novamente.'
+          : result.message || 'Não foi possível autenticar.';
+      throw new AuthError(code, message);
+    }
     const token = response.headers.get('set-auth-token') || result.token;
     if (Platform.OS !== 'web' && token) {
       nativeToken = token;
@@ -79,10 +114,7 @@ export const betterAuthSession: SessionAdapter = {
       name,
       email,
       password,
-      callbackURL:
-        Platform.OS === 'web'
-          ? (typeof window !== 'undefined' && window.location?.origin) || base
-          : 'alfabeta://',
+      callbackURL: verificationCallbackURL(),
     });
     generation++;
     // Production requires email verification: an account is not an authenticated session.

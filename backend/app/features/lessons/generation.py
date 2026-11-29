@@ -67,6 +67,15 @@ class GeneratedScreen(Strict):
     text: str = Field(max_length=1500)
     question: GeneratedQuestion | None
 
+class GeneratedText(Strict):
+    title: str = Field(min_length=2, max_length=160)
+    text: str = Field(min_length=2, max_length=1500)
+
+class GeneratedActivity(Strict):
+    title: str = Field(min_length=2, max_length=160)
+    text: str = Field(max_length=1500)
+    question: GeneratedQuestion
+
 class Proposal(Strict):
     refusal: bool
     title: str = Field(min_length=2, max_length=120)
@@ -75,15 +84,22 @@ class Proposal(Strict):
     skills: list[str] = Field(min_length=1, max_length=10)
     audience: str = Field(max_length=500)
     adaptations: str = Field(max_length=1000)
-    screens: list[GeneratedScreen] = Field(max_length=8)
+    introduction: GeneratedText
+    activities: list[GeneratedActivity] = Field(max_length=6)
+    conclusion: GeneratedText
     warnings: list[str] = Field(min_length=1, max_length=8)
 
 def validated_proposal(value, request):
     parsed = Proposal.model_validate(value)
     if parsed.refusal:
         return None
+    # Presentation order is deterministic. The model supplies separately required
+    # content sections; no missing pedagogical text or answers are invented here.
+    ordered = [GeneratedScreen(type='text', question=None, **parsed.introduction.model_dump()),
+               *(GeneratedScreen(type='activity', **activity.model_dump()) for activity in parsed.activities),
+               GeneratedScreen(type='completion', question=None, **parsed.conclusion.model_dump())]
     screens = []
-    for index, s in enumerate(parsed.screens):
+    for index, s in enumerate(ordered):
         question = None
         if s.type == 'activity':
             q = s.question
@@ -133,7 +149,10 @@ def owned(db,adult,gid):
 
 def provider(request,instruction):
     try:
-        return asyncio.run(ai._provider_request(request,instruction,Proposal.model_json_schema(),'eleva_lesson',settings().ai_lesson_max_completion_tokens))
+        schema = Proposal.model_json_schema()
+        schema['$defs']['GeneratedQuestion']['properties']['kind']['enum'] = request['mechanics']
+        schema['properties']['activities']['maxItems'] = request['activity_count']
+        return asyncio.run(ai._provider_request(request,instruction,schema,'eleva_lesson',settings().ai_lesson_max_completion_tokens))
     except TimeoutError:raise httpx.ReadTimeout('AI total deadline exceeded')
 
 @router.get('/ai/lesson-generations')

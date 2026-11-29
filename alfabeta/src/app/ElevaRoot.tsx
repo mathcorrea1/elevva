@@ -12,7 +12,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { Card, Copy, Action, Field, Notice, Loading } from '@/shared/ui';
 import { ThemeProvider, useTheme } from '@/shared/theme/ThemeProvider';
-import { betterAuthSession, authRequest } from '@/features/auth/session';
+import {
+  betterAuthSession, authRequest, AuthError, resendVerification, verificationLinkNotice,
+} from '@/features/auth/session';
 import { repository } from '@/shared/http/repository';
 import {
   StudentScreen,
@@ -244,11 +246,21 @@ function Root() {
   const [executing, setExecuting] = useState(false);
   const [error, setError] = useState('');
   const [noticeIsError, setNoticeIsError] = useState(true);
+  const [verificationPending, setVerificationPending] = useState(false);
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const notice = verificationLinkNotice(window.location.href);
+    if (notice) {
+      setError(notice);
+      setNoticeIsError(true);
+      setVerificationPending(true);
+    }
+  }, []);
   useEffect(() => {
     setExecuting(false);
     setActiveTab('Inicio');
@@ -293,6 +305,7 @@ function Root() {
     setBusy(true);
     setError('');
     setNoticeIsError(true);
+    setVerificationPending(false);
     try {
       if (mode === 'reset') {
         await authRequest('/request-password-reset', {
@@ -308,6 +321,7 @@ function Root() {
             setMode('login');
             setPassword('');
             setNoticeIsError(false);
+            setVerificationPending(true);
             setError('Confira seu e-mail para confirmar a conta. Depois, entre com sua senha.');
             return;
           }
@@ -316,6 +330,21 @@ function Root() {
         setPassword('');
       }
     } catch (e) {
+      if (e instanceof AuthError && e.code === 'EMAIL_NOT_VERIFIED') setVerificationPending(true);
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function sendConfirmation() {
+    setBusy(true);
+    setError('');
+    try {
+      await resendVerification(email.trim());
+      setNoticeIsError(false);
+      setError('Se houver uma conta aguardando confirmação, enviaremos um novo link. Confira também o spam e use o e-mail mais recente.');
+    } catch (e) {
+      setNoticeIsError(true);
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -415,6 +444,7 @@ function Root() {
               onPress={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
                 setError('');
+                setVerificationPending(false);
               }}
             />
             {mode === 'login' && (
@@ -423,6 +453,15 @@ function Root() {
                 quiet
                 title="Esqueci minha senha"
                 onPress={() => setMode('reset')}
+              />
+            )}
+            {mode === 'login' && verificationPending && (
+              <Action
+                secondary
+                quiet
+                title="Reenviar confirmação de e-mail"
+                disabled={busy || !email.trim()}
+                onPress={() => void sendConfirmation()}
               />
             )}
           </Card>

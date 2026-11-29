@@ -16,14 +16,14 @@ def request():
 def proposal(title='Animais e palavras'):
     return {'refusal':False,'title':title,'description':'Proposta sintética para teste de integração.','objective':'Explorar palavras familiares.',
             'skills':['Reconhecimento de palavras'],'audience':'Grupo de aprendizagem','adaptations':'Instruções curtas.',
-            'warnings':['Revisão pedagógica necessária.'], 'screens':[
-                {'type':'text','title':'Vamos explorar','text':'Observe as palavras com atenção.','question':None},
-                {'type':'activity','title':'Uma descoberta','text':'','question':{
+            'warnings':['Revisão pedagógica necessária.'],
+            'introduction':{'title':'Vamos explorar','text':'Observe as palavras com atenção.'},
+            'activities':[{'title':'Uma descoberta','text':'','question':{
                     'kind':'single','prompt':'Qual palavra nomeia um animal?','skill':'Reconhecimento de palavras','instruction':'Escolha uma opção.',
                     'options':['GATO','MESA'],'targets':[],'answer_indices':[0],'accepted_answers':[],
                     'feedback_correct':'Você encontrou!','feedback_incorrect':'Observe outra vez.','hint':'Pense em um animal do cotidiano.',
-                    'reading_allowed':False,'ignore_accents':False}},
-                {'type':'completion','title':'Até a próxima','text':'Você concluiu esta aula.','question':None}]}
+                    'reading_allowed':False,'ignore_accents':False}}],
+            'conclusion':{'title':'Até a próxima','text':'Você concluiu esta aula.'}}
 
 @pytest.fixture
 def configured(monkeypatch):
@@ -78,7 +78,7 @@ def test_provider_failures_preserve_manual_authoring(client,configured,monkeypat
     assert client.get('/lessons',headers=headers('P')).json()['total']==0
 
 def test_generation_validation_timeout_and_privacy(client,configured,monkeypatch):
-    bad=proposal();bad['screens'][1]['question']['answer_indices']=[55]
+    bad=proposal();bad['activities'][0]['question']['answer_indices']=[55]
     monkeypatch.setattr(g,'provider',lambda *_:('completed',bad,None,None))
     rejected=client.post('/ai/lesson-generations',json=request(),headers=headers('P','invalid')).json()
     assert rejected['status']=='invalid_response'
@@ -119,12 +119,28 @@ def test_strict_schema_has_no_optional_object_properties():
     ('text',[],[],[],['casa','CASA'],['casa','CASA']),
 ])
 def test_ai_proposals_compile_to_all_real_executor_mechanics(kind,options,targets,indices,answers,expected):
-    output=proposal();question=output['screens'][1]['question']
+    output=proposal();question=output['activities'][0]['question']
     question.update(kind=kind,options=options,targets=targets,answer_indices=indices,accepted_answers=answers)
     body=request();body['mechanics']=[kind]
     result=g.validated_proposal(output,g.Generate.model_validate(body))
     assert result['lesson']['screens'][1]['question']['answer']==expected
     assert result['lesson']['visibility']=='private' and result['review_required'] is True
+
+def test_generated_sections_produce_a_complete_ordered_private_lesson():
+    value=proposal()
+    result=g.validated_proposal(value,g.Generate.model_validate(request()))
+    screens=result['lesson']['screens']
+    assert [screen['type'] for screen in screens]==['text','activity','completion']
+    assert screens[0]['text']==value['introduction']['text']
+    assert screens[-1]['text']==value['conclusion']['text']
+    for missing in ('introduction','conclusion'):
+        incomplete=copy.deepcopy(value);del incomplete[missing]
+        with pytest.raises(ValueError):g.validated_proposal(incomplete,g.Generate.model_validate(request()))
+    incomplete=copy.deepcopy(value);incomplete['activities']=[]
+    with pytest.raises(ValueError,match='wrong activity coverage'):
+        g.validated_proposal(incomplete,g.Generate.model_validate(request()))
+    refused=copy.deepcopy(incomplete);refused['refusal']=True
+    assert g.validated_proposal(refused,g.Generate.model_validate(request())) is None
 
 def decoded_streams(binary):
     result=b''

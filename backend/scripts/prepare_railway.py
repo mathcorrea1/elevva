@@ -39,7 +39,7 @@ def main():
                      'DATABASE_EXPECTED_NAME': db.path.strip('/'), 'BETTER_AUTH_SECRET': secret,
                      'BETTER_AUTH_URL': web_url, 'TRUSTED_ORIGINS': web_url + ',alfabeta://',
                      'RESEND_API_KEY': identity.get('RESEND_API_KEY', ''),
-                     'MAIL_FROM': identity.get('MAIL_FROM') or identity.get('SMTP_FROM') or ''},
+                     'MAIL_FROM': identity.get('MAIL_FROM') or identity.get('SMTP_FROM') or existing.get('MAIL_FROM') or ''},
     }
     for service, values in overrides.items():
         target = output / (service + '.env')
