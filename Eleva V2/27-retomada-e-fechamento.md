@@ -1,5 +1,7 @@
 # Retomada e fechamento — 29/11/2026
 
+**Continuação Android:** o [registro28](28-apk-expo.md) acompanha o vínculo Expo, a primeira build interna e o resultado do artefato. As referências abaixo a “nenhuma build solicitada” descrevem o corte anterior à autenticação Expo, não o estado posterior.
+
 Este é o estado vigente, posterior ao registro26. Diferencia código, integração real, teste executado e validação pendente. Os IDs e prioridades acadêmicas permanecem inalterados.
 
 ## Onde paramos e o que foi concluído

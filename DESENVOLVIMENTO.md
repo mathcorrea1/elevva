@@ -1,6 +1,8 @@
 # Abrir e testar o Eleva
 
-**29/11/2026:** [retomada e próximo passo](Eleva%20V2/27-retomada-e-fechamento.md). Web/API/identidade/Libras estão online; confirmação e recuperação do proprietário testadas. Acesso público com a senha definida pelo usuário. Os acessos fictícios locais abaixo continuam locais. Perfil APK preparado em `alfabeta/eas.json`, ainda sem build/instalação.
+**APK gerado — 29/11/2026:** [download e aceite Android](Eleva%20V2/28-apk-expo.md). Primeira build Expo concluída e inspecionada, ligada ao Railway; cópia em `APK/Elevva-1.0.0-preview.apk`, fora do Git. Não precisa de Expo Go ou Metro. Instalação e aceite em aparelho continuam pendentes.
+
+**Retomada de29/11/2026, anterior à build:** [registro27](Eleva%20V2/27-retomada-e-fechamento.md). Web/API/identidade/Libras online; confirmação e recuperação do proprietário testadas. Acesso público com a senha definida pelo usuário. Os acessos fictícios locais abaixo continuam locais. O resultado do APK está no registro28 acima.
 
 **24/11/2026:** [Railway e integrações reais](Eleva%20V2/26-railway-integracoes-reais.md). Arquivos privados para Variables → RAW Editor em `.eleva-local/railway/`. Groq e PostgreSQL reais testados com dados sintéticos; deploy/e-mail/APK pendentes. Os comandos locais abaixo continuam usando SQLite protegido, com os dados de revisão preservados.
 
@@ -187,15 +189,21 @@ Ajuda pública: `/ajuda-libras.html`. VLibras fica isolado de dados privados, de
 
 ## Android e hospedagem final
 
-Exportar JavaScript Android não gera APK. A montagem foi tentada e parou porque Java/JAVA_HOME não estão disponíveis; SDK/adb também não foram encontrados. Para montar localmente, preparar JDK17 e Android SDK compatíveis com esta versão, conforme [React Native0.79](https://reactnative.dev/docs/0.79/set-up-your-environment). Não foram instalados Android Studio/JDK/SDK neste computador durante a tarefa.
+A hospedagem vigente é **Railway**, com web/Caddy, FastAPI, Better Auth e serviço público de Libras separados, usando PostgreSQL **Neon** e IA **Groq**. O aplicativo público é https://web-production-56933b0d.up.railway.app. O computador atual é somente desenvolvimento; não hospeda a solução. Ver configuração reproduzível em `deployment/railway-services.json` e estado de aceite em [registro27](Eleva%20V2/27-retomada-e-fechamento.md).
 
-Antes do APK da banca, configurar `.env.local` com URLs **HTTPS acessíveis ao celular**, fora deste computador. Rodar `npm run check:release-env`: o teste rejeita os atuais localhost de desenvolvimento. Ele não testa disponibilidade remota. Quando ambiente e configuração estiverem prontos:
+O projeto Expo existente `@eleva-student/eleva-student` foi vinculado em `alfabeta/app.json`. A raiz do código permanece `alfabeta/`; slug/owner Expo não renomeiam o pacote Android `com.elevva` nem o esquema `alfabeta://`.
+
+Para gerar **APK interno**, a partir de `alfabeta/`, com sua conta Expo autenticada:
 
 ```powershell
-npm run check:release-env
-.\android\gradlew.bat -p android assembleRelease
+npx eas-cli@27.11.0 login
+npx eas-cli@27.11.0 build --platform android --profile preview
 ```
 
-A configuração de assinatura herdada ainda precisa ser revisada para o artefato de distribuição; não publicar o aplicativo com chave de desenvolvimento. Instalar o APK resultante no Android e validar navegação, restauração de sessão, autorização, TalkBack, fonte do sistema, rotação, TTS, rede e falhas. iOS exige validação própria em ambiente adequado.
+O perfil `preview` usa URLs HTTPS reais em `eas.json`, sem depender de Metro, com assinatura gerenciada remota e `android.buildType=apk`. A configuração `.env.local` de desenvolvimento continua local; não precisa redirecioná-la para produção. Não aceitar upgrade pago automaticamente. A política de upload é **`.easignore` na raiz Git do monorepo**, pois o EAS arquiva essa raiz. O arquivo permite apenas os fontes móveis e exclui credenciais, bancos, documentação e serviços de servidor. Nunca incluir `.eleva-local/` no Git/upload.
 
-Topologia final continua simples: web/APK → FastAPI + processo Better Auth na mesma VM elegível → PostgreSQL Neon; FastAPI → Groq. Recomenda-se mesmo domínio HTTPS para web e rotas de API/identidade, com proxy e processos de loopback. Oracle/VM, DNS/HTTPS, SMTP e plano/cotas não foram provisionados. O computador atual é apenas ambiente temporário de desenvolvimento.
+A primeira build terminou em29/11/2026: [build Expo](https://expo.dev/accounts/eleva-student/projects/eleva-student/builds/192e1f0d-0001-432e-9b90-fc2fce6a170d), [inspeção e instalação](Eleva%20V2/28-apk-expo.md). APK gerado não é evidência de instalação. Nenhuma publicação em loja foi solicitada. Manter a mesma credencial de assinatura para atualizações; o Gradle local herdado usa chave debug e não deve ser usado para distribuição como se tivesse a assinatura EAS.
+
+Não foram instalados Android Studio/JDK/SDK neste computador. Exportar JavaScript Android não gera APK. Build local exige JDK17/SDK compatíveis, configuração própria de assinatura e URLs acessíveis ao celular; ver [React Native0.79](https://reactnative.dev/docs/0.79/set-up-your-environment).
+
+Depois da montagem, instalar no Android e validar login, reabertura, logout/troca de conta, autorização, retomada de aula, TalkBack, fonte do sistema, rotação, leitura PT-BR, rede e falhas. VLibras nativo/WebView e vídeos revisados não estão concluídos; a flag nativa segue desabilitada. iOS exige validação própria em ambiente adequado.
