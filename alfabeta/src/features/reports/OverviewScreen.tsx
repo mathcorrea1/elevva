@@ -20,7 +20,7 @@ import type { ScreenProps } from '@/app/routes';
 type Filters = { student_id: string; level: string; skill: string; support: string };
 const empty: Filters = { student_id: '', level: '', skill: '', support: '' };
 export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
-  const { value, update, profession } = useWorkspace();
+  const { value, update, journey } = useWorkspace();
   const { colors } = useTheme();
   const [filters, setFilters] = useState(empty);
   const [draft, setDraft] = useState(empty);
@@ -30,7 +30,7 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
   const [section, setSection] = useState('summary');
   const [method, setMethod] = useState(false);
   const searchQuery = useDebounced(search);
-  const teacher = profession === 'teacher';
+  const teacher = journey !== 'guardian';
   useEffect(() => {
     setFilters(empty);
     setDraft(empty);

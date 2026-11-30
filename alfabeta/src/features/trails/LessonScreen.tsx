@@ -41,11 +41,17 @@ export function LessonScreen({ route, navigation }: ScreenProps<'Lesson'>) {
           <QuickAccessibility />
           {data.data?.journey.assessment_required && (
             <Card>
-              <Copy>Antes da primeira aula, registre a avaliação inicial.</Copy>
-              <Action
-                title="Registrar avaliação"
-                onPress={() => navigation.navigate('Assessment', { student })}
-              />
+              <Copy>
+                {student.role === 'learner'
+                  ? 'Seu professor ou responsável vai preparar seu ponto de partida.'
+                  : 'Antes da primeira aula, registre a avaliação inicial.'}
+              </Copy>
+              {student.role !== 'learner' && (
+                <Action
+                  title="Registrar avaliação"
+                  onPress={() => navigation.navigate('Assessment', { student })}
+                />
+              )}
             </Card>
           )}
           {task && (

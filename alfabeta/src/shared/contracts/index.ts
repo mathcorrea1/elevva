@@ -1,7 +1,7 @@
 export type Student = {
   id: string;
   name: string;
-  role: 'owner' | 'guardian' | 'teacher';
+  role: 'owner' | 'guardian' | 'teacher' | 'learner';
   supports: string[];
   confirmed_level: string | null;
   version: number;

@@ -4,7 +4,7 @@ const student = z
     id: z.string(),
     name: z.string(),
     version: z.number().int().positive(),
-    role: z.enum(['owner', 'guardian', 'teacher']),
+    role: z.enum(['owner', 'guardian', 'teacher', 'learner']),
     supports: z.array(z.string()),
     confirmed_level: z.string().nullable(),
   })

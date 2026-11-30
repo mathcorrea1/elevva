@@ -3,6 +3,7 @@ import nodemailer from 'nodemailer';
 // Tokens, message bodies and provider responses must never be logged.
 export function createMailer(env = process.env, fetcher = fetch) {
   const transport = env.EMAIL_TRANSPORT || (env.SMTP_HOST ? 'smtp' : '');
+  if (transport === 'disabled' && env.NODE_ENV === 'development') return null;
   const from = env.MAIL_FROM || env.SMTP_FROM;
   if (transport && !['resend', 'smtp'].includes(transport)) throw new Error('Unknown EMAIL_TRANSPORT');
   if (transport === 'resend' && env.RESEND_API_KEY && from) {

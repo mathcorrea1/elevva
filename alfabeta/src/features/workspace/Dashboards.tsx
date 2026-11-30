@@ -1,7 +1,8 @@
 import { View, Text } from 'react-native';
-import { BookOpen, Users, Route, Plus } from 'lucide-react-native';
+import { BookOpen, Users, Route, Plus, ChartColumn } from 'lucide-react-native';
 import { Page, Card, Copy, Action } from '@/shared/ui';
-import { Mascot, MenuRow, SectionTitle } from '@/shared/ui/learning';
+import { Mascot, MenuRow, SectionTitle, Badge } from '@/shared/ui/learning';
+import { ManagerHome } from './ManagerHome';
 import { ScreenTitle } from '@/shared/ui/presentation';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import { useResource } from '@/shared/data/hooks';
@@ -42,53 +43,61 @@ export function Initial({ name, size = 52 }: { name: string; size?: number }) {
   );
 }
 export function DashboardScreen(props: ScreenProps<'Home'>) {
-  const { profession } = useWorkspace();
-  return profession === 'teacher' ? <TeacherHome {...props} /> : <GuardianHome {...props} />;
+  const { journey } = useWorkspace();
+  return journey === 'manager' ? (
+    <ManagerHome {...props} />
+  ) : journey === 'teacher' ? (
+    <TeacherHome {...props} />
+  ) : (
+    <GuardianHome {...props} />
+  );
 }
 function GuardianHome({ navigation }: ScreenProps<'Home'>) {
   const { colors, preferences } = useTheme();
-  const { update } = useWorkspace();
-  const me = useResource<{ display_name: string }>('/me');
+  const { update, displayName } = useWorkspace();
   const students = useResource<PageResult<Student>>('/students-page?limit=4');
   return (
     <Page>
+      <Badge text="ESPAÇO DO RESPONSÁVEL" />
       <ScreenTitle
-        title={'Olá, ' + (me.data?.display_name.split(' ')[0] || 'vamos aprender') + '.'}
+        title={displayName ? 'Olá, ' + displayName.split(' ')[0] + '.' : 'Seu acompanhamento'}
         subtitle="Juntos em cada descoberta."
       />
-      <View style={{ backgroundColor: colors.hero, borderRadius: 28, padding: 24, gap: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1, gap: 8 }}>
-            <Text
-              style={{
-                color: colors.onHero,
-                fontFamily: tokens.fontHeading,
-                fontSize: 25 * preferences.font_scale,
-                lineHeight: 33 * preferences.font_scale,
-              }}
-            >
-              Um novo caminho para aprender.
-            </Text>
-            <Text
-              style={{
-                color: colors.heroMuted,
-                fontFamily: tokens.fontFamily,
-                fontSize: 14 * preferences.font_scale,
-                lineHeight: 22 * preferences.font_scale,
-              }}
-            >
-              A Lumi acompanha vocês, uma descoberta por vez.
-            </Text>
+      {students.data?.items.length === 0 && (
+        <View style={{ backgroundColor: colors.hero, borderRadius: 28, padding: 24, gap: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1, gap: 8 }}>
+              <Text
+                style={{
+                  color: colors.onHero,
+                  fontFamily: tokens.fontHeading,
+                  fontSize: 25 * preferences.font_scale,
+                  lineHeight: 33 * preferences.font_scale,
+                }}
+              >
+                Um novo caminho para aprender.
+              </Text>
+              <Text
+                style={{
+                  color: colors.heroMuted,
+                  fontFamily: tokens.fontFamily,
+                  fontSize: 14 * preferences.font_scale,
+                  lineHeight: 22 * preferences.font_scale,
+                }}
+              >
+                O Lumi acompanha vocês, uma descoberta por vez.
+              </Text>
+            </View>
+            <Mascot size={84} />
           </View>
-          <Mascot size={84} />
+          <Action
+            secondary
+            icon={Route}
+            title="Explorar trilhas"
+            onPress={() => navigation.navigate('Trails')}
+          />
         </View>
-        <Action
-          secondary
-          icon={Route}
-          title="Explorar trilhas"
-          onPress={() => navigation.navigate('Trails')}
-        />
-      </View>
+      )}
       <SectionTitle title="Quem vamos acompanhar?" />
       <LoadState resource={students} />
       {students.data?.items.map((student) => (
@@ -125,6 +134,12 @@ function GuardianHome({ navigation }: ScreenProps<'Home'>) {
           onPress={() => navigation.navigate('Children')}
         />
       )}
+      <MenuRow
+        icon={ChartColumn}
+        title="Acompanhar os resultados"
+        detail="Histórico e relatórios dos estudantes vinculados"
+        onPress={() => navigation.navigate('Reports')}
+      />
       <MenuRow
         icon={BookOpen}
         title="Ideias e orientações"

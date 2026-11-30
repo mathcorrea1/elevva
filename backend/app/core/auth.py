@@ -29,6 +29,8 @@ def introspect(url, headers):
 def identity(request: Request, db: Session = Depends(session, scope='function')) -> Adult:
     config = settings()
     bearer = request.headers.get('authorization', '')
+    if bearer.lower().startswith('bearer learner.') or (not bearer and request.cookies.get('eleva_learner')):
+        raise HTTPException(401, 'O acesso do estudante não autoriza operações de adulto.')
     # No development identity is accepted unless the server explicitly enables it.
     if config.enable_test_identities and bearer.startswith('Bearer test.'):
         try:

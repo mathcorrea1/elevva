@@ -38,7 +38,7 @@ class Profile(Input):
 
 
 class Preferences(Input):
-    theme: Literal['system', 'light', 'dark'] = 'system'
+    theme: Literal['system', 'light', 'dark'] = 'light'
     contrast: bool = False
     font_scale: Literal[1, 1.25, 1.5] = 1
     read_enabled: bool = True

@@ -15,7 +15,8 @@ def test_overview_scope_comparison_and_filters(client,review_db):
     groups=[g for g in body['comparable_groups'] if g['skill']=='Localizar palavra apresentada · demo']
     assert len(groups)==3 and all(g['responses']==2 and g['students']==2 for g in groups)
     assert client.get(query,headers=headers('Q')).status_code==404
-    assert client.get(query,headers=headers('A')).status_code==403
+    # Occupation is not authorization; inaccessible institutional resources stay hidden.
+    assert client.get(query,headers=headers('A')).status_code==404
     family=client.get('/reports/overview',headers=headers()).json()
     assert all(s['name'].split(' ')[0] not in ('Caio','Bia') for s in family['students'])
     filtered=client.get(query+'&student_id='+data['students']['lia']+'&skill=Localizar%20palavra%20apresentada%20%C2%B7%20demo',headers=headers('P')).json()

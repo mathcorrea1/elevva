@@ -9,6 +9,7 @@ import {
   Fingerprint,
   School,
   Sparkles,
+  Users,
 } from 'lucide-react-native';
 import { useResource } from '@/shared/data/hooks';
 import { useWorkspace } from '@/app/Workspace';
@@ -20,12 +21,10 @@ import { Initial } from '@/features/workspace/Dashboards';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { ProfileCard } from './ProfileCard';
 import type { ScreenProps } from '@/app/routes';
+import { journeyLabels } from '@/features/onboarding/journeys';
 export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
-  const { logout, profession, profileChanged } = useWorkspace();
+  const { logout, journey, changeJourney, profileChanged } = useWorkspace();
   const data = useResource<{ id: string; display_name: string; profession: string }>('/me');
-  const schools = useResource<{ can_manage: boolean }[]>(
-    profession === 'teacher' ? '/schools' : null,
-  );
   const [edit, setEdit] = useState(false);
   const [help, setHelp] = useState(false);
   const [invites, setInvites] = useState(false);
@@ -54,24 +53,17 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
           <Initial name={data.data?.display_name || 'E'} size={64} />
           <View style={{ flex: 1, gap: 8 }}>
             <Copy heading>{data.data?.display_name || 'Sua conta'}</Copy>
-            <Badge
-              text={
-                profession === 'teacher'
-                  ? schools.data?.some((s) => s.can_manage)
-                    ? 'Professor · gestão escolar'
-                    : 'Professor'
-                  : 'Responsável'
-              }
-            />
+            <Badge text={journeyLabels[journey]} />
           </View>
         </View>
-        <Action
-          secondary
-          icon={Pencil}
-          title="Editar perfil e contexto"
-          onPress={() => setEdit(true)}
-        />
+        <Action secondary icon={Pencil} title="Editar meu nome" onPress={() => setEdit(true)} />
       </Card>
+      <MenuRow
+        icon={Users}
+        title="Trocar espaço de uso"
+        detail="Responsável, professor ou gestão autorizada"
+        onPress={changeJourney}
+      />
       <ShortcutGrid
         items={[
           {
@@ -88,7 +80,7 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
           },
         ]}
       />
-      {profession === 'teacher' && (
+      {(journey === 'teacher' || journey === 'manager') && (
         <>
           <MenuRow
             icon={School}
@@ -96,12 +88,14 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
             detail="Contextos, equipe e matrículas"
             onPress={() => navigation.navigate('Schools')}
           />
-          <MenuRow
-            icon={BookOpen}
-            title="Minha biblioteca de aulas"
-            detail="Autoria e conteúdo compartilhado"
-            onPress={() => navigation.navigate('LessonLibrary')}
-          />
+          {journey === 'teacher' && (
+            <MenuRow
+              icon={BookOpen}
+              title="Minha biblioteca de aulas"
+              detail="Autoria e conteúdo compartilhado"
+              onPress={() => navigation.navigate('LessonLibrary')}
+            />
+          )}
         </>
       )}
       <MenuRow

@@ -155,6 +155,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 secondary
                 icon={BookOpen}
                 title="Usar e organizar aula"
+                accessibilityLabel={'Usar e organizar aula: ' + l.title}
                 onPress={() => {
                   setSelected(l);
                   setSharing(false);

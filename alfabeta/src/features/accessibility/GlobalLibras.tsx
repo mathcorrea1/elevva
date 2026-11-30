@@ -1,30 +1,20 @@
 import React, { useMemo, useState, useCallback, useRef, useEffect } from 'react';
-import { View, Platform, Linking } from 'react-native';
+import { View, Platform, Linking, useWindowDimensions } from 'react-native';
 import { Hand, RotateCcw } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
-import { Action, Copy, Field, Notice } from '@/shared/ui';
+import { Action, Copy, Notice } from '@/shared/ui';
 import { Sheet } from '@/shared/ui/Sheet';
 import { Badge, Pills } from '@/shared/ui/learning';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { allowedFragment, isolatedFrameURL } from './translation';
+import { isolatedFrameURL } from './translation';
 import { Libras } from './Libras';
 import { LibrasContext as Context } from './libras-context';
-import type { Fragment } from './libras-context';
-
-const help: Record<string, string> = {
-  navigation:
-    'Bem-vindo ao Elevva. Início apresenta seus próximos passos. Em Trilhas, escolha um caminho e continue suas aulas. Perfil reúne sua conta e as configurações. Voltar retorna à tela anterior sem encerrar sua conta.',
-  lessons:
-    'Cada aula tem uma tela por vez. Use anterior e próxima para navegar. Quando houver uma atividade, escolha sua resposta e confirme. Para continuar depois, use pausar. Confira se o progresso foi salvo antes de sair.',
-  reports:
-    'Relatórios mostram os registros de aprendizagem no período escolhido. Tarefas concluídas são diferentes de tentativas. Itens aguardando revisão ainda não contam como erro ou acerto. O nível é informado pelo professor.',
-  settings:
-    'Em configurações, escolha aparência clara, escura ou do sistema. Alto contraste pode ser ativado separadamente. Você pode ampliar o texto, mostrar a leitura das instruções e reduzir movimentos.',
-};
+import { publicLibrasHelp as help, isPublicLibrasHelp } from './libras-help';
 export function LibrasProvider({ children }: React.PropsWithChildren) {
   const { colors, dark, preferences, preferenceOwner } = useTheme();
+  const { height } = useWindowDimensions();
+  const learner = preferenceOwner?.startsWith('learner:');
   const [visible, setVisible] = useState(false);
-  const [fragment, setFragment] = useState<Fragment | null>(null);
   const [topic, setTopic] = useState('navigation');
   const [text, setText] = useState(help.navigation);
   const [consent, setConsent] = useState(false);
@@ -32,24 +22,19 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
   const [failed, setFailed] = useState('');
   const frame = useRef<HTMLIFrameElement>(null);
   const nativeFrame = useRef<WebView>(null);
-  const register = useCallback((value: Fragment) => setFragment(value), []);
-  const clear = useCallback(
-    (owner: string) => setFragment((old) => (old?.owner === owner ? null : old)),
-    [],
-  );
   const open = useCallback(() => {
     setVisible(true);
     setFrameURL('');
     setFailed('');
     setConsent(false);
-    setTopic(fragment ? 'content' : 'navigation');
-    setText(fragment?.text || help.navigation);
-  }, [fragment]);
-  const context = useMemo(() => ({ open, register, clear }), [open, register, clear]);
+    setTopic(learner ? 'learner' : 'navigation');
+    setText(learner ? help.learner : help.navigation);
+  }, [learner]);
+  const context = useMemo(() => ({ open }), [open]);
   const nativeEnabled =
     Platform.OS !== 'web' && process.env.EXPO_PUBLIC_LIBRAS_WEBVIEW_ENABLED === 'true';
   function send() {
-    if (!frameURL) return;
+    if (!frameURL || !consent || !isPublicLibrasHelp(text)) return;
     const data = {
       type: 'elevva-libras-fragment',
       text,
@@ -66,7 +51,7 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
       );
   }
   function translate() {
-    if (!frameURL) return;
+    if (!frameURL || !consent || !isPublicLibrasHelp(text)) return;
     if (Platform.OS === 'web')
       frame.current?.contentWindow?.postMessage(
         { type: 'elevva-libras-translate' },
@@ -80,10 +65,14 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
   useEffect(() => {
     setVisible(false);
     setFrameURL('');
-    setFragment(null);
+    setConsent(false);
   }, [preferenceOwner]);
   function start() {
     setFailed('');
+    if (!consent || !isPublicLibrasHelp(text)) {
+      setFailed('Selecione uma instrução pública e autorize a tradução.');
+      return;
+    }
     try {
       const configured =
         process.env.EXPO_PUBLIC_LIBRAS_FRAME_URL ||
@@ -144,7 +133,7 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
             </Copy>
             <View
               style={{
-                height: 480,
+                height: Math.max(300, Math.min(480, height * 0.55)),
                 minHeight: 300,
                 borderColor: colors.border,
                 borderWidth: 1,
@@ -168,6 +157,11 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
                   source={{ uri: frameURL }}
                   onLoadEnd={send}
                   javaScriptEnabled
+                  mixedContentMode="never"
+                  allowFileAccess={false}
+                  allowFileAccessFromFileURLs={false}
+                  allowUniversalAccessFromFileURLs={false}
+                  setSupportMultipleWindows={false}
                   sharedCookiesEnabled={false}
                   thirdPartyCookiesEnabled={false}
                   incognito
@@ -190,36 +184,26 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
         ) : (
           <>
             <Copy>
-              Escolha um trecho para o apoio automático. A navegação e sua aula permanecem abertas.
+              Escolha uma instrução pública para o apoio automático. Sua aula permanece aberta.
             </Copy>
             <Pills
               value={topic}
               options={[
-                { value: 'navigation', label: 'Navegação' },
+                { value: learner ? 'learner' : 'navigation', label: 'Navegação' },
                 { value: 'lessons', label: 'Aulas' },
-                { value: 'reports', label: 'Relatórios' },
+                ...(!learner ? [{ value: 'reports', label: 'Relatórios' }] : []),
                 { value: 'settings', label: 'Configurações' },
-                ...(fragment ? [{ value: 'content', label: 'Conteúdo desta aula' }] : []),
               ]}
               onChange={(value) => {
                 setTopic(value);
-                setText(value === 'content' ? fragment?.text || '' : help[value]);
+                setText(help[value]);
                 setConsent(false);
               }}
             />
-            <Field
-              label="Trecho para traduzir"
-              value={text}
-              onChangeText={(value) => {
-                setText(value);
-                setConsent(false);
-              }}
-              multiline
-              maxLength={1800}
-            />
+            <Copy>{text}</Copy>
             <Copy muted size="caption">
-              Somente este trecho será enviado ao serviço externo. Não inclua nomes de estudantes,
-              avaliações, informações clínicas ou outros dados privados.
+              Somente esta instrução pública será enviada ao serviço externo. Aulas privadas,
+              respostas, perfis e relatórios não são enviados ao VLibras.
             </Copy>
             <Action
               secondary
@@ -229,11 +213,11 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
             />
             {Platform.OS === 'web' || nativeEnabled ? (
               <>
-                {nativeEnabled && <Badge text="WEBVIEW · VALIDAÇÃO NO APARELHO PENDENTE" />}
+                {nativeEnabled && <Badge text="APOIO AUTOMÁTICO · REQUER INTERNET" />}
                 <Action
                   icon={Hand}
                   title="Abrir tradução do trecho"
-                  disabled={!consent || !allowedFragment(text)}
+                  disabled={!consent || !isPublicLibrasHelp(text)}
                   onPress={start}
                 />
                 {!!failed && <Notice error text={failed} />}

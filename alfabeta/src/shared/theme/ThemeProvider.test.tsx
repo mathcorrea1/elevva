@@ -3,6 +3,8 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 import { ThemeProvider, palette, useTheme } from './ThemeProvider';
 import { Field, Action } from '@/shared/ui';
 import { useState } from 'react';
+import { Text } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
   setItem: jest.fn(async () => undefined),
@@ -61,4 +63,33 @@ test('appearance update keeps the mounted input and form value', async () => {
   fireEvent.changeText(view.getByLabelText('Nome'), 'Lia fictícia');
   fireEvent.press(view.getByRole('button', { name: 'Tema' }));
   expect(view.getByLabelText('Nome').props.value).toBe('Lia fictícia');
+});
+
+function PreferenceProbe() {
+  const t = useTheme();
+  return <Text>{t.preferences.theme + ':' + (t.dark ? 'dark' : 'light')}</Text>;
+}
+test('first installation starts light; a saved dark preference survives re-opening', async () => {
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
+  const fresh = render(
+    <ThemeProvider>
+      <PreferenceProbe />
+    </ThemeProvider>,
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(fresh.getByText('light:light')).toBeTruthy();
+  fresh.unmount();
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify({ theme: 'dark' }));
+  const returning = render(
+    <ThemeProvider>
+      <PreferenceProbe />
+    </ThemeProvider>,
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(returning.getByText('dark:dark')).toBeTruthy();
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
 });

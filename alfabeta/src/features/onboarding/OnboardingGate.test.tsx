@@ -3,6 +3,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import { OnboardingGate, replayOnboarding } from './OnboardingGate';
+import { EntryIntentProvider } from './EntryIntent';
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
   setItem: jest.fn(async () => undefined),
@@ -13,9 +14,11 @@ jest.mock('react-native-safe-area-context', () => ({
 test('onboarding completion persists; replay keeps the application mounted', async () => {
   const view = render(
     <ThemeProvider>
-      <OnboardingGate>
-        <Text>Área da conta</Text>
-      </OnboardingGate>
+      <EntryIntentProvider>
+        <OnboardingGate>
+          <Text>Área da conta</Text>
+        </OnboardingGate>
+      </EntryIntentProvider>
     </ThemeProvider>,
   );
   await act(async () => {
@@ -25,11 +28,15 @@ test('onboarding completion persists; replay keeps the application mounted', asy
   fireEvent.press(view.getByRole('button', { name: 'Continuar →' }));
   fireEvent.press(view.getByRole('button', { name: 'Continuar →' }));
   fireEvent.press(view.getByRole('button', { name: 'Vamos começar' }));
+  expect(view.getByText('Como vamos começar?')).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Sou professor' }));
   expect(view.getByText('Área da conta')).toBeTruthy();
   expect(AsyncStorage.setItem).toHaveBeenCalledWith('eleva.onboarding.v1', 'done');
+  expect(AsyncStorage.setItem).toHaveBeenCalledWith('eleva.entry-intent.v1', 'teacher');
   act(() => replayOnboarding());
   expect(view.queryByText('Área da conta')).toBeNull();
   expect(view.getByText('Área da conta', { includeHiddenElements: true })).toBeTruthy();
   fireEvent.press(view.getByRole('button', { name: 'Pular apresentação' }));
+  fireEvent.press(view.getByRole('button', { name: 'Sou responsável' }));
   expect(view.getByText('Área da conta')).toBeTruthy();
 });

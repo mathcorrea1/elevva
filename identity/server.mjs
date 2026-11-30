@@ -7,7 +7,8 @@ createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/__eleva/health') {
     res.writeHead(200, {'Content-Type': 'application/json'});
     res.end(JSON.stringify({service: 'eleva-identity', environment: process.env.NODE_ENV,
-      database: process.env.DATABASE_URL ? 'postgresql' : 'sqlite'}));
+      database: process.env.DATABASE_URL ? 'postgresql' : 'sqlite',
+      email_transport: process.env.EMAIL_TRANSPORT || (process.env.SMTP_HOST ? 'smtp' : 'unconfigured')}));
     return;
   }
   const origin = req.headers.origin;

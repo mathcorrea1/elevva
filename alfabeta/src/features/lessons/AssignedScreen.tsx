@@ -41,6 +41,7 @@ export function AssignedScreen({ route, navigation }: ScreenProps<'AssignedLesso
           <Copy muted>Versão {a.version}. Seu progresso fica salvo nesta atribuição.</Copy>
           {!a.completed_at && (
             <Action
+              accessibilityLabel={'Abrir aula: ' + a.title}
               title={
                 a.latest_result && !a.latest_result.passed
                   ? a.latest_result.pending_review
@@ -59,7 +60,7 @@ export function AssignedScreen({ route, navigation }: ScreenProps<'AssignedLesso
             />
           )}
           {!!a.block_reason && <Notice text={a.block_reason} />}
-          {a.completed_at && (
+          {a.completed_at && student.role !== 'learner' && (
             <Action
               secondary
               title="Ver resultados no relatório"

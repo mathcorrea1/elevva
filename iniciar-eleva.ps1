@@ -1,8 +1,9 @@
 [CmdletBinding()]
-param([switch]$SemSeed)
+param([switch]$SemSeed, [switch]$Demo)
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
+if ($Demo) { $env:AI_ALLOW_SYNTHETIC = 'true' }
 $workspace = $PSScriptRoot
 $runtimeDir = Join-Path $workspace '.eleva-local'
 New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
@@ -48,6 +49,12 @@ function Read-Health([string]$url) {
 function Start-ElevaService([string]$name, [int]$port, [string]$url, [string]$marker, [string]$directory, [string]$program, [string[]]$arguments) {
   $healthy = Read-Health $url
   if ($healthy -and $healthy.service -eq $marker) {
+    if ($name -eq 'identity' -and $Demo -and $healthy.email_transport -ne 'disabled') {
+      throw 'O modo Demo exige e-mail local desativado. Execute parar-eleva.ps1 e inicie novamente com -Demo. Nenhum envio foi feito.'
+    }
+    if ($name -eq 'api' -and $Demo -and -not $healthy.technical_ai_test) {
+      throw 'A API local esta em outro modo. Execute parar-eleva.ps1 antes de iniciar com -Demo.'
+    }
     if ($name -ne 'web' -and ($healthy.database -ne 'sqlite' -or $healthy.environment -ne 'development')) {
       throw "O servico $name nao e o ambiente local de desenvolvimento. Nenhum seed foi aplicado."
     }
@@ -76,17 +83,25 @@ Run-Checked (Join-Path $workspace 'backend') $pythonExe @('-m','scripts.prepare_
 Write-Host '[2/5] Preparando e iniciando o servico de acesso.'
 Run-Checked (Join-Path $workspace 'identity') 'npm.cmd' @('run','migrate:local')
 $identityScript = '"' + (Join-Path $workspace 'identity\server.mjs') + '"'
-Start-ElevaService 'identity' 3001 'http://localhost:3001/__eleva/health' 'eleva-identity' (Join-Path $workspace 'identity') $nodeExe @('--env-file-if-exists=.env',$identityScript)
+$identityArgs = @('--env-file-if-exists=.env')
+if ($Demo) {
+  @('EMAIL_TRANSPORT=disabled', 'NODE_ENV=development') | Set-Content -LiteralPath (Join-Path $workspace 'identity\.env.demo.local') -Encoding ASCII
+  $identityArgs += '--env-file=.env.demo.local'
+}
+$identityArgs += $identityScript
+Start-ElevaService 'identity' 3001 'http://localhost:3001/__eleva/health' 'eleva-identity' (Join-Path $workspace 'identity') $nodeExe $identityArgs
 Write-Host '[3/5] Iniciando a API local.'
 Start-ElevaService 'api' 8100 'http://localhost:8100/health/ready' 'eleva-api' (Join-Path $workspace 'backend') $pythonExe @('-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8100','--reload','--reload-dir','app')
 if (-not $SemSeed) {
   Write-Host '[4/5] Conferindo os dados ficticios de demonstracao, preservando as edicoes existentes.'
-  Run-Checked (Join-Path $workspace 'backend') $pythonExe @('-m','scripts.seed_review','--local-development')
+  $seedModule = if ($Demo) { 'scripts.seed_pitch' } else { 'scripts.seed_review' }
+  Run-Checked (Join-Path $workspace 'backend') $pythonExe @('-m',$seedModule,'--local-development')
 } else { Write-Host '[4/5] Carga de demonstracao ignorada por -SemSeed.' }
 Write-Host '[5/5] Iniciando a interface web. A primeira compilacao pode demorar.'
 $expoCli = '"' + (Join-Path $workspace 'alfabeta\node_modules\expo\bin\cli') + '"'
 Start-ElevaService 'web' 8081 'http://localhost:8081/eleva-runtime.json' 'eleva-web' (Join-Path $workspace 'alfabeta') $nodeExe @($expoCli,'start','--web','--port','8081','--localhost')
 Write-Host ''
 Write-Host 'Eleva pronto: http://localhost:8081' -ForegroundColor Green
-Write-Host 'Acessos: identity\ACESSOS-TESTE.local.md'
+if ($Demo) { Write-Host 'Acessos: identity\ACESSOS-PITCH.local.md' }
+else { Write-Host 'Acessos: identity\ACESSOS-TESTE.local.md' }
 Write-Host 'Logs: .eleva-local. Para parar: .\parar-eleva.ps1'

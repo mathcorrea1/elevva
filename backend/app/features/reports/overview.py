@@ -86,7 +86,7 @@ def overview(school_id:str|None=None,classroom_id:str|None=None,start:date|None=
             'completed_trails':r['completed_trails'],
             'assessments':r['assessments'],'observations':r['observations'],'pending_reviews':len(reviews),'attention':reasons})
     totals,distribution,timeline=aggregates(db,query,start,end)
-    return {'scope':'school' if adult.profession=='teacher' else 'family','period':{'start':start,'end':end,'timezone':'America/Sao_Paulo'},
+    return {'scope':'school' if school_id else 'family','period':{'start':start,'end':end,'timezone':'America/Sao_Paulo'},
         'students':students,'totals':totals,'level_distribution':distribution,
         'pagination':{'offset':offset,'limit':limit,'total':totals['students'],'next_offset':offset+limit if offset+limit<totals['students'] else None},
         'detail_scope':'Respostas comparáveis e observações detalhadas correspondem aos estudantes desta página. Contagens e distribuição abrangem todo o filtro.',
@@ -102,7 +102,6 @@ def investigation(sid:str,classroom_id:str|None=None,start:date|None=None,end:da
     if classroom_id:
         from app.features.classrooms.access import room_access
         room=room_access(db,adult,classroom_id)
-        if adult.profession!='teacher':raise HTTPException(404)
         query=visible_query(db,adult,room.school_id,classroom_id)
         if not db.scalar(query.where(m.Student.id==sid)):raise HTTPException(404)
         cohort_total=db.scalar(select(func.count()).select_from(query.subquery()))

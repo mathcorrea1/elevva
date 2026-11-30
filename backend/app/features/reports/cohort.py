@@ -11,8 +11,7 @@ from app.features.classrooms.access import school_access, room_access, rooms_que
 
 def visible_query(db,adult,school_id=None,classroom_id=None):
     query=select(m.Student).join(m.Grant,m.Grant.student_id==m.Student.id).where(m.Grant.adult_id==adult.id,m.Grant.active==True)
-    if adult.profession=='teacher':
-        if not school_id:return query.where(false_condition())
+    if school_id:
         school_access(db,adult,school_id)
         if classroom_id:
             room=room_access(db,adult,classroom_id)
@@ -20,7 +19,8 @@ def visible_query(db,adult,school_id=None,classroom_id=None):
         rooms=rooms_query(adult).with_only_columns(m.Classroom.id).where(m.Classroom.school_id==school_id)
         if classroom_id:rooms=rooms.where(m.Classroom.id==classroom_id)
         query=query.where(select(m.Enrollment.id).where(m.Enrollment.student_id==m.Student.id,m.Enrollment.classroom_id.in_(rooms)).exists())
-    elif school_id or classroom_id:raise HTTPException(403,'Responsável consulta somente seus estudantes vinculados, sem comparação de turma.')
+    elif classroom_id:raise HTTPException(403,'Escolha uma escola autorizada para consultar a turma.')
+    elif adult.profession=='teacher':return query.where(false_condition())
     return query
 
 def false_condition():return m.Student.id.is_(None)

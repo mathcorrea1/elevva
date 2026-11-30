@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, View, useWindowDimensions } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform, useWindowDimensions } from 'react-native';
 import {
   NavigationContainer,
   DefaultTheme,
@@ -13,9 +14,13 @@ import { StatusBar } from 'expo-status-bar';
 import { Card, Copy, Action, Field, Notice, Loading } from '@/shared/ui';
 import { ThemeProvider, useTheme } from '@/shared/theme/ThemeProvider';
 import {
-  betterAuthSession, authRequest, AuthError, resendVerification, verificationLinkNotice,
+  betterAuthSession,
+  authRequest,
+  AuthError,
+  resendVerification,
+  verificationLinkNotice,
 } from '@/features/auth/session';
-import { repository } from '@/shared/http/repository';
+import { repository, operationId } from '@/shared/http/repository';
 import {
   StudentScreen,
   AssessmentScreen,
@@ -36,7 +41,23 @@ import { onSessionExpired } from '@/features/auth/session';
 import { GuidanceScreen } from '@/features/guidance/GuidanceScreen';
 import { TabNavigation } from './TabNavigation';
 import { AccessibleErrorBoundary } from '@/shared/ui/AccessibleErrorBoundary';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  initialWindowMetrics,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { JourneyPicker } from '@/features/onboarding/JourneyPicker';
+import { EntryIntentProvider, useEntryIntent } from '@/features/onboarding/EntryIntent';
+import { LearnerEntry } from '@/features/learners/EntryScreen';
+import { DemoTour } from '@/features/demo/DemoTour';
+import { LearnerWorkspace } from '@/features/learners/Workspace';
+import {
+  learnerSession,
+  onLearnerChanged,
+  type LearnerIdentity,
+} from '@/features/learners/session';
+import { type AdultJourney, journeyTabs } from '@/features/onboarding/journeys';
 import { useFonts } from 'expo-font';
 import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
 import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
@@ -104,7 +125,7 @@ function LearningNavigator({ initial = 'Home' }: { initial?: keyof Routes }) {
             : undefined,
         contentStyle: {
           backgroundColor: colors.background,
-          paddingTop: route.name === initial ? insets.top : 0,
+          paddingTop: route.name === initial || route.name === 'LessonBuilder' ? insets.top : 0,
         },
         animation: reducedMotion ? 'none' : 'default',
       })}
@@ -241,7 +262,15 @@ function Root() {
     dimensions.width >= 1000 &&
     preferences.font_scale * dimensions.fontScale <= 1.25;
   const [account, setAccount] = useState<string | null>(null);
+  const [learner, setLearner] = useState<LearnerIdentity | null>(null);
+  const { intent } = useEntryIntent();
   const [profession, setProfession] = useState<'guardian' | 'teacher'>('guardian');
+  const [journey, setJourney] = useState<AdultJourney | null>(null);
+  const [availableJourneys, setAvailableJourneys] = useState<AdultJourney[]>([
+    'guardian',
+    'teacher',
+  ]);
+  const [displayName, setDisplayName] = useState('');
   const [booting, setBooting] = useState(true);
   const [executing, setExecuting] = useState(false);
   const [error, setError] = useState('');
@@ -265,13 +294,14 @@ function Root() {
     setExecuting(false);
     setActiveTab('Inicio');
     setActiveScreen('Home');
-  }, [account]);
+  }, [account, journey]);
   useEffect(() => {
     if (Platform.OS === 'web' && !account) document.title = 'Eleva';
   }, [account]);
   useEffect(
     () =>
       onSessionExpired(() => {
+        void learnerSession.expire();
         setAccount(null);
         setExecuting(false);
         scope(null);
@@ -280,20 +310,66 @@ function Root() {
       }),
     [],
   );
+  useEffect(
+    () =>
+      onLearnerChanged((value) => {
+        setLearner(value);
+        if (value) {
+          setAccount(null);
+          setPassword('');
+          scope('learner:' + value.student.id, value.preferences);
+        }
+      }),
+    [],
+  );
   async function load() {
     const me = await repository.get<{
       id: string;
       preferences: object;
       profession: 'guardian' | 'teacher';
+      display_name: string;
+      available_journeys?: AdultJourney[];
     }>('/me');
+    const available = me.available_journeys || ['guardian', 'teacher'];
+    const saved = await AsyncStorage.getItem('eleva.journey:' + me.id).catch(() => null);
+    setAvailableJourneys(available);
+    setDisplayName(me.display_name);
+    setJourney(available.includes(saved as AdultJourney) ? (saved as AdultJourney) : null);
     setProfession(me.profession);
     scope(me.id, me.preferences);
     setAccount(me.id);
   }
+  async function chooseJourney(next: AdultJourney) {
+    if (busy || !account || !availableJourneys.includes(next)) return;
+    setBusy(true);
+    setError('');
+    try {
+      if (next !== 'manager') {
+        const profile = await repository.command<{ profession: 'teacher' | 'guardian' }>(
+          '/me',
+          {
+            display_name: displayName,
+            profession: next,
+          },
+          operationId(),
+          'PATCH',
+        );
+        setProfession(profile.profession);
+      }
+      await AsyncStorage.setItem('eleva.journey:' + account, next);
+      setJourney(next);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   useEffect(() => {
-    void betterAuthSession
+    void learnerSession
       .restore()
-      .then(async (value) => {
+      .then(async (student) => {
+        if (student || (await learnerSession.blocksAdultRestore())) return;
+        const value = await betterAuthSession.restore();
         if (value) await load();
       })
       .catch(() => {
@@ -326,6 +402,7 @@ function Root() {
             return;
           }
         } else await betterAuthSession.signIn(email, password);
+        await learnerSession.clearForAdult();
         await load();
         setPassword('');
       }
@@ -342,7 +419,9 @@ function Root() {
     try {
       await resendVerification(email.trim());
       setNoticeIsError(false);
-      setError('Se houver uma conta aguardando confirmação, enviaremos um novo link. Confira também o spam e use o e-mail mais recente.');
+      setError(
+        'Se houver uma conta aguardando confirmação, enviaremos um novo link. Confira também o spam e use o e-mail mais recente.',
+      );
     } catch (e) {
       setNoticeIsError(true);
       setError((e as Error).message);
@@ -380,98 +459,138 @@ function Root() {
     },
   };
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       {booting ? (
         <Loading />
+      ) : learner ? (
+        <LearnerWorkspace
+          identity={learner}
+          exit={() => {
+            void learnerSession
+              .exit()
+              .catch((e) => setError((e as Error).message))
+              .finally(() => scope(null));
+          }}
+        />
       ) : !account ? (
         <PublicEntry>
-          <Card>
-            <Copy heading>
-              {mode === 'register'
-                ? 'Criar conta'
-                : mode === 'reset'
-                  ? 'Recuperar acesso'
-                  : 'Que bom ter você aqui'}
-            </Copy>
-            <Copy muted>
-              {mode === 'register'
-                ? 'Comece a acompanhar novas descobertas.'
-                : mode === 'reset'
-                  ? 'Enviaremos as instruções para o seu e-mail.'
-                  : 'Acesse suas aulas e acompanhamentos.'}
-            </Copy>
-            {mode === 'register' && (
-              <Field label="Seu nome" value={name} onChangeText={setName} maxLength={100} />
-            )}
-            <Field
-              label="E-mail"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-            />
-            {mode !== 'reset' && (
-              <PasswordField
-                value={password}
-                onChangeText={setPassword}
-                registering={mode === 'register'}
+          {intent === 'student' ? (
+            <LearnerEntry />
+          ) : intent === 'demo' ? (
+            <DemoTour />
+          ) : (
+            <Card>
+              <Copy heading>
+                {mode === 'register'
+                  ? 'Criar conta'
+                  : mode === 'reset'
+                    ? 'Recuperar acesso'
+                    : 'Que bom ter você aqui'}
+              </Copy>
+              <Copy muted>
+                {mode === 'register'
+                  ? 'Comece a acompanhar novas descobertas.'
+                  : mode === 'reset'
+                    ? 'Enviaremos as instruções para o seu e-mail.'
+                    : 'Acesse suas aulas e acompanhamentos.'}
+              </Copy>
+              {mode === 'register' && (
+                <Field label="Seu nome" value={name} onChangeText={setName} maxLength={100} />
+              )}
+              <Field
+                label="E-mail"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
               />
-            )}
-            <Action
-              title={
-                busy
-                  ? 'Aguarde…'
-                  : mode === 'register'
-                    ? 'Criar minha conta'
-                    : mode === 'reset'
-                      ? 'Solicitar recuperação'
-                      : 'Entrar'
-              }
-              disabled={
-                busy ||
-                !email.trim() ||
-                (mode !== 'reset' && !password) ||
-                (mode === 'register' && (!name.trim() || password.length < 10))
-              }
-              onPress={() => void login()}
-            />
-            <Action
-              secondary
-              quiet
-              title={mode === 'login' ? 'Criar uma conta' : 'Voltar para entrar'}
-              onPress={() => {
-                setMode(mode === 'login' ? 'register' : 'login');
-                setError('');
-                setVerificationPending(false);
-              }}
-            />
-            {mode === 'login' && (
+              {mode !== 'reset' && (
+                <PasswordField
+                  value={password}
+                  onChangeText={setPassword}
+                  registering={mode === 'register'}
+                />
+              )}
+              <Action
+                title={
+                  busy
+                    ? 'Aguarde…'
+                    : mode === 'register'
+                      ? 'Criar minha conta'
+                      : mode === 'reset'
+                        ? 'Solicitar recuperação'
+                        : 'Entrar'
+                }
+                disabled={
+                  busy ||
+                  !email.trim() ||
+                  (mode !== 'reset' && !password) ||
+                  (mode === 'register' && (!name.trim() || password.length < 10))
+                }
+                onPress={() => void login()}
+              />
               <Action
                 secondary
                 quiet
-                title="Esqueci minha senha"
-                onPress={() => setMode('reset')}
+                title={mode === 'login' ? 'Criar uma conta' : 'Voltar para entrar'}
+                onPress={() => {
+                  setMode(mode === 'login' ? 'register' : 'login');
+                  setError('');
+                  setVerificationPending(false);
+                }}
               />
-            )}
-            {mode === 'login' && verificationPending && (
-              <Action
-                secondary
-                quiet
-                title="Reenviar confirmação de e-mail"
-                disabled={busy || !email.trim()}
-                onPress={() => void sendConfirmation()}
-              />
-            )}
-          </Card>
+              {mode === 'login' && (
+                <Action
+                  secondary
+                  quiet
+                  title="Esqueci minha senha"
+                  onPress={() => setMode('reset')}
+                />
+              )}
+              {mode === 'login' && verificationPending && (
+                <Action
+                  secondary
+                  quiet
+                  title="Reenviar confirmação de e-mail"
+                  disabled={busy || !email.trim()}
+                  onPress={() => void sendConfirmation()}
+                />
+              )}
+            </Card>
+          )}
           {!!error && <Notice text={error} error={noticeIsError} />}
         </PublicEntry>
+      ) : !journey ? (
+        <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
+          <JourneyPicker
+            available={availableJourneys}
+            choose={(next) => void chooseJourney(next)}
+            busy={busy}
+            error={error}
+          />
+        </SafeAreaView>
       ) : (
         <WorkspaceProvider
-          key={account}
+          key={account + ':' + journey}
           account={account}
           profession={profession}
+          displayName={displayName}
+          journey={journey}
+          changeJourney={() => {
+            setBusy(true);
+            setError('');
+            void load()
+              .catch((e) => {
+                setAvailableJourneys(['guardian', 'teacher']);
+                setError((e as Error).message);
+              })
+              .finally(() => {
+                setJourney(null);
+                setBusy(false);
+              });
+          }}
           logout={() => void logout()}
           profileChanged={load}
         >
@@ -499,26 +618,19 @@ function Root() {
               }}
               screenOptions={{ headerShown: false }}
             >
-              <Tabs.Screen name="Inicio" options={{ title: 'Início' }}>
-                {() => <LearningNavigator initial="Home" />}
-              </Tabs.Screen>
-              <Tabs.Screen name="Estudantes">
-                {() => <LearningNavigator initial="Children" />}
-              </Tabs.Screen>
-              <Tabs.Screen name="Trilhas">
-                {() => <LearningNavigator initial="Trails" />}
-              </Tabs.Screen>
-              <Tabs.Screen name="Relatórios">
-                {() => <LearningNavigator initial="Reports" />}
-              </Tabs.Screen>
-              <Tabs.Screen name="Perfil">
-                {() => <LearningNavigator initial="Profile" />}
-              </Tabs.Screen>
+              {journeyTabs[journey].map((tab) => (
+                <Tabs.Screen
+                  key={tab.name}
+                  name={tab.name}
+                  options={{ title: tab.title || tab.name }}
+                >
+                  {() => <LearningNavigator initial={tab.screen as keyof Routes} />}
+                </Tabs.Screen>
+              ))}
             </Tabs.Navigator>
             {!keyboardOpen && (
               <AssistantDock
                 bottomInset={executing || sidebar ? insets.bottom : tabBarHeight}
-                rightInset={insets.right}
                 showAI={!executing}
                 aiSelected={activeScreen === 'AIHub'}
                 openAI={() => {
@@ -530,7 +642,7 @@ function Root() {
           </NavigationContainer>
         </WorkspaceProvider>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 export function ElevaRoot() {
@@ -542,15 +654,17 @@ export function ElevaRoot() {
     Poppins_800ExtraBold,
   });
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <ThemeProvider>
         <LibrasProvider>
           <AccessibleErrorBoundary>
             <ResetPasswordGate>
               {fontsLoaded || fontError ? (
-                <OnboardingGate>
-                  <Root />
-                </OnboardingGate>
+                <EntryIntentProvider>
+                  <OnboardingGate>
+                    <Root />
+                  </OnboardingGate>
+                </EntryIntentProvider>
               ) : (
                 <Loading />
               )}

@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import * as Speech from 'expo-speech';
-import { useFocusEffect } from '@react-navigation/native';
+import { NavigationContext } from '@react-navigation/native';
 import { Action, Stack, Notice } from '@/shared/ui';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 export function Reading({
@@ -17,15 +17,19 @@ export function Reading({
   const [read, setRead] = useState(false);
   const [error, setError] = useState('');
   const playback = useRef(0);
-  useFocusEffect(
-    React.useCallback(() => {
+  const navigation = React.useContext(NavigationContext);
+  useEffect(() => {
+    const unsubscribe = navigation?.addListener('blur', () => {
+      playback.current++;
       setPlaying(false);
-      return () => {
-        playback.current++;
-        void Speech.stop();
-      };
-    }, []),
-  );
+      void Speech.stop();
+    });
+    return () => {
+      unsubscribe?.();
+      playback.current++;
+      void Speech.stop();
+    };
+  }, [navigation]);
   useEffect(() => {
     setPlaying(false);
     setRead(false);

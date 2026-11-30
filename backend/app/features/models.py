@@ -57,6 +57,23 @@ class Invitation(Base):
     accepted_by: Mapped[str | None] = mapped_column(ForeignKey('adults.id'), nullable=True)
 
 
+class LearnerAccess(Base):
+    __tablename__ = 'learner_access'
+    __table_args__ = (UniqueConstraint('issuer_id', 'request_key'),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    student_id: Mapped[str] = mapped_column(ForeignKey('students.id'), index=True)
+    issuer_id: Mapped[str] = mapped_column(ForeignKey('adults.id'))
+    request_key: Mapped[str] = mapped_column(String(128))
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    code_expires_at: Mapped[str] = mapped_column(String(40))
+    session_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
+    session_expires_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    redeemed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    revoked: Mapped[bool] = mapped_column(default=False)
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
 class Content(Base):
     __tablename__ = 'content'
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)

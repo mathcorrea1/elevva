@@ -105,6 +105,8 @@ def revoke(sid: str, gid: str, adult=Depends(identity), db: Session = Depends(se
     if row.active:
         row.active = False
         row.can_view_care = False
+        for access in db.scalars(select(m.LearnerAccess).where(m.LearnerAccess.student_id == sid, m.LearnerAccess.issuer_id == row.adult_id)):
+            access.revoked = True
         db.add(m.AuditEvent(student_id=sid, adult_id=adult.id, action='grant.revoked', resource_id=gid))
     return {'revoked': True}
 

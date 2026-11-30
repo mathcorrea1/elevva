@@ -11,7 +11,7 @@ import type { Student } from '@/shared/contracts';
 import type { ScreenProps } from '@/app/routes';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 export function AIHubScreen({ navigation }: ScreenProps<'AIHub'>) {
-  const { profession, update } = useWorkspace();
+  const { journey, update } = useWorkspace();
   const { colors } = useTheme();
   const health = useResource<{ ai: string }>('/health/ready');
   const [pick, setPick] = useState(false);
@@ -28,7 +28,7 @@ export function AIHubScreen({ navigation }: ScreenProps<'AIHub'>) {
       {health.data?.ai === 'not_configured' && (
         <Notice text="O serviço de IA ainda não está ativado neste ambiente. Aulas, atividades e relatórios continuam funcionando. Você pode conhecer os recursos e consultar resultados anteriores identificados." />
       )}
-      {profession === 'teacher' && (
+      {journey === 'teacher' && (
         <Card>
           <BookOpen size={26} color={colors.primary} />
           <Copy heading>Uma ideia vira uma aula</Copy>

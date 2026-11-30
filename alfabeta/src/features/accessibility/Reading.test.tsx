@@ -15,7 +15,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('@react-navigation/native', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const React = require('react');
-  return { useFocusEffect: (effect: () => void) => React.useEffect(effect, [effect]) };
+  return { NavigationContext: React.createContext(null) };
 });
 beforeEach(() => {
   jest.clearAllMocks();

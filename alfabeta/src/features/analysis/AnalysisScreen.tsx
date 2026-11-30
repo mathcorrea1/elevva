@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Page, Card, Copy, Action, Stack, Notice } from '@/shared/ui';
 import type { Analysis } from '@/shared/contracts';
 import { useResource, useCommand } from '@/shared/data/hooks';
@@ -28,6 +29,8 @@ export function AnalysisScreen({ route }: Props<'Analysis'>) {
   const { student } = route.params;
   const result = useResource<Analysis[]>('/students/' + student.id + '/analyses');
   const save = useCommand();
+  const me = useResource<{ capabilities: { technical_ai_test?: boolean } }>('/me');
+  const [technical, setTechnical] = useState(false);
   return (
     <Page>
       <Eyebrow>MAIS CONTEXTO PARA O SEU OLHAR</Eyebrow>
@@ -42,12 +45,36 @@ export function AnalysisScreen({ route }: Props<'Analysis'>) {
           A análise usa os registros autorizados e pode errar. Não faz diagnóstico nem confirma
           nível. Sem critérios revisados ou evidências suficientes, informa seus limites.
         </Copy>
+        {me.data?.capabilities.technical_ai_test && (
+          <>
+            <Action
+              secondary
+              title={'Instrumento técnico fictício: ' + (technical ? 'ativado' : 'desativado')}
+              selected={technical}
+              onPress={() => setTechnical(!technical)}
+            />
+            <Copy muted>
+              Usa regras artificiais somente para testar a integração. Não é uma rubrica pedagógica
+              aprovada nem deve ser usado com estudantes reais.
+            </Copy>
+          </>
+        )}
       </Disclosure>
       <Action
-        title={save.busy ? 'Analisando evidências…' : 'Gerar análise das evidências'}
+        title={
+          save.busy
+            ? 'Analisando evidências…'
+            : technical
+              ? 'Executar análise técnica fictícia'
+              : 'Gerar análise das evidências'
+        }
         disabled={save.busy}
         onPress={() =>
-          void save.run('/students/' + student.id + '/analyses', {}, () => result.reload())
+          void save.run(
+            '/students/' + student.id + '/analyses',
+            technical ? { synthetic_instrument: true } : {},
+            () => result.reload(),
+          )
         }
       />
       <SaveState command={save} />
@@ -67,10 +94,27 @@ export function AnalysisScreen({ route }: Props<'Analysis'>) {
             · {a.model}
           </Copy>
           <Copy muted>{new Date(a.created_at).toLocaleString('pt-BR')}</Copy>
-          {a.snapshot&&<><Copy heading>Fatos do recorte utilizado</Copy><Copy>{a.snapshot.evidence.filter(e=>e.type==='attempt').length} entregas de atividades e {a.snapshot.evidence.filter(e=>e.type==='assessment').length} registros de avaliação incluídos naquele recorte.</Copy><Copy muted>Contagens do servidor. Textos livres e informações restritas não entram na análise. São diferentes das interpretações do modelo.</Copy></>}
+          {a.snapshot && (
+            <>
+              <Copy heading>Fatos do recorte utilizado</Copy>
+              <Copy>
+                {a.snapshot.evidence.filter((e) => e.type === 'attempt').length} entregas de
+                atividades e {a.snapshot.evidence.filter((e) => e.type === 'assessment').length}{' '}
+                registros de avaliação incluídos naquele recorte.
+              </Copy>
+              <Copy muted>
+                Contagens do servidor. Textos livres e informações restritas não entram na análise.
+                São diferentes das interpretações do modelo.
+              </Copy>
+            </>
+          )}
           {!!a.result && (
             <>
-              <Copy heading>{a.result.state==='insufficient'?'Dados insuficientes para conclusão pedagógica':'Hipótese do modelo · revisar antes de usar'}</Copy>
+              <Copy heading>
+                {a.result.state === 'insufficient'
+                  ? 'Dados insuficientes para conclusão pedagógica'
+                  : 'Hipótese do modelo · revisar antes de usar'}
+              </Copy>
               <Copy>{a.result.summary}</Copy>
               <Copy>
                 Sugestão:{' '}

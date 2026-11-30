@@ -6,6 +6,7 @@ from app.core.database import session
 from app.features import contracts as c
 from app.features import models as m
 from app.features.learning import dto
+from app.features.classrooms.access import manager_schools
 
 
 router = APIRouter()
@@ -24,8 +25,13 @@ def dev_session(label: str, request: Request, db: Session = Depends(session, sco
 
 
 @router.get('/me')
-def me(adult=Depends(identity)):
-    return {**dto(adult), 'capabilities': {'review_pedagogy': adult.id in settings().pedagogical_reviewer_subjects.split(',')}}
+def me(adult=Depends(identity), db: Session = Depends(session, scope='function')):
+    manager = db.scalar(manager_schools(adult).limit(1)) is not None
+    return {**dto(adult),
+            'available_journeys': ['guardian', 'teacher'] + (['manager'] if manager else []),
+            'capabilities': {'manage_institution': manager,
+                             'technical_ai_test': settings().ai_allow_synthetic and settings().eleva_env in ('development', 'test'),
+                             'review_pedagogy': adult.id in settings().pedagogical_reviewer_subjects.split(',')}}
 
 
 @router.patch('/me')

@@ -22,7 +22,7 @@ export type Preferences = {
   reduce_motion: boolean;
 };
 export const defaults: Preferences = {
-  theme: 'system',
+  theme: 'light',
   contrast: false,
   font_scale: 1,
   read_enabled: true,

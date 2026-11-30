@@ -28,20 +28,17 @@ type Context = {
 };
 export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
   const { colors, preferences } = useTheme();
-  const { value, update } = useWorkspace();
-  const me = useResource<{ display_name: string }>('/me');
+  const { value, update, displayName } = useWorkspace();
   const data = useResource<Context>('/teaching/context' + contextQuery(value) + '&limit=3');
   const lessons = useResource<Paged<Lesson>>('/lessons?scope=mine&limit=3');
-  const selectedSchool = data.data?.schools.find((s) => s.id === value.schoolId);
-  const manager =
-    selectedSchool?.access_role === 'manager' ||
-    (!value.schoolId && data.data?.schools.some((s) => s.access_role === 'manager'));
   return (
     <Page>
+      <Badge text="ESPAÇO DO PROFESSOR" />
       <ScreenTitle
-        title={'Olá, ' + (me.data?.display_name.split(' ')[0] || 'professor') + '.'}
-        subtitle={manager ? 'Sua escola, cada vez mais perto.' : 'O que vamos ensinar hoje?'}
+        title={'Olá, ' + (displayName.split(' ')[0] || 'professor') + '.'}
+        subtitle="O que vamos ensinar hoje?"
       />
+      <ContextPicker />
       <View style={{ backgroundColor: colors.hero, borderRadius: 28, padding: 24, gap: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 8 }}>
@@ -53,7 +50,7 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
                 lineHeight: 33 * preferences.font_scale,
               }}
             >
-              {manager ? 'Uma escola. Muitas descobertas.' : 'Uma boa aula abre novos caminhos.'}
+              Uma boa aula abre novos caminhos.
             </Text>
             <Text
               style={{
@@ -63,20 +60,24 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
                 lineHeight: 22 * preferences.font_scale,
               }}
             >
-              {manager
-                ? 'Organize turmas, equipe e acompanhamento.'
-                : 'Monte sua próxima aula ou continue uma que já começou.'}
+              Monte sua próxima aula ou continue uma que já começou.
             </Text>
           </View>
           <Mascot size={84} />
         </View>
         <Action
           secondary
-          icon={manager ? School : Plus}
-          title={manager ? 'Organizar escola' : 'Criar uma aula'}
-          onPress={() => navigation.navigate(manager ? 'Schools' : 'LessonBuilder')}
+          icon={Plus}
+          title="Criar uma aula"
+          onPress={() => navigation.navigate('LessonBuilder')}
         />
       </View>
+      <Action
+        secondary
+        icon={Sparkles}
+        title="Criar aula com IA"
+        onPress={() => navigation.navigate('LessonAI')}
+      />
       <ShortcutGrid
         columns={4}
         items={[
@@ -107,7 +108,6 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
         ]}
       />
       <SectionTitle title="Seu acompanhamento" />
-      <ContextPicker />
       <LoadState resource={data} />
       {data.data && !!value.classroomId && (
         <Metrics

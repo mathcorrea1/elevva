@@ -4,9 +4,8 @@ import { validateResponse } from '@/shared/contracts/validate';
 import { expireSession } from '@/features/auth/session';
 import { betterAuthSession, sessionGeneration } from '@/features/auth/session';
 import { ApiError } from './errors';
-const base =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (__DEV__ && Platform.OS === 'web' ? 'http://localhost:8100' : '');
+import { apiBase as base } from './config';
+import { learnerActive, learnerHeaders, learnerGeneration } from '@/features/learners/session';
 export const operationId = () => Crypto.randomUUID();
 export interface Repository {
   get<T>(path: string): Promise<T>;
@@ -17,14 +16,16 @@ export class ApiRepository implements Repository {
     if (!base || (Platform.OS !== 'web' && /localhost|127\.0\.0\.1/.test(base)))
       throw new Error('Configure EXPO_PUBLIC_API_URL com endereço remoto acessível ao Android.');
     const current = sessionGeneration();
+    const learnerVersion = learnerGeneration();
+    const studentMode = learnerActive();
     const controller = new AbortController();
     const timer = setTimeout(
       () => controller.abort(),
       path.endsWith('/analyses') || path === '/ai/lesson-generations' ? 55000 : 15000,
     );
     try {
-      const headers = await betterAuthSession.headers();
-      const response = await fetch(base + path, {
+      const headers = studentMode ? learnerHeaders() : await betterAuthSession.headers();
+      const response = await fetch(base + (studentMode ? '/learner' : '') + path, {
         method,
         credentials: Platform.OS === 'web' ? 'include' : 'omit',
         signal: controller.signal,
@@ -36,7 +37,7 @@ export class ApiRepository implements Repository {
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       const data = await response.json();
-      if (current !== sessionGeneration())
+      if (current !== sessionGeneration() || learnerVersion !== learnerGeneration())
         throw new Error('Conta alterada; resposta anterior descartada.');
       if (response.status === 401) expireSession();
       if (!response.ok)

@@ -1,9 +1,9 @@
 ﻿import React, { useRef, useState } from 'react';
-import { View, Text, Pressable, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
-import { House, Route, Users, UserRound, ChartColumn, School } from 'lucide-react-native';
+import { House, Route, Users, UserRound, ChartColumn, School, BookOpen } from 'lucide-react-native';
 export function TabNavigation({
   state,
   descriptors,
@@ -15,8 +15,10 @@ export function TabNavigation({
   const { width, fontScale } = useWindowDimensions();
   const sidebar =
     Platform.OS === 'web' && width >= 1000 && preferences.font_scale * fontScale <= 1.25;
-  const large = preferences.font_scale * fontScale > 1.25 || width < 350;
-  const columns = large ? 3 : 5;
+  const effectiveScale = preferences.font_scale * fontScale;
+  const large = effectiveScale > 1.6 || (width < 480 && effectiveScale > 1.25) || width < 300;
+  const scroll = useRef<ScrollView>(null);
+  const positions = useRef<Record<string, number>>({});
   const refs = useRef<(View | null)[]>([]);
   const [focused, setFocused] = useState<string | null>(null);
   if (
@@ -43,7 +45,7 @@ export function TabNavigation({
           : (index + offset + state.routes.length) % state.routes.length;
     refs.current[next]?.focus();
   }
-  return (
+  const content = (
     <View
       onLayout={(event) => onHeightChange?.(sidebar ? 0 : event.nativeEvent.layout.height)}
       accessibilityRole="tablist"
@@ -65,11 +67,12 @@ export function TabNavigation({
             }
           : {
               flexDirection: 'row',
-              flexWrap: 'wrap',
+              flexWrap: 'nowrap',
               borderTopWidth: 1,
               borderColor: colors.divider,
               backgroundColor: colors.surface,
               paddingBottom: Math.max(insets.bottom, 4),
+              flexGrow: 1,
             }
       }
     >
@@ -92,6 +95,7 @@ export function TabNavigation({
               Inicio: House,
               Estudantes: Users,
               Escolas: School,
+              Aulas: BookOpen,
               Trilhas: Route,
               Relatórios: ChartColumn,
               Perfil: UserRound,
@@ -107,7 +111,17 @@ export function TabNavigation({
             accessibilityLabel={label}
             accessibilityState={{ selected }}
             aria-selected={selected}
-            onFocus={() => setFocused(route.key)}
+            onLayout={(event) => {
+              positions.current[route.key] = event.nativeEvent.layout.x;
+            }}
+            onFocus={() => {
+              setFocused(route.key);
+              if (large && !sidebar)
+                scroll.current?.scrollTo({
+                  x: Math.max(0, (positions.current[route.key] || 0) - width / 3),
+                  animated: false,
+                });
+            }}
             onBlur={() => setFocused(null)}
             {...(Platform.OS === 'web' ? { onKeyDown: (e: any) => keyboard(index, e) } : {})}
             onPress={() => {
@@ -125,11 +139,25 @@ export function TabNavigation({
                   Relatórios: 'Reports',
                   Perfil: 'Profile',
                 };
-                navigation.navigate(route.name, { screen: destinations[route.name] || 'Home' });
+                // Returning to a tab restores its screen/form. Re-selecting the active tab returns home.
+                if (!selected) navigation.navigate(route.name);
+                else
+                  navigation.navigate(route.name, {
+                    screen:
+                      destinations[route.name] ||
+                      (route.name === 'Aulas' ? 'LessonLibrary' : 'Home'),
+                  });
               }
             }}
             style={({ pressed }) => ({
-              width: sidebar ? '100%' : `${100 / columns}%`,
+              width: sidebar ? '100%' : undefined,
+              flexBasis: sidebar ? undefined : 0,
+              flexGrow: sidebar ? undefined : 1,
+              minWidth: sidebar
+                ? 0
+                : large
+                  ? Math.max(112, 76 * effectiveScale)
+                  : tokens.touchTarget,
               minHeight: sidebar ? 60 : 68,
               flexDirection: sidebar ? 'row' : 'column',
               gap: sidebar ? 14 : 4,
@@ -160,5 +188,21 @@ export function TabNavigation({
         );
       })}
     </View>
+  );
+  return sidebar ? (
+    content
+  ) : (
+    <ScrollView
+      ref={scroll}
+      horizontal
+      bounces={false}
+      showsHorizontalScrollIndicator={large}
+      keyboardShouldPersistTaps="handled"
+      style={{ flexGrow: 0, backgroundColor: colors.surface }}
+      contentContainerStyle={{ flexGrow: 1 }}
+      accessibilityHint={large ? 'Deslize para encontrar os demais destinos.' : undefined}
+    >
+      {content}
+    </ScrollView>
   );
 }

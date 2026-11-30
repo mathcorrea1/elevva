@@ -37,8 +37,8 @@ export function Libras() {
       {Platform.OS === 'web' && (
         <>
           <Copy muted>
-            O acesso global a Libras fica no cabeçalho. Escolha e revise o trecho antes de usar o
-            serviço externo.
+            O acesso global a Libras fica no botão flutuante com a mão. Escolha uma instrução
+            pública e autorize seu envio antes de usar o serviço externo.
           </Copy>
           <Action
             secondary

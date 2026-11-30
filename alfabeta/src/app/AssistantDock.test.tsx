@@ -13,7 +13,7 @@ test('icon shortcuts open separate destinations without rendering visible text',
     openLibras = jest.fn();
   const view = render(
     <ThemeProvider>
-      <LibrasContext.Provider value={{ open: openLibras, register: jest.fn(), clear: jest.fn() }}>
+      <LibrasContext.Provider value={{ open: openLibras }}>
         <AssistantDock bottomInset={72} showAI openAI={openAI} />
       </LibrasContext.Provider>
     </ThemeProvider>,

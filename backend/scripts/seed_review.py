@@ -6,7 +6,6 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 import httpx
-from dotenv import dotenv_values
 from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.features import models as m
@@ -27,9 +26,10 @@ def expect(response, statuses=(200,)):
     return response.json()
 
 
-def prepare_accounts(path):
+def prepare_accounts(path, actors=None):
+    actors = actors or ACTORS
     accounts = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
-    for label, (name, profession, slug) in ACTORS.items():
+    for label, (name, profession, slug) in actors.items():
         if label not in accounts:
             accounts[label] = {'email': slug + '.revisao@eleva.example.invalid', 'password': secrets.token_urlsafe(18)}
         account = accounts[label]
@@ -40,14 +40,19 @@ def prepare_accounts(path):
         payload = {'email': account['email'], 'password': account['password']}
         response = httpx.post(AUTH + '/api/auth/sign-in/email', json=payload,
                               headers={'Origin': 'http://localhost:8081'}, timeout=15)
+        created = False
         if response.status_code == 401:
+            health = expect(httpx.get(AUTH + '/__eleva/health', timeout=8))
+            if health.get('environment') != 'development' or health.get('email_transport') not in ('disabled', 'unconfigured', ''):
+                raise RuntimeError('Cadastro de contas fictícias exige o modo local sem envio de e-mail. Inicie com -Demo.')
             response = httpx.post(AUTH + '/api/auth/sign-up/email', json={**payload, 'name': name + ' · demonstração'},
                                   headers={'Origin': 'http://localhost:8081'}, timeout=15)
+            created = response.status_code == 200
         value = expect(response)
         account['id'] = value['user']['id']
         headers = {'Authorization': 'Bearer ' + value['token']}
         me = expect(httpx.get(API + '/me', headers=headers, timeout=15))
-        if not account.get('initialized'):
+        if created or not account.get('initialized'):
             expect(httpx.patch(API + '/me', headers=headers, json={'display_name': name + ' · demonstração', 'profession': profession}, timeout=15))
             account['initialized'] = True
         elif me['profession'] != profession:
@@ -121,14 +126,8 @@ def prepare_manager(accounts, receipt, path):
                 client.post(AUTH + '/api/auth/sign-out', json={}, headers=headers)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--local-development', action='store_true', required=True)
-    parser.parse_args()
+def prepare_review():
     prepare_local()  # Guard, backup and migration before any write or identity creation.
-    identity_env = dotenv_values(ROOT / 'identity' / '.env')
-    if identity_env.get('SMTP_HOST'):
-        raise RuntimeError('O seed não envia e-mails. Use identidade local sem SMTP para criar contas fictícias.')
     identity = expect(httpx.get(AUTH + '/__eleva/health', timeout=8))
     core = expect(httpx.get(API + '/health/ready', timeout=8))
     if identity.get('service') != 'eleva-identity' or identity.get('database') != 'sqlite' or identity.get('environment') != 'development':
@@ -150,6 +149,14 @@ def main():
     print('Carga de revisão pronta: 5 contas reais locais (responsáveis, professores e gestor), 5 estudantes-base, atividades, aulas, escolas, turmas e histórico. IA pré-gerada identificada.')
     print('Novos registros da carga pedagógica: ' + str(sum(receipt['created'].values())))
     print('E-mails e senhas: identity/ACESSOS-TESTE.local.md. Credenciais não foram impressas nem incluídas no aplicativo.')
+    return accounts, receipt
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--local-development', action='store_true', required=True)
+    parser.parse_args()
+    prepare_review()
 
 
 if __name__ == '__main__':

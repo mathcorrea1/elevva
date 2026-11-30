@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { AdultJourney } from '@/features/onboarding/journeys';
 type Context = {
   schoolId: string;
   classroomId: string;
@@ -12,24 +13,36 @@ const State = createContext<{
   value: Context;
   update: (patch: Partial<Context>) => void;
   profession: 'guardian' | 'teacher';
+  displayName: string;
+  journey: AdultJourney;
+  changeJourney: () => void;
   logout: () => void;
   profileChanged: () => Promise<void>;
 }>({
   value: empty,
   update: () => {},
   profession: 'guardian',
+  displayName: '',
+  journey: 'guardian',
+  changeJourney: () => {},
   logout: () => {},
   profileChanged: async () => {},
 });
 export function WorkspaceProvider({
   account,
   profession,
+  displayName,
+  journey,
+  changeJourney,
   logout,
   profileChanged,
   children,
 }: React.PropsWithChildren<{
   account: string;
   profession: 'guardian' | 'teacher';
+  displayName: string;
+  journey: AdultJourney;
+  changeJourney: () => void;
   logout: () => void;
   profileChanged: () => Promise<void>;
 }>) {
@@ -68,7 +81,18 @@ export function WorkspaceProvider({
     });
   }
   return (
-    <State.Provider value={{ value, update, profession, logout, profileChanged }}>
+    <State.Provider
+      value={{
+        value,
+        update,
+        profession,
+        displayName,
+        journey,
+        changeJourney,
+        logout,
+        profileChanged,
+      }}
+    >
       {children}
     </State.Provider>
   );

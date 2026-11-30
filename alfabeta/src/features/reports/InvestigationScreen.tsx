@@ -67,15 +67,15 @@ export function InvestigationScreen({ route, navigation }: ScreenProps<'Report'>
         }}
       />
       <LoadState resource={data} />
-      {classroomId && <Badge text="CONTEXTO DA TURMA AUTORIZADA" />}
-      {profession === 'teacher' && !classroomId && value.classroomId && (
+      {!!classroomId && <Badge text="CONTEXTO DA TURMA AUTORIZADA" />}
+      {profession === 'teacher' && !classroomId && !!value.classroomId && (
         <Action
           secondary
           title="Investigar em relação à turma selecionada"
           onPress={() => navigation.setParams({ classroomId: value.classroomId })}
         />
       )}
-      {classroomId && (
+      {!!classroomId && (
         <Action
           secondary
           title="Mostrar somente registros individuais"
@@ -196,7 +196,7 @@ export function InvestigationScreen({ route, navigation }: ScreenProps<'Report'>
                   changed={data.reload}
                 />
               )}
-              {classroomId && (
+              {!!classroomId && (
                 <>
                   <SectionTitle
                     title="O contexto ajuda a investigar"
@@ -242,7 +242,7 @@ export function InvestigationScreen({ route, navigation }: ScreenProps<'Report'>
                       </Copy>
                       <Copy muted>{new Date(e.created_at).toLocaleString('pt-BR')}</Copy>
                       <Copy>{e.context || e.instrument || e.justification || ''}</Copy>
-                      {e.text && <Copy>{e.text}</Copy>}
+                      {!!e.text && <Copy>{e.text}</Copy>}
                       {!!e.details?.skill && (
                         <Copy>
                           Habilidade informada: {e.details.skill} · apoio:{' '}

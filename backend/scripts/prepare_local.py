@@ -33,6 +33,13 @@ def main():
         if source.exists():
             with sqlite3.connect(source) as old, sqlite3.connect(backup / source.name) as new:
                 old.backup(new)
+    env_path = ROOT / 'backend' / '.env'
+    if not dotenv_values(env_path).get('LEARNER_ACCESS_SECRET'):
+        import secrets
+        from dotenv import set_key
+        if env_path.exists():
+            (backup / 'backend.env').write_bytes(env_path.read_bytes())
+        set_key(str(env_path), 'LEARNER_ACCESS_SECRET', secrets.token_urlsafe(48))
     command.upgrade(Config('alembic.ini'), 'head')
     print('Bancos locais preservados em backup; migrations locais prontas.')
 

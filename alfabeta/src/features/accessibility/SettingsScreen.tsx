@@ -12,7 +12,7 @@ import { ScreenTitle } from '@/shared/ui/presentation';
 import { Sheet } from '@/shared/ui/Sheet';
 import { MessageSquare, Info, Play } from 'lucide-react-native';
 import { replayOnboarding } from '@/features/onboarding/OnboardingGate';
-export function SettingsScreen() {
+export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'learner' }) {
   const { preferences, update } = useTheme();
   const save = useCommand();
   const appearanceSave = useCommand();
@@ -89,8 +89,8 @@ export function SettingsScreen() {
             />
           </Card>
           <Copy muted size="caption">
-            As mudanças já estão aplicadas neste aparelho. Salvar também guarda as preferências na
-            sua conta.
+            {'As mudanças já estão aplicadas neste aparelho. Salvar também guarda as preferências na ' +
+              (audience === 'learner' ? 'sessão deste acesso de estudante.' : 'sua conta.')}
           </Copy>
         </>
       )}
@@ -111,51 +111,55 @@ export function SettingsScreen() {
         </Card>
       )}
       {section === 'libras' && <Libras />}
-      <MenuRow icon={Play} title="Rever boas-vindas" onPress={replayOnboarding} />
-      <MenuRow
-        icon={MessageSquare}
-        title="Enviar uma sugestão"
-        detail="Ajude a melhorar o Eleva"
-        onPress={() => setPanel('feedback')}
-      />
-      <MenuRow icon={Info} title="Sobre esta versão" onPress={() => setPanel('about')} />
-      <Sheet
-        visible={panel === 'feedback'}
-        title="Sua experiência importa"
-        close={() => setPanel(null)}
-      >
-        <Field
-          label="Como podemos melhorar? Não inclua dados de estudantes."
-          value={feedback}
-          onChangeText={setFeedback}
-          multiline
-          maxLength={2000}
-        />
-        <Action
-          title={save.busy ? 'Salvando…' : 'Enviar sugestão'}
-          disabled={feedback.trim().length < 10 || save.busy}
-          onPress={() =>
-            void save.run('/feedback', { text: feedback }, async () => {
-              setFeedback('');
-              await sent.reload();
-            })
-          }
-        />
-        {!!sent.data?.[0] && (
-          <Copy muted>
-            Último envio: {new Date(sent.data[0].created_at).toLocaleString('pt-BR')}.
-          </Copy>
-        )}
-        <SaveState command={save} />
-        <FollowupCard />
-      </Sheet>
-      <Sheet visible={panel === 'about'} title="Sobre o Eleva" close={() => setPanel(null)}>
-        <Copy>
-          Uma aplicação para aprender e acompanhar, com respeito ao ritmo de cada estudante.
-        </Copy>
-        <Notice text="Demonstração com dados fictícios. Conteúdo pedagógico e vídeos de Libras precisam de revisão humana antes do uso real." />
-        <EnvironmentStatus />
-      </Sheet>
+      {audience === 'adult' && (
+        <>
+          <MenuRow icon={Play} title="Rever boas-vindas" onPress={replayOnboarding} />
+          <MenuRow
+            icon={MessageSquare}
+            title="Enviar uma sugestão"
+            detail="Ajude a melhorar o Eleva"
+            onPress={() => setPanel('feedback')}
+          />
+          <MenuRow icon={Info} title="Sobre esta versão" onPress={() => setPanel('about')} />
+          <Sheet
+            visible={panel === 'feedback'}
+            title="Sua experiência importa"
+            close={() => setPanel(null)}
+          >
+            <Field
+              label="Como podemos melhorar? Não inclua dados de estudantes."
+              value={feedback}
+              onChangeText={setFeedback}
+              multiline
+              maxLength={2000}
+            />
+            <Action
+              title={save.busy ? 'Salvando…' : 'Enviar sugestão'}
+              disabled={feedback.trim().length < 10 || save.busy}
+              onPress={() =>
+                void save.run('/feedback', { text: feedback }, async () => {
+                  setFeedback('');
+                  await sent.reload();
+                })
+              }
+            />
+            {!!sent.data?.[0] && (
+              <Copy muted>
+                Último envio: {new Date(sent.data[0].created_at).toLocaleString('pt-BR')}.
+              </Copy>
+            )}
+            <SaveState command={save} />
+            <FollowupCard />
+          </Sheet>
+          <Sheet visible={panel === 'about'} title="Sobre o Eleva" close={() => setPanel(null)}>
+            <Copy>
+              Uma aplicação para aprender e acompanhar, com respeito ao ritmo de cada estudante.
+            </Copy>
+            <Notice text="Demonstração com dados fictícios. Conteúdo pedagógico e vídeos de Libras precisam de revisão humana antes do uso real." />
+            <EnvironmentStatus />
+          </Sheet>
+        </>
+      )}
     </Page>
   );
 }

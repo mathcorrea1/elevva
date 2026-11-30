@@ -23,6 +23,7 @@ import { LoadState, SaveState } from '@/shared/ui/ResourceState';
 import { Sheet } from '@/shared/ui/Sheet';
 import { Badge, MenuRow, Pills } from '@/shared/ui/learning';
 import { ScreenTitle, ShortcutGrid, Metrics } from '@/shared/ui/presentation';
+import { LearnerAccessCard } from '@/features/learners/AccessCard';
 
 type Grant = {
   id: string;
@@ -94,6 +95,7 @@ export function StudentScreen({ route, navigation }: Props<'Student'>) {
                   }
                 />
               </Card>
+              <LearnerAccessCard student={student} />
               <ShortcutGrid
                 items={[
                   {

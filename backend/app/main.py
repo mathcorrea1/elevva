@@ -51,6 +51,9 @@ async def request_trace(request, call_next):
     request_id=str(uuid.uuid4()); started=time.perf_counter()
     response=await call_next(request)
     response.headers['X-Request-ID']=request_id
+    # Preserve more explicit policies used by private report/media responses.
+    if 'Cache-Control' not in response.headers:
+        response.headers['Cache-Control'] = 'no-store'
     route=request.scope.get('route')
     # Route template only: no student identifiers, query, body, cookies or SQL parameters.
     request_logger.info(json.dumps({'event':'http.request','request_id':request_id,
@@ -71,5 +74,6 @@ def ready():
     with engine.connect() as db:
         db.execute(text('SELECT 1'))
     return {'service': 'eleva-api', 'core': 'ready', 'environment': settings().eleva_env, 'database': engine.dialect.name,
+            'technical_ai_test': settings().ai_allow_synthetic and settings().eleva_env in ('development', 'test'),
             'identity': 'configured' if settings().auth_base_url else 'not_configured',
             'ai': 'configured_unverified' if settings().groq_api_key else 'not_configured'}

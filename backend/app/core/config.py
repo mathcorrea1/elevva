@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     ai_max_completion_tokens: int = Field(default=1500, ge=128, le=3000)
     ai_lesson_max_completion_tokens: int = Field(default=6000, ge=1000, le=10000)
     pedagogical_reviewer_subjects: str = ''
+    learner_access_secret: str = ''
+    learner_code_minutes: int = Field(default=15, ge=1, le=60)
+    learner_session_hours: int = Field(default=8, ge=1, le=24)
 
     def validate_environment(self):
         if not re.fullmatch(r'[a-z][a-z0-9_]{0,62}', self.database_schema) or self.database_schema == 'neon_auth':

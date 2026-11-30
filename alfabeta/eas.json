@@ -12,7 +12,7 @@
         "EXPO_PUBLIC_AUTH_URL": "https://web-production-56933b0d.up.railway.app",
         "EXPO_PUBLIC_LIBRAS_FRAME_URL": "https://libras-production-5dd07dab.up.railway.app/libras-frame.html",
         "EXPO_PUBLIC_ENABLE_YOUTUBE": "false",
-        "EXPO_PUBLIC_LIBRAS_WEBVIEW_ENABLED": "false"
+        "EXPO_PUBLIC_LIBRAS_WEBVIEW_ENABLED": "true"
       },
       "android": {
         "buildType": "apk"

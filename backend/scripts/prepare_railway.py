@@ -31,10 +31,11 @@ def main():
     identity = dotenv_values(ROOT / 'identity/.env')
     existing = dotenv_values(output / 'identity.env')
     secret = existing.get('BETTER_AUTH_SECRET') or secrets.token_urlsafe(48)
+    learner_secret = dotenv_values(output / 'api.env').get('LEARNER_ACCESS_SECRET') or secrets.token_urlsafe(48)
     overrides = {
         'web': {'EXPO_PUBLIC_API_URL': web_url + '/api', 'EXPO_PUBLIC_AUTH_URL': web_url},
         'api': {'DATABASE_URL': neon, 'AUTH_BASE_URL': web_url, 'CORS_ORIGINS': web_url,
-                'GROQ_API_KEY': backend.get('GROQ_API_KEY', '')},
+                'GROQ_API_KEY': backend.get('GROQ_API_KEY', ''), 'LEARNER_ACCESS_SECRET': learner_secret},
         'identity': {'DATABASE_URL': neon, 'DATABASE_EXPECTED_HOST': db.hostname,
                      'DATABASE_EXPECTED_NAME': db.path.strip('/'), 'BETTER_AUTH_SECRET': secret,
                      'BETTER_AUTH_URL': web_url, 'TRUSTED_ORIGINS': web_url + ',alfabeta://',

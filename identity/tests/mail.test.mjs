@@ -8,6 +8,11 @@ test('development without delivery stays local; production fails closed', () => 
   assert.throws(() => createMailer({NODE_ENV: 'production'}), /Configure/);
   assert.throws(() => createMailer({...env, EMAIL_TRANSPORT: 'unknown'}), /Unknown/);
 });
+
+test('explicit local demo disables all deliveries and cannot disable production mail', () => {
+  assert.equal(createMailer({...env, NODE_ENV: 'development', EMAIL_TRANSPORT: 'disabled'}), null);
+  assert.throws(() => createMailer({...env, EMAIL_TRANSPORT: 'disabled'}), /Unknown/);
+});
 test('Resend uses HTTPS and only the configured sender', async () => {
   let calls = 0;
   const mail = createMailer(env, async (url, options) => {

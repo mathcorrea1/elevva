@@ -92,7 +92,6 @@ def classrooms(adult=Depends(identity), db: Session = Depends(session, scope='fu
 @router.post('/classrooms')
 def create_classroom(body: c.ClassroomCommand, adult=Depends(identity), db: Session = Depends(session, scope='function'), key: str = Header('', alias='Idempotency-Key')):
     school = school_access(db,adult,body.school_id,True)
-    if adult.profession != 'teacher':raise HTTPException(403)
     def action():
         row = m.Classroom(school_id=school.id, teacher_id=adult.id, name=body.name)
         db.add(row)

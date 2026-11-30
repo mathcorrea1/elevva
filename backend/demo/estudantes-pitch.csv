@@ -1,0 +1,18 @@
+student_key,student_name,guardian_label,teacher_label,manager_label,school_key,school_name,school_owner_label,classroom_key,classroom_name
+alice,Alice Martins · fictícia,A,P,G,horizonte,Escola Horizonte · fictícia,P,descobertas,Turma Descobertas · demo
+miguel,Miguel Barbosa · fictício,A,P,G,horizonte,Escola Horizonte · fictícia,P,descobertas,Turma Descobertas · demo
+heloisa,Heloísa Ferreira · fictícia,A,P,G,horizonte,Escola Horizonte · fictícia,P,descobertas,Turma Descobertas · demo
+gabriel,Gabriel Santos · fictício,A,P,G,horizonte,Escola Horizonte · fictícia,P,primeiros-passos,Primeiros Passos · demo
+manuela,Manuela Costa · fictícia,A,P,G,horizonte,Escola Horizonte · fictícia,P,primeiros-passos,Primeiros Passos · demo
+arthur,Arthur Ribeiro · fictício,A,P,G,nuvens,Escola das Nuvens · fictícia,P,novos-voos,Turma Novos Voos · demo
+cecilia,Cecília Lima · fictícia,A,P,G,nuvens,Escola das Nuvens · fictícia,P,novos-voos,Turma Novos Voos · demo
+bernardo,Bernardo Almeida · fictício,A,P,G,nuvens,Escola das Nuvens · fictícia,P,novos-voos,Turma Novos Voos · demo
+sofia,Sofia Oliveira · fictícia,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+heitor,Heitor Pereira · fictício,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+laura,Laura Gomes · fictícia,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+davi,Davi Rocha · fictício,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+isabela,Isabela Fernandes · fictícia,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+samuel,Samuel Nascimento · fictício,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+luiza,Luiza Carvalho · fictícia,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+pedro,Pedro Araújo · fictício,B,Q,H,jardim,Escola Jardim · fictícia,Q,exploradores,Turma Exploradores · demo
+familia,Valentina Mendes · fictícia,A,,,,,,,

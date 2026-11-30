@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import { useState, type PropsWithChildren } from 'react';
 import {
   ScrollView,
   View,
@@ -9,15 +9,20 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
-import { Copy } from '@/shared/ui';
+import { Copy, Action } from '@/shared/ui';
+import { Sheet } from '@/shared/ui/Sheet';
+import { EntryChoices, entryOptions, useEntryIntent } from '@/features/onboarding/EntryIntent';
+import { Badge } from '@/shared/ui/learning';
 import { Mascot } from '@/shared/ui/learning';
 
 export function PublicEntry({ children }: PropsWithChildren) {
   const { colors, preferences } = useTheme();
+  const { intent } = useEntryIntent();
+  const [choosing, setChoosing] = useState(false);
   const { width, fontScale } = useWindowDimensions();
   const wide = width >= 900 && fontScale * preferences.font_scale <= 1.3;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -98,7 +103,13 @@ export function PublicEntry({ children }: PropsWithChildren) {
                   justifyContent: 'center',
                 }}
               >
+                {intent && <Badge text={entryOptions.find((o) => o.id === intent)!.title} />}
                 {children}
+                <Action
+                  quiet
+                  title="Escolher outra forma de usar"
+                  onPress={() => setChoosing(true)}
+                />
                 <View style={{ alignItems: 'center' }}>
                   <Copy muted size="caption">
                     Demonstração · dados fictícios
@@ -109,6 +120,9 @@ export function PublicEntry({ children }: PropsWithChildren) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <Sheet visible={choosing} title="Seu caminho no Elevva" close={() => setChoosing(false)}>
+        <EntryChoices selected={() => setChoosing(false)} />
+      </Sheet>
     </SafeAreaView>
   );
 }
