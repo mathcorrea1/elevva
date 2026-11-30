@@ -46,7 +46,9 @@ const response = {
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(betterAuthSession.logout).mockResolvedValue(undefined);
-  global.fetch = jest.fn(async () => ({ ok: true, json: async () => response }) as Response);
+  global.fetch = jest.fn(
+    async () => ({ ok: true, status: 200, text: async () => JSON.stringify(response) }) as Response,
+  );
 });
 afterEach(async () => {
   await learnerSession.expire();
@@ -91,6 +93,10 @@ test('a response from an expired learner session is discarded instead of crossin
   );
   const pending = new ApiRepository().get('/home');
   await learnerSession.expire();
-  resolve({ ok: true, status: 200, json: async () => ({ next_task: null }) } as Response);
+  resolve({
+    ok: true,
+    status: 200,
+    text: async () => JSON.stringify({ next_task: null }),
+  } as Response);
   await expect(pending).rejects.toThrow('Conta alterada');
 });

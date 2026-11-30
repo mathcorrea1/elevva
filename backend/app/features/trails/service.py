@@ -7,7 +7,7 @@ from app.features.learning import dto
 from .contracts import TrailCommand
 
 def visible(row,adult):
-    return row.author_id==adult.id or (not row.archived_at and (row.status=='published' or (row.status=='synthetic' and settings().eleva_env in ('test','development'))))
+    return row.author_id==adult.id or (not row.archived_at and (row.status=='published' or (row.status=='synthetic' and settings().synthetic_content_enabled())))
 
 def catalog_query(db,adult):
     source=func.json_extract(m.TrailDefinition.body,'$.lessons') if db.bind.dialect.name=='sqlite' else m.TrailDefinition.body['lessons']
@@ -16,7 +16,7 @@ def catalog_query(db,adult):
     public=(m.ContentRevision.publication_status=='published') & (m.ContentRevision.snapshot['body']['visibility'].as_string()=='public')
     authorized=select(m.ContentRevision.id).join(m.Content,m.Content.id==m.ContentRevision.content_id).where(m.ContentRevision.id==revision_id,or_(m.Content.author_id==adult.id,shared,public)).correlate(lesson).exists()
     forbidden=select(lesson.c.value).where(revision_id.is_not(None),~authorized).correlate(m.TrailDefinition).exists()
-    statuses=['published']+(['synthetic'] if settings().eleva_env in ('test','development') else [])
+    statuses=['published']+(['synthetic'] if settings().synthetic_content_enabled() else [])
     return select(m.TrailDefinition).where(or_(m.TrailDefinition.author_id==adult.id,(m.TrailDefinition.archived_at.is_(None)&m.TrailDefinition.status.in_(statuses)&~forbidden)))
 
 def validate_image(db,ref,adult):
@@ -26,7 +26,7 @@ def validate_image(db,ref,adult):
 
 def build(db,body:TrailCommand,adult):
     if len({l.key for l in body.lessons})!=len(body.lessons):raise HTTPException(422,'Aulas devem ter identificadores distintos.')
-    if body.status=='synthetic' and settings().eleva_env not in ('test','development'):raise HTTPException(422,'Demonstração sintética indisponível neste ambiente.')
+    if body.status=='synthetic' and not settings().synthetic_content_enabled():raise HTTPException(422,'Demonstração sintética indisponível neste ambiente.')
     if body.status=='published' and any(l.advance_percent is not None for l in body.lessons):raise HTTPException(409,'Critério adicional de acertos aguarda revisão pedagógica específica. Teste técnico somente em demonstração sintética.')
     validate_image(db,body.cover,adult)
     lessons=[]
@@ -55,7 +55,7 @@ def build(db,body:TrailCommand,adult):
             validate_image(db,lesson.image,adult)
             for cid in lesson.content_ids:
                 content=db.get(m.Content,cid)
-                allowed=content and content.kind=='activity' and not content.archived_at and (content.author_id==adult.id or content.status=='published' or (content.status=='synthetic' and settings().eleva_env in ('test','development')))
+                allowed=content and content.kind=='activity' and not content.archived_at and (content.author_id==adult.id or content.status=='published' or (content.status=='synthetic' and settings().synthetic_content_enabled()))
                 if not allowed:raise HTTPException(422,'Atividade indisponível para esta aula.')
                 if not content.body.get('items') or not any(i.get('required',True) for i in content.body['items']):raise HTTPException(422,'Aula exige itens executáveis e pelo menos uma questão obrigatória.')
                 contents.append(content)

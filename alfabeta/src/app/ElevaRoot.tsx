@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, useWindowDimensions } from 'react-native';
 import {
@@ -264,6 +264,10 @@ function Root() {
   const [account, setAccount] = useState<string | null>(null);
   const [learner, setLearner] = useState<LearnerIdentity | null>(null);
   const { intent } = useEntryIntent();
+  const [registration, setRegistration] = useState<'loading' | 'open' | 'closed' | 'unavailable'>(
+    'loading',
+  );
+  const staffEntry = intent === 'teacher' || intent === 'manager';
   const [profession, setProfession] = useState<'guardian' | 'teacher'>('guardian');
   const [journey, setJourney] = useState<AdultJourney | null>(null);
   const [availableJourneys, setAvailableJourneys] = useState<AdultJourney[]>([
@@ -281,6 +285,7 @@ function Root() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  const authAction = useRef(false);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const notice = verificationLinkNotice(window.location.href);
@@ -322,7 +327,7 @@ function Root() {
       }),
     [],
   );
-  async function load() {
+  async function load(preferEntry = false) {
     const me = await repository.get<{
       id: string;
       preferences: object;
@@ -334,11 +339,40 @@ function Root() {
     const saved = await AsyncStorage.getItem('eleva.journey:' + me.id).catch(() => null);
     setAvailableJourneys(available);
     setDisplayName(me.display_name);
-    setJourney(available.includes(saved as AdultJourney) ? (saved as AdultJourney) : null);
+    const preferred =
+      preferEntry && staffEntry
+        ? available.includes('manager')
+          ? 'manager'
+          : me.profession === 'teacher'
+            ? 'teacher'
+            : saved
+        : preferEntry && intent === 'guardian'
+          ? 'guardian'
+          : saved;
+    setJourney(available.includes(preferred as AdultJourney) ? (preferred as AdultJourney) : null);
     setProfession(me.profession);
     scope(me.id, me.preferences);
     setAccount(me.id);
   }
+  useEffect(() => {
+    let alive = true;
+    if (!account && !learner)
+      void authRequest('/eleva-capabilities')
+        .then((value) => {
+          if (alive) setRegistration(value?.registration_open === true ? 'open' : 'closed');
+        })
+        .catch(() => {
+          if (alive) setRegistration('unavailable');
+        });
+    return () => {
+      alive = false;
+    };
+  }, [account, learner]);
+  useEffect(() => {
+    setMode('login');
+    setVerificationPending(false);
+    setError('');
+  }, [intent]);
   async function chooseJourney(next: AdultJourney) {
     if (busy || !account || !availableJourneys.includes(next)) return;
     setBusy(true);
@@ -378,6 +412,8 @@ function Root() {
       .finally(() => setBooting(false));
   }, []);
   async function login() {
+    if (authAction.current) return;
+    authAction.current = true;
     setBusy(true);
     setError('');
     setNoticeIsError(true);
@@ -385,14 +421,18 @@ function Root() {
     try {
       if (mode === 'reset') {
         await authRequest('/request-password-reset', {
-          email,
+          email: email.trim(),
           redirectTo: Platform.OS === 'web' ? window.location.origin : 'alfabeta://',
         });
         setNoticeIsError(false);
         setError('Se houver conta e envio de e-mail configurado, você receberá o link.');
       } else {
         if (mode === 'register') {
-          const signed = await betterAuthSession.signUp(name, email, password);
+          if (registration !== 'open')
+            throw new Error(
+              'O cadastro por e-mail ainda não está liberado. A escola pode preparar seu acesso.',
+            );
+          const signed = await betterAuthSession.signUp(name.trim(), email.trim(), password);
           if (!signed) {
             setMode('login');
             setPassword('');
@@ -401,19 +441,22 @@ function Root() {
             setError('Confira seu e-mail para confirmar a conta. Depois, entre com sua senha.');
             return;
           }
-        } else await betterAuthSession.signIn(email, password);
+        } else await betterAuthSession.signIn(email.trim(), password);
         await learnerSession.clearForAdult();
-        await load();
+        await load(true);
         setPassword('');
       }
     } catch (e) {
       if (e instanceof AuthError && e.code === 'EMAIL_NOT_VERIFIED') setVerificationPending(true);
       setError((e as Error).message);
     } finally {
+      authAction.current = false;
       setBusy(false);
     }
   }
   async function sendConfirmation() {
+    if (authAction.current) return;
+    authAction.current = true;
     setBusy(true);
     setError('');
     try {
@@ -426,6 +469,7 @@ function Root() {
       setNoticeIsError(true);
       setError((e as Error).message);
     } finally {
+      authAction.current = false;
       setBusy(false);
     }
   }
@@ -486,14 +530,18 @@ function Root() {
                   ? 'Criar conta'
                   : mode === 'reset'
                     ? 'Recuperar acesso'
-                    : 'Que bom ter você aqui'}
+                    : staffEntry
+                      ? 'Acesso da escola'
+                      : 'Que bom ter você aqui'}
               </Copy>
               <Copy muted>
                 {mode === 'register'
                   ? 'Comece a acompanhar novas descobertas.'
                   : mode === 'reset'
                     ? 'Enviaremos as instruções para o seu e-mail.'
-                    : 'Acesse suas aulas e acompanhamentos.'}
+                    : staffEntry
+                      ? 'Entre com o e-mail e a senha do seu acesso escolar. Professores e gestores usam esta mesma entrada.'
+                      : 'Acesse suas aulas e acompanhamentos.'}
               </Copy>
               {mode === 'register' && (
                 <Field label="Seu nome" value={name} onChangeText={setName} maxLength={100} />
@@ -531,16 +579,36 @@ function Root() {
                 }
                 onPress={() => void login()}
               />
-              <Action
-                secondary
-                quiet
-                title={mode === 'login' ? 'Criar uma conta' : 'Voltar para entrar'}
-                onPress={() => {
-                  setMode(mode === 'login' ? 'register' : 'login');
-                  setError('');
-                  setVerificationPending(false);
-                }}
-              />
+              {(!staffEntry || mode !== 'login') && (
+                <Action
+                  secondary
+                  quiet
+                  title={mode === 'login' ? 'Criar uma conta' : 'Voltar para entrar'}
+                  disabled={busy || (mode === 'login' && registration !== 'open')}
+                  onPress={() => {
+                    setMode(mode === 'login' ? 'register' : 'login');
+                    setError('');
+                    setVerificationPending(false);
+                  }}
+                />
+              )}
+              {mode === 'login' && staffEntry && (
+                <Copy muted size="caption">
+                  Ainda não recebeu seu acesso? Solicite à coordenação da escola. A visão de gestão
+                  é liberada pelos vínculos institucionais da conta.
+                </Copy>
+              )}
+              {mode === 'login' && !staffEntry && registration !== 'open' && (
+                <Notice
+                  text={
+                    registration === 'loading'
+                      ? 'Conferindo disponibilidade do cadastro…'
+                      : registration === 'unavailable'
+                        ? 'Não foi possível conferir o cadastro agora. Tente novamente mais tarde. Contas existentes podem entrar.'
+                        : 'O cadastro por e-mail aguarda ativação do envio neste ambiente. Contas existentes continuam funcionando.'
+                  }
+                />
+              )}
               {mode === 'login' && (
                 <Action
                   secondary

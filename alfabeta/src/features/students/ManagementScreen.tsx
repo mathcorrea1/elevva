@@ -84,14 +84,17 @@ export function StudentRow({
 }
 export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
   const { colors } = useTheme();
-  const { profession, update, value: context } = useWorkspace();
+  const { profession, journey, update, value: context } = useWorkspace();
   const save = useCommand();
   const [search, setSearch] = useState('');
   const query = useDebounced(search);
   const data = usePaged<Student>(
     '/students-page?q=' +
       encodeURIComponent(query) +
-      (profession === 'teacher' && context.classroomId
+      ((journey === 'teacher' || journey === 'manager') && context.schoolId
+        ? '&school_id=' + encodeURIComponent(context.schoolId)
+        : '') +
+      ((journey === 'teacher' || journey === 'manager') && context.classroomId
         ? '&classroom_id=' + encodeURIComponent(context.classroomId)
         : ''),
   );

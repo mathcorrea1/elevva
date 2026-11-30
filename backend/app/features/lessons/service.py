@@ -55,7 +55,7 @@ def assign_revision(db,adult,sid,revision,batch=None):
     grant(db,adult,sid)
     content=db.get(m.Content,revision.content_id);lesson_access(db,adult,content,revision)
     if content.archived_at:raise HTTPException(409,'Aula arquivada, sem novas atribuições.')
-    if revision.publication_status!='published' and not(revision.publication_status=='synthetic' and settings().eleva_env in ('test','development')):raise HTTPException(409,'Aula ainda é rascunho. Publique após revisão ou disponibilize demonstração técnica.')
+    if revision.publication_status!='published' and not(revision.publication_status=='synthetic' and settings().synthetic_content_enabled()):raise HTTPException(409,'Aula ainda é rascunho. Publique após revisão ou disponibilize demonstração técnica.')
     db.scalar(select(m.Student).where(m.Student.id==sid).with_for_update())
     # Compact stage summary; the complete objective remains in the immutable revision/player.
     stage=m.LearningStage(student_id=sid,title=revision.snapshot['title'],description=revision.snapshot['body'].get('objective','')[:500],created_by=adult.id,lesson_revision_id=revision.id,lesson_snapshot={'image':revision.snapshot['body'].get('cover'),'source':'lesson-library','batch_id':batch})

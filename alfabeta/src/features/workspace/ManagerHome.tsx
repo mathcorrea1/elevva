@@ -91,8 +91,14 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
           <ShortcutGrid
             items={[
               {
+                icon: Users,
+                title: 'Estudantes da escola',
+                detail: 'Todos os cadastros autorizados desta instituição',
+                onPress: () => navigation.navigate('Children'),
+              },
+              {
                 icon: School,
-                title: 'Turmas e equipe',
+                title: 'Professores e turmas',
                 detail: 'Organização institucional',
                 onPress: () => navigation.navigate('Schools'),
               },

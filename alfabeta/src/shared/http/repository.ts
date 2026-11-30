@@ -4,6 +4,7 @@ import { validateResponse } from '@/shared/contracts/validate';
 import { expireSession } from '@/features/auth/session';
 import { betterAuthSession, sessionGeneration } from '@/features/auth/session';
 import { ApiError } from './errors';
+import { readJson } from './readJson';
 import { apiBase as base } from './config';
 import { learnerActive, learnerHeaders, learnerGeneration } from '@/features/learners/session';
 export const operationId = () => Crypto.randomUUID();
@@ -36,14 +37,23 @@ export class ApiRepository implements Repository {
         },
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
-      const data = await response.json();
       if (current !== sessionGeneration() || learnerVersion !== learnerGeneration())
         throw new Error('Conta alterada; resposta anterior descartada.');
-      if (response.status === 401) expireSession();
+      if (response.status === 401) {
+        expireSession();
+        throw new ApiError(401, 'Sua sessão expirou. Entre novamente.');
+      }
+      const data = await readJson(response);
+      if (current !== sessionGeneration() || learnerVersion !== learnerGeneration())
+        throw new Error('Conta alterada; resposta anterior descartada.');
       if (!response.ok)
         throw new ApiError(
           response.status,
-          typeof data.detail === 'string' ? data.detail : 'Verifique os campos e tente novamente.',
+          typeof data?.detail === 'string'
+            ? data.detail
+            : response.status >= 500
+              ? 'O serviço está temporariamente indisponível. Tente novamente; nenhum sucesso foi confirmado.'
+              : 'Verifique os campos e tente novamente.',
         );
       return validateResponse(path, method, data) as T;
     } catch (error) {

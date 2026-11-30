@@ -8,7 +8,7 @@ from app.features import models as m
 from app.features.contracts import CreateStudent
 from app.features.learning import command, dto
 from .care import Characteristics, Presentation
-from app.features.classrooms.access import room_access
+from app.features.classrooms.access import room_access, school_access, rooms_query
 
 router=APIRouter()
 class Registration(CreateStudent):
@@ -17,12 +17,16 @@ class Registration(CreateStudent):
     classroom_id:str|None=None
 
 @router.get('/students-page')
-def page(q:str=Query('',max_length=120),classroom_id:str|None=None,offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=50),adult=Depends(identity),db:Session=Depends(session,scope='function')):
+def page(q:str=Query('',max_length=120),classroom_id:str|None=None,school_id:str|None=None,offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=50),adult=Depends(identity),db:Session=Depends(session,scope='function')):
     query=select(m.Student,m.Grant).join(m.Grant,m.Grant.student_id==m.Student.id).where(m.Grant.adult_id==adult.id,m.Grant.active==True)
     if classroom_id:
-        room_access(db,adult,classroom_id)
-        if adult.profession!='teacher':raise HTTPException(404)
+        room=room_access(db,adult,classroom_id)
+        if school_id and room.school_id!=school_id:raise HTTPException(422,'A turma não pertence à escola selecionada.')
         query=query.where(select(m.Enrollment.id).where(m.Enrollment.student_id==m.Student.id,m.Enrollment.classroom_id==classroom_id).exists())
+    if school_id:
+        school_access(db,adult,school_id)
+        room_ids=rooms_query(adult).where(m.Classroom.school_id==school_id).with_only_columns(m.Classroom.id)
+        query=query.where(select(m.Enrollment.id).where(m.Enrollment.student_id==m.Student.id,m.Enrollment.classroom_id.in_(room_ids)).exists())
     if q:query=query.where(m.Student.name.ilike('%'+q.strip()+'%'))
     total=db.scalar(select(func.count()).select_from(query.subquery()))
     rows=db.execute(query.order_by(m.Student.name,m.Student.id).offset(offset).limit(limit)).all()
@@ -35,7 +39,6 @@ def register(body:Registration,adult=Depends(identity),db:Session=Depends(sessio
     def action():
         if body.classroom_id:
             room_access(db,adult,body.classroom_id)
-            if adult.profession!='teacher':raise HTTPException(404,'Turma indisponível para esta conta.')
         row=m.Student(**body.model_dump(exclude={'characteristics','presentation','classroom_id'}));db.add(row);db.flush()
         db.add(m.Grant(student_id=row.id,adult_id=adult.id,role='owner'))
         db.add(m.StudentCare(student_id=row.id,author_id=adult.id,characteristics=body.characteristics.model_dump(),presentation=body.presentation.model_dump()))

@@ -33,7 +33,7 @@ def assign(sid: str, body: c.Assign, adult=Depends(identity), db: Session = Depe
         content = db.get(m.Content, body.content_id)
         if not content or content.archived_at or content.kind != 'activity' or content.status not in ('published', 'synthetic'):
             raise HTTPException(422, 'Escolha atividade publicada ou exemplo sintético de desenvolvimento')
-        if content.status == 'synthetic' and settings().eleva_env not in ('test', 'development'):
+        if content.status == 'synthetic' and not settings().synthetic_content_enabled():
             raise HTTPException(422)
         position = db.scalar(select(func.max(m.Assignment.position)).where(m.Assignment.student_id == student.id)) or 0
         row = m.Assignment(student_id=sid, content_id=content.id, content_version=content.version,

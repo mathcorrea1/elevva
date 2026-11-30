@@ -139,7 +139,7 @@ def analyze(sid: str, body: Analyze, adult=Depends(identity), db: Session = Depe
             key: str = Header('', alias='Idempotency-Key')):
     grant(db, adult, sid)
     cfg = settings()
-    if body.synthetic_instrument and not (cfg.ai_allow_synthetic and cfg.eleva_env in ('development', 'test')):
+    if body.synthetic_instrument and not (cfg.ai_allow_synthetic and cfg.synthetic_content_enabled()):
         raise HTTPException(422, 'Instrumento sintético não habilitado')
     if not cfg.groq_api_key:
         raise HTTPException(503, 'A análise com IA ainda não está disponível neste ambiente. Seus registros e resultados anteriores continuam acessíveis.')

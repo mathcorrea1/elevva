@@ -108,7 +108,7 @@ def create_stage(sid: str, body: StageCommand, adult=Depends(identity), db: Sess
         for content in contents:
             if not content or content.archived_at or content.kind != 'activity' or content.status not in ('published', 'synthetic'):
                 raise HTTPException(422, 'Atividade indisponível para atribuição.')
-            if content.status == 'synthetic' and settings().eleva_env not in ('test', 'development'):
+            if content.status == 'synthetic' and not settings().synthetic_content_enabled():
                 raise HTTPException(422)
         stage = m.LearningStage(student_id=sid, title=body.title.strip(), description=body.description.strip(), created_by=adult.id)
         db.add(stage)

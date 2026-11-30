@@ -14,19 +14,19 @@ import { MenuRow } from '@/shared/ui/learning';
 export const entryOptions = [
   {
     id: 'student',
-    title: 'Sou estudante',
-    detail: 'Aprender com um acesso preparado para mim',
+    title: 'Entrar como estudante',
+    detail: 'Usar o acesso preparado pela escola ou por um adulto',
     icon: Play,
   },
   {
     id: 'teacher',
-    title: 'Sou professor',
-    detail: 'Criar aulas e acompanhar minhas turmas',
+    title: 'Entrar como professor ou gestor',
+    detail: 'Acesso fornecido pela escola · professores e gestão',
     icon: BookOpen,
   },
   {
     id: 'manager',
-    title: 'Sou gestor escolar',
+    title: 'Acesso da escola',
     detail: 'Acompanhar uma instituição autorizada',
     icon: School,
   },
@@ -74,9 +74,9 @@ export function EntryChoices({ selected }: { selected: () => void }) {
   const { choose } = useEntryIntent();
   return (
     <>
-      <Copy heading>Como vamos começar?</Copy>
-      <Copy muted>Escolha seu caminho. Você poderá mudar depois.</Copy>
-      {entryOptions.map((option) => (
+      <Copy heading>Como você quer entrar?</Copy>
+      <Copy muted>Escolha seu acesso para continuar.</Copy>
+      {[entryOptions[1], entryOptions[0], entryOptions[3], entryOptions[4]].map((option) => (
         <MenuRow
           key={option.id}
           icon={option.icon}
@@ -89,7 +89,8 @@ export function EntryChoices({ selected }: { selected: () => void }) {
         />
       ))}
       <Copy muted size="caption">
-        A escolha apresenta sua intenção. O acesso a escolas e estudantes depende de autorização.
+        A escola prepara os acessos da equipe e dos estudantes. Uso em família continua disponível
+        na entrada de responsável.
       </Copy>
     </>
   );

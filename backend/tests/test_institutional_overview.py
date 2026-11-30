@@ -33,3 +33,6 @@ def test_institutional_authorization_is_independent_of_self_declared_profession(
     assert overview.json()['totals']['students'] == 1
     assert client.post('/classrooms', json={'school_id': 'synthetic-school', 'name': 'Turma autorizada'}, headers=headers('P', 'room-by-owner')).status_code == 200
     assert client.get('/reports/overview?school_id=synthetic-school', headers=headers('A')).status_code == 404
+    filtered = client.get('/students-page?school_id=synthetic-school', headers=headers('P'))
+    assert filtered.status_code == 200 and filtered.json()['total'] == 1
+    assert client.get('/students-page?school_id=synthetic-school', headers=headers('A')).status_code == 404

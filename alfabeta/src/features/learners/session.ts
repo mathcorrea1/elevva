@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiBase } from '@/shared/http/config';
+import { readJson } from '@/shared/http/readJson';
 import { betterAuthSession } from '@/features/auth/session';
 import type { Student } from '@/shared/contracts';
 import type { Preferences } from '@/shared/theme/ThemeProvider';
@@ -45,7 +46,7 @@ async function request(path: string, body?: object) {
       signal: controller.signal,
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    const value = await response.json();
+    const value = await readJson(response);
     if (!response.ok)
       throw new Error(
         typeof value.detail === 'string' ? value.detail : 'Confira o código e tente novamente.',

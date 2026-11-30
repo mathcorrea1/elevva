@@ -68,7 +68,7 @@ def content(adult=Depends(identity), db: Session = Depends(session, scope='funct
     rows = list(db.scalars(select(m.Content).where(
         ((m.Content.status == 'published') | (m.Content.author_id == adult.id) |
         (adult.id in settings().pedagogical_reviewer_subjects.split(',')) |
-        ((m.Content.status == 'synthetic') if settings().eleva_env in ('test', 'development') else False)),m.Content.kind != 'lesson')))
+        ((m.Content.status == 'synthetic') if settings().synthetic_content_enabled() else False)),m.Content.kind != 'lesson')))
     result = []
     for row in rows:
         review = db.scalar(select(m.ContentReview).where(m.ContentReview.content_id == row.id, m.ContentReview.content_version == row.version))

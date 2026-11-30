@@ -10,8 +10,10 @@ from app.features import models as m
 from app.features.ai import snapshot_for, validate_result
 
 
-def seed_review_data(db, actors, reference_day=date(2026, 10, 29), private_invites=None):
-    if settings().eleva_env not in ('development', 'test') or db.bind.dialect.name != 'sqlite':
+def seed_review_data(db, actors, reference_day=date(2026, 10, 29), private_invites=None, *, authorized_demo=False):
+    local = settings().eleva_env in ('development', 'test') and db.bind.dialect.name == 'sqlite'
+    remote_demo = authorized_demo and settings().eleva_env == 'demo' and settings().demo_synthetic_content and db.bind.dialect.name == 'postgresql'
+    if not (local or remote_demo):
         raise RuntimeError('Carga visual restrita a SQLite local de desenvolvimento/teste.')
     before_counts={table.name:db.scalar(select(func.count()).select_from(table)) for table in m.Student.metadata.sorted_tables}
     private_invites = private_invites if private_invites is not None else {}

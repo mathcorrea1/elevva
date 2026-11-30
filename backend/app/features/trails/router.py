@@ -18,7 +18,7 @@ def assign_trail(tid:str,body:BulkTrail,adult=Depends(identity),db:Session=Depen
     if adult.profession!='teacher':raise HTTPException(403)
     row=db.scalar(catalog_query(db,adult).where(m.TrailDefinition.id==tid))
     if not row or row.archived_at or row.version!=body.version:raise HTTPException(404)
-    if row.status!='published' and not(row.status=='synthetic' and settings().eleva_env in ('test','development')):raise HTTPException(409,'Trilha ainda não disponível para atribuição.')
+    if row.status!='published' and not(row.status=='synthetic' and settings().synthetic_content_enabled()):raise HTTPException(409,'Trilha ainda não disponível para atribuição.')
     def action():
         from app.features.classrooms.recipients import recipients
         ids=recipients(db,adult,body.student_ids,body.classroom_ids,body.school_ids)
@@ -89,7 +89,7 @@ def add(sid:str,body:Enroll,adult=Depends(identity),db:Session=Depends(session,s
     def action():
         row=db.scalar(catalog_query(db,adult).where(m.TrailDefinition.id==body.trail_id))
         if not row or row.archived_at or row.version!=body.version:raise HTTPException(409,'Versão da trilha indisponível.')
-        if row.status!='published' and not(row.status=='synthetic' and settings().eleva_env in ('test','development')):raise HTTPException(409,'Trilha aguarda revisão e publicação.')
+        if row.status!='published' and not(row.status=='synthetic' and settings().synthetic_content_enabled()):raise HTTPException(409,'Trilha aguarda revisão e publicação.')
         value=enroll(db,sid,row,adult);return {'id':value.id,'student_id':sid,'trail_id':row.id}
     return command(db,adult,key,'enroll-trail:'+sid,body.model_dump(),action)
 

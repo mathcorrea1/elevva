@@ -54,7 +54,7 @@ def save_assessment_draft(sid: str, body: DraftCommand, adult=Depends(identity),
 def assessment(sid: str, body: c.AssessmentCommand, adult=Depends(identity), db: Session = Depends(session, scope='function'),
                key: str = Header('', alias='Idempotency-Key')):
     grant(db, adult, sid)
-    if body.synthetic and settings().eleva_env not in ('development', 'test'):
+    if body.synthetic and not settings().synthetic_content_enabled():
         raise HTTPException(422, 'Instrumento sintético é exclusivo de teste')
     def action():
         snapshot = None

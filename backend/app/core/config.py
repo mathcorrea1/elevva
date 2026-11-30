@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     learner_access_secret: str = ''
     learner_code_minutes: int = Field(default=15, ge=1, le=60)
     learner_session_hours: int = Field(default=8, ge=1, le=24)
+    demo_synthetic_content: bool = False
+
+    def synthetic_content_enabled(self):
+        # Remote demonstration still requires PostgreSQL, HTTPS identity and disabled test tokens.
+        return self.eleva_env in ('development', 'test') or (self.eleva_env == 'demo' and self.demo_synthetic_content)
 
     def validate_environment(self):
         if not re.fullmatch(r'[a-z][a-z0-9_]{0,62}', self.database_schema) or self.database_schema == 'neon_auth':

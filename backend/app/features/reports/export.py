@@ -44,7 +44,7 @@ def pdf(title,subtitle,story,start,end):
     doc=SimpleDocTemplate(output,pagesize=A4,rightMargin=42,leftMargin=42,topMargin=45,bottomMargin=52,title=title,author='Elevva')
     intro=[p('ELEVVA · ACOMPANHAMENTO PEDAGÓGICO',CAPTION),p(title,TITLE),p(subtitle),
            p(f"Período: {start or 'início do histórico'} até {end or 'data de emissão'} · America/Sao_Paulo",CAPTION),
-           p('DEMONSTRAÇÃO · DADOS FICTÍCIOS' if settings().eleva_env in ('test','development') else 'Documento de acesso restrito',CAPTION),Spacer(1,12)]
+           p('DEMONSTRAÇÃO · DADOS FICTÍCIOS' if settings().synthetic_content_enabled() else 'Documento de acesso restrito',CAPTION),Spacer(1,12)]
     def footer(canvas,document):
         canvas.saveState();canvas.setStrokeColor(BLUE);canvas.line(42,38,A4[0]-42,38)
         canvas.setFont('Helvetica',8);canvas.setFillColor(INK);canvas.drawString(42,25,'Elevva · Gerado em '+generated)

@@ -1,9 +1,18 @@
 import { createServer } from 'node:http';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './auth.mjs';
+import { mailCapabilities } from './mail-policy.mjs';
 const origins = (process.env.TRUSTED_ORIGINS || '').split(',');
 const handler = toNodeHandler(auth);
 createServer((req, res) => {
+  if (req.method === 'GET' && req.url?.split('?')[0] === '/api/auth/eleva-capabilities') {
+    const origin = req.headers.origin;
+    if (origin && origins.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.writeHead(200, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'});
+    res.end(JSON.stringify(mailCapabilities()));
+    return;
+  }
   if (req.method === 'GET' && req.url === '/__eleva/health') {
     res.writeHead(200, {'Content-Type': 'application/json'});
     res.end(JSON.stringify({service: 'eleva-identity', environment: process.env.NODE_ENV,

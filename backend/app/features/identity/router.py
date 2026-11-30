@@ -30,7 +30,7 @@ def me(adult=Depends(identity), db: Session = Depends(session, scope='function')
     return {**dto(adult),
             'available_journeys': ['guardian', 'teacher'] + (['manager'] if manager else []),
             'capabilities': {'manage_institution': manager,
-                             'technical_ai_test': settings().ai_allow_synthetic and settings().eleva_env in ('development', 'test'),
+                             'technical_ai_test': settings().ai_allow_synthetic and settings().synthetic_content_enabled(),
                              'review_pedagogy': adult.id in settings().pedagogical_reviewer_subjects.split(',')}}
 
 

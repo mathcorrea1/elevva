@@ -104,7 +104,7 @@ export function PublicEntry({ children }: PropsWithChildren) {
                 }}
               >
                 {intent && <Badge text={entryOptions.find((o) => o.id === intent)!.title} />}
-                {children}
+                {intent ? children : <EntryChoices selected={() => {}} />}
                 <Action
                   quiet
                   title="Escolher outra forma de usar"

@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import pg from 'pg';
 import { PostgresDialect } from 'kysely';
 import { createMailer } from './mail.mjs';
+import { mailFlowGuard } from './mail-policy.mjs';
 
 if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32) {
   throw new Error('Configure a random BETTER_AUTH_SECRET (32+ chars) in identity/.env; never in the APK.');
@@ -34,5 +35,6 @@ export const auth = betterAuth({
     await mail.sendMail({from: process.env.SMTP_FROM, to: user.email, subject: 'Eleva — confirmar e-mail', text: `Confirme seu e-mail neste link: ${url}`});
   }}} : {}),
   session: {cookieCache: {enabled: false}},
+  hooks: {before: mailFlowGuard()},
   plugins: [bearer()],
 });

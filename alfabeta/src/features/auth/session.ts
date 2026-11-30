@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { readJson } from '@/shared/http/readJson';
 
 const base =
   process.env.EXPO_PUBLIC_AUTH_URL ||
@@ -22,7 +23,10 @@ export function expireSession() {
 }
 export type Identity = { id: string; name: string };
 export class AuthError extends Error {
-  constructor(public code: string, message: string) {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
     super(message);
     this.name = 'AuthError';
   }
@@ -72,17 +76,40 @@ export async function authRequest(path: string, data?: object) {
       },
       ...(data ? { body: JSON.stringify(data) } : {}),
     });
-    const result = await response.json();
+    const result = await readJson(response, path === '/sign-out');
     if (!response.ok) {
-      const code = typeof result.code === 'string' ? result.code : '';
-      const message = code === 'EMAIL_NOT_VERIFIED'
-        ? 'Confirme seu e-mail antes de entrar. Você pode solicitar um novo link abaixo.'
-        : code === 'INVALID_EMAIL_OR_PASSWORD'
-          ? 'E-mail ou senha inválidos. Confira os dados e tente novamente.'
-          : result.message || 'Não foi possível autenticar.';
+      const code = typeof result?.code === 'string' ? result.code : '';
+      const messages: Record<string, string> = {
+        EMAIL_NOT_VERIFIED:
+          'Confirme seu e-mail antes de entrar. Você pode solicitar um novo link abaixo.',
+        INVALID_EMAIL_OR_PASSWORD: 'E-mail ou senha inválidos. Confira os dados e tente novamente.',
+        INVALID_EMAIL: 'Confira o formato do e-mail.',
+        PASSWORD_TOO_SHORT: 'A senha precisa ter pelo menos 10 caracteres.',
+        PASSWORD_TOO_LONG: 'Use uma senha com até 128 caracteres.',
+        USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+          'Não foi possível criar outra conta com estes dados. Tente entrar ou recuperar o acesso.',
+        INVALID_TOKEN: 'Este link não está mais disponível. Solicite um novo link.',
+        TOKEN_EXPIRED: 'Este link expirou. Solicite um novo link.',
+        REGISTRATION_UNAVAILABLE:
+          'O cadastro por e-mail ainda não está liberado neste ambiente. A escola pode fornecer seu acesso. Contas existentes continuam funcionando.',
+        EMAIL_DELIVERY_UNAVAILABLE:
+          'O envio de e-mail ainda não está disponível para este destinatário. Nenhum envio foi confirmado. Entre em contato com a equipe da escola.',
+      };
+      const message =
+        messages[code] ||
+        (response.status === 429
+          ? 'Muitas tentativas. Aguarde um pouco e tente novamente.'
+          : response.status >= 500
+            ? 'O serviço de conta está temporariamente indisponível. Nenhum envio foi confirmado. Tente novamente.'
+            : 'Não foi possível concluir. Confira os dados e tente novamente.');
       throw new AuthError(code, message);
     }
-    const token = response.headers.get('set-auth-token') || result.token;
+    if (
+      (path === '/sign-in/email' || path === '/sign-up/email') &&
+      (!result?.user || typeof result.user.id !== 'string')
+    )
+      throw new Error('O serviço de conta não confirmou o acesso. Tente novamente.');
+    const token = response.headers.get('set-auth-token') || result?.token;
     if (Platform.OS !== 'web' && token) {
       nativeToken = token;
       await SecureStore.setItemAsync('eleva.auth', token);

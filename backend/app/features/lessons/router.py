@@ -85,7 +85,7 @@ def publish(lid:str,body:Version,synthetic:bool=False,adult=Depends(identity),db
             raise HTTPException(422,'Complete a aula antes de disponibilizar: '+'; '.join(errors))
         if row.origin_content_id and row.body.get('visibility')=='public' and not row.body.get('origin_license',{}).get('redistribute'):raise HTTPException(403,'A cópia foi autorizada para personalização e uso, sem publicação pública.')
         if synthetic:
-            if settings().eleva_env not in ('test','development'):raise HTTPException(403)
+            if not settings().synthetic_content_enabled():raise HTTPException(403)
             row.status='synthetic'
         else:
             review=db.scalar(select(m.ContentReview).where(m.ContentReview.content_id==lid,m.ContentReview.content_version==body.version,m.ContentReview.approved==True))
