@@ -1,0 +1,187 @@
+{
+  "scope": "Local development; real local Better Auth/SQLite; live Groq with entirely synthetic inputs. No production deploy, no native device test.",
+  "source_branch": "feat/consolidacao-mobile-jornadas",
+  "tests": {
+    "backend": 103,
+    "frontend": 43,
+    "frontend_suites": 22,
+    "identity": 5,
+    "typescript": "passed",
+    "lint": "passed",
+    "fresh_sqlite_migration_chain": "passed",
+    "alembic_model_diff": "none",
+    "web_export": "passed",
+    "android_hermes_export": "passed"
+  },
+  "seed": {
+    "adult_accounts": 6,
+    "scenario_schools": 3,
+    "scenario_students": 22,
+    "independent_students": 1,
+    "rerun_created_rows": {},
+    "real_pedagogical_approval": false,
+    "ai_called_by_seed": false
+  },
+  "live_analysis": [
+    {
+      "case": "alice",
+      "http": 200,
+      "id": "b392d2ff-982f-4701-9a07-f6b1d7ae4832",
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m8n90cadejrtbzk3exnyaq32",
+      "usage": {
+        "queue_time": 0.245964919,
+        "prompt_tokens": 2566,
+        "prompt_time": 0.125994656,
+        "completion_tokens": 622,
+        "completion_time": 1.307542329,
+        "total_tokens": 3188,
+        "total_time": 1.433536985,
+        "completion_tokens_details": {
+          "reasoning_tokens": 106
+        },
+        "reported_model": "openai/gpt-oss-120b",
+        "completion_id": "chatcmpl-199d840a-6b7f-40c4-ab26-25794196ed9d",
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-remaining-tokens": "3951"
+        }
+      },
+      "snapshot_hash": "ed13d40ea37ff0290e37afe4acdc822dcdb026f38c55fdf4a29243bed88c5785",
+      "evidence_count": 3,
+      "technical_test": true,
+      "result_state": "suggestion",
+      "suggested_level": "silabico-sem-valor",
+      "summary_hash": "cce26f5659e72a0f11cff22114945b2d3cd0600aa9d68e74476c3affd2a8aa9e",
+      "recommendations": 3,
+      "created_at": "2026-11-30T03:47:01.720344+00:00"
+    },
+    {
+      "case": "heloisa",
+      "http": 200,
+      "id": "376992f3-37b3-4580-9cf0-8ac3d1f81c8b",
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m8n92cavet0bfr58nx7xafb6",
+      "usage": {
+        "queue_time": 0.310635074,
+        "prompt_tokens": 2329,
+        "prompt_time": 0.103099561,
+        "completion_tokens": 657,
+        "completion_time": 1.365728833,
+        "total_tokens": 2986,
+        "total_time": 1.468828394,
+        "completion_tokens_details": {
+          "reasoning_tokens": 146
+        },
+        "reported_model": "openai/gpt-oss-120b",
+        "completion_id": "chatcmpl-f28611fb-dbb2-48a1-a494-54e6aa39d0ca",
+        "rate_limits": {
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-remaining-tokens": "5049"
+        }
+      },
+      "snapshot_hash": "c838f786d0cfdde03c987b01327864460ecc6dca6079e9bc7a72ef8749fbf4ec",
+      "evidence_count": 2,
+      "technical_test": true,
+      "result_state": "suggestion",
+      "suggested_level": "pre-silabico",
+      "summary_hash": "48cc3b672e86736b4ee6ce468d00d85b9f50266929dd788b77e53d2ffdd9e9f9",
+      "recommendations": 3,
+      "created_at": "2026-11-30T03:48:07.442341+00:00"
+    }
+  ],
+  "personalization_checks": {
+    "different_snapshot_hashes": true,
+    "different_summaries": true,
+    "different_technical_suggestions": true,
+    "pedagogy_validated": false
+  },
+  "live_authoring": {
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m8n9hmgfev4r167zcqaevw6r",
+    "created_at": "2026-11-30T03:56:27.284935+00:00",
+    "prompt_version": "bfcd012eec42abc56ccb5218e8aa5259bd57ace4363aaeeac38a38d88de2a9ad",
+    "usage": {
+      "queue_time": 0.254621867,
+      "prompt_tokens": 1404,
+      "prompt_time": 0.089312968,
+      "completion_tokens": 608,
+      "completion_time": 1.273764956,
+      "total_tokens": 2012,
+      "total_time": 1.363077924,
+      "completion_tokens_details": {
+        "reasoning_tokens": 104
+      },
+      "reported_model": "openai/gpt-oss-120b",
+      "completion_id": "chatcmpl-3cb8ef27-43a9-435a-930b-710081547fa7",
+      "rate_limits": {
+        "x-ratelimit-remaining-requests": "999",
+        "x-ratelimit-remaining-tokens": "5918"
+      }
+    }
+  },
+  "authoring_checks": {
+    "screens": 3,
+    "draft_created": true,
+    "auto_published": false
+  },
+  "browser_checks": {
+    "manual_lesson_created_and_synthetically_published": true,
+    "assigned_to_authorized_student": true,
+    "single_use_student_access": true,
+    "no_adult_tabs_in_learner_mode": true,
+    "draft_answer_and_cursor_restored_after_reload": true,
+    "submitted_answer_visible_in_adult_report": {
+      "responses": 1,
+      "correct": 1,
+      "pending_review": 0
+    },
+    "independent_family_journey": true,
+    "manager_selection_authorized_schools": true,
+    "guardian_cannot_self_select_manager": true,
+    "viewport_widths_standard_font": [
+      320,
+      360,
+      393,
+      430,
+      768,
+      1280
+    ],
+    "font150_dark_high_contrast_at_320": true,
+    "no_document_horizontal_overflow_in_samples": true,
+    "keyboard_end_scrolls_focused_tab_into_view": true,
+    "sheet_tab_focus_and_escape": true,
+    "form_preserved_across_tabs_and_appearance": true,
+    "focused_input_preserved_on_system_color_scheme_change": true,
+    "report_console_text_node_error_fixed_and_retested": true
+  },
+  "libras": {
+    "public_instruction_only": true,
+    "separate_web_origin": true,
+    "web_widget_loaded_and_translation_requested": true,
+    "observed_external_limits": [
+      "accelerometer permissions policy warnings in provider player",
+      "missing ELEVVA dictionary entry returned HTTP404; removed brand from public translation instructions"
+    ],
+    "translation_or_linguistic_quality_proven": false,
+    "native_webview_prepared_and_enabled_in_next_preview_profile": true,
+    "native_webview_device_acceptance": false,
+    "reviewed_videos_available": 0
+  },
+  "pending": [
+    "Production authorization and coordinated API/web migration/configuration",
+    "Remote demo provisioning without arbitrary fictional-email delivery",
+    "Updated integrated EAS APK and Xiaomi safe area/font/TalkBack/Libras tests",
+    "D03 pedagogical review/instruments/corpus and field validation",
+    "D15 terms/privacy/children authorization",
+    "Reviewed licensed Libras media",
+    "Verified sender domain for mail to other recipients",
+    "iOS device validation"
+  ]
+}

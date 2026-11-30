@@ -1,5 +1,7 @@
 # Eleva
 
+**Revisão local de jornadas:** [resultado, acessos, imagens e próximos passos](Eleva%20V2/29-consolidacao-produto.md). Estudante com acesso restrito, inícios por contexto, demonstração com6 contas/22 estudantes e provas novas de IA. Para revisar: `powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar-eleva.ps1 -Demo`; acessos em `identity/ACESSOS-PITCH.local.md`. Ainda não publicada no Railway ou no APK abaixo.
+
 **APK — 29/11/2026:** [baixar APK Android interno](https://expo.dev/artifacts/eas/JuSGJQAZPmW6StOUNNZNXbJvWNm6kG-0nMifhHAYVq8.apk), [build Expo](https://expo.dev/accounts/eleva-student/projects/eleva-student/builds/192e1f0d-0001-432e-9b90-fc2fce6a170d) e [resultado/roteiro de instalação](Eleva%20V2/28-apk-expo.md). Artefato release gerado com assinatura gerenciada, URLs Railway e inspeção técnica concluída. Instalação e aceite em aparelho ainda pendentes. A cópia local está em `APK/`, ignorada pelo Git.
 
 **29/11/2026:** [estado e pendências de fechamento](Eleva%20V2/27-retomada-e-fechamento.md), complementado pelo APK acima. [Aplicativo online](https://web-production-56933b0d.up.railway.app), login/recuperação reais, Groq testado no Railway e VLibras web em origem isolada. Carga remota completa, aceite no celular e revisões humanas permanecem pendentes.
