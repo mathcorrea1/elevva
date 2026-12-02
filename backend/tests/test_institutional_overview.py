@@ -1,4 +1,26 @@
 from test_flows import client, headers
+from app.main import app
+from app.core.database import session
+from app.features.models import Adult
+
+
+def test_operator_starting_context_is_not_a_permission_and_owner_can_remain_teacher(client):
+    # Owning a school enables a context, but must not override the teacher's default.
+    teacher = client.get('/me', headers=headers('P')).json()
+    assert 'manager' in teacher['available_journeys']
+    assert teacher['default_journey'] == 'teacher'
+    override = app.dependency_overrides[session]
+    with next(override()) as db:
+        for subject in ('test-P', 'test-Q'):
+            db.get(Adult, subject).entry_context = 'manager'
+        db.commit()
+    assert client.get('/me', headers=headers('P')).json()['default_journey'] == 'manager'
+    unlinked = client.get('/me', headers=headers('Q')).json()
+    assert unlinked['default_journey'] == 'teacher'
+    assert 'manager' not in unlinked['available_journeys']
+    school = client.get('/schools', headers=headers('P')).json()[0]['id']
+    assert client.get('/institutional/overview?school_id=' + school, headers=headers('Q')).status_code == 404
+    assert client.patch('/me', json={'display_name': 'Tentativa', 'profession': 'teacher', 'entry_context': 'manager'}, headers=headers('Q')).status_code == 422
 
 
 def test_journey_selection_never_grants_institution_or_student_access(client):

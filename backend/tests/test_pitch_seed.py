@@ -38,6 +38,8 @@ def test_pitch_repeated_seed_preserves_edits_revocations_and_no_duplicate_events
     assert before == {t.name: db.scalar(select(func.count()).select_from(t)) for t in Base.metadata.sorted_tables}
     assert db.get(m.Student, sid).name == 'Nome editado' and not link.active
     assert len(first['students']) + len(base['students']) == 22
+    assert db.get(m.Adult, actors['P']).entry_context == 'teacher'
+    assert db.get(m.Adult, actors['G']).entry_context == 'manager'
 
 
 def test_pitch_reports_come_from_attempts_and_keep_comparison_conditions(dataset):

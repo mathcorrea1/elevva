@@ -20,6 +20,8 @@ class Adult(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     display_name: Mapped[str] = mapped_column(String(100), default='Adulto')
     profession: Mapped[str] = mapped_column(String(20), default='guardian')
+    # Operator-assigned starting context; never an authorization claim.
+    entry_context: Mapped[str] = mapped_column(String(20), default='', server_default='')
     preferences: Mapped[dict] = mapped_column(JSON, default=dict)
 
 

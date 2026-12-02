@@ -74,6 +74,6 @@ def ready():
     with engine.connect() as db:
         db.execute(text('SELECT 1'))
     return {'service': 'eleva-api', 'core': 'ready', 'environment': settings().eleva_env, 'database': engine.dialect.name,
-            'technical_ai_test': settings().ai_allow_synthetic and settings().eleva_env in ('development', 'test'),
+            'technical_ai_test': settings().ai_allow_synthetic and settings().synthetic_content_enabled(),
             'identity': 'configured' if settings().auth_base_url else 'not_configured',
             'ai': 'configured_unverified' if settings().groq_api_key else 'not_configured'}

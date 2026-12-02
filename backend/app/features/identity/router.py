@@ -27,7 +27,13 @@ def dev_session(label: str, request: Request, db: Session = Depends(session, sco
 @router.get('/me')
 def me(adult=Depends(identity), db: Session = Depends(session, scope='function')):
     manager = db.scalar(manager_schools(adult).limit(1)) is not None
+    default_journey = 'teacher' if adult.profession == 'teacher' else 'guardian'
+    if adult.entry_context in ('teacher', 'guardian'):
+        default_journey = adult.entry_context
+    elif adult.entry_context == 'manager' and manager:
+        default_journey = 'manager'
     return {**dto(adult),
+            'default_journey': default_journey,
             'available_journeys': ['guardian', 'teacher'] + (['manager'] if manager else []),
             'capabilities': {'manage_institution': manager,
                              'technical_ai_test': settings().ai_allow_synthetic and settings().synthetic_content_enabled(),

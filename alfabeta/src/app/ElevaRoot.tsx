@@ -334,6 +334,7 @@ function Root() {
       profession: 'guardian' | 'teacher';
       display_name: string;
       available_journeys?: AdultJourney[];
+      default_journey?: AdultJourney;
     }>('/me');
     const available = me.available_journeys || ['guardian', 'teacher'];
     const saved = await AsyncStorage.getItem('eleva.journey:' + me.id).catch(() => null);
@@ -341,11 +342,7 @@ function Root() {
     setDisplayName(me.display_name);
     const preferred =
       preferEntry && staffEntry
-        ? available.includes('manager')
-          ? 'manager'
-          : me.profession === 'teacher'
-            ? 'teacher'
-            : saved
+        ? me.default_journey || (me.profession === 'teacher' ? 'teacher' : saved)
         : preferEntry && intent === 'guardian'
           ? 'guardian'
           : saved;

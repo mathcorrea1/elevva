@@ -12,6 +12,11 @@ from scripts.institution_import import import_rows
 
 
 def seed_pitch_data(db, actors, base, rows, reference_day=date(2026, 11, 30)):
+    # Trusted provisioning only. Preserve any explicit context already assigned.
+    for label, subject in actors.items():
+        adult = db.get(m.Adult, subject)
+        if adult and not adult.entry_context:
+            adult.entry_context = 'manager' if label in ('G', 'H') else 'teacher' if label in ('P', 'Q') else 'guardian'
     before_counts = {t.name: db.scalar(select(func.count()).select_from(t)) for t in m.Student.metadata.sorted_tables}
     namespace = 'eleva-pitch-v1:' + actors['A']
     identify = lambda key: str(uuid.uuid5(uuid.NAMESPACE_URL, namespace + ':' + key))
