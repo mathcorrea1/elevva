@@ -1,0 +1,155 @@
+{
+  "reviewed_on": "2026-12-02",
+  "timezone": "America/Sao_Paulo",
+  "published_source_commit": "b0df128",
+  "scope": "Authorized existing Railway/Neon environment; synthetic accounts and student evidence only. Remote HTTP and browser tests in phases; no new APK/device test.",
+  "public_url": "https://web-production-56933b0d.up.railway.app/",
+  "deployments": {
+    "api": "3ac260ef-55a3-4ff1-9187-f1d30afdebb6",
+    "web": "a5e9bbec-ccc9-4ef1-a381-2e55aa485fdd",
+    "status": "successful"
+  },
+  "tests": {
+    "backend": 106,
+    "frontend": 52,
+    "frontend_suites": 23,
+    "identity": 7,
+    "typescript": "passed",
+    "lint": "passed",
+    "fresh_sqlite_migration_chain": "passed",
+    "alembic_model_diff": "none",
+    "web_export": "passed",
+    "android_hermes_export": "passed",
+    "new_apk_built": false,
+    "native_device_tested": false
+  },
+  "remote_demo": {
+    "adult_accounts": 6,
+    "scenario_schools": 3,
+    "scenario_students": 22,
+    "additional_operator_probe_students": 2,
+    "identity": "real Better Auth",
+    "database": "PostgreSQL Neon",
+    "seed_calls_ai": false,
+    "seed_sends_email": false,
+    "prior_records_preserved": true,
+    "entry_context_migration": "c51e68d9a240"
+  },
+  "core_flow": {
+    "six_real_better_auth_logins_verified_in_prior_phase": true,
+    "visible_A": 14,
+    "visible_B": 10,
+    "visible_P": 13,
+    "manager_scope_verified_in_prior_phase": true,
+    "unavailable_mail_fails_before_send": true,
+    "five_mechanics_persisted": true,
+    "report_completed_tasks": 1,
+    "report_correct": 5,
+    "pdf_private_and_authorized": true,
+    "single_use_learner_code": true,
+    "student_id": "afba236b-dd35-4bb2-ad7b-1be1055122fd",
+    "attempt_id": "3e89cbad-7599-4add-b10a-6d052dd96394",
+    "lesson_id": "98f4b7bf-b342-47f5-ab3d-bf3eda02c94e",
+    "draft_resume_and_idempotent_finish_verified_in_initial_execution": true,
+    "revocation_enforced": true,
+    "adult_logout_invalidates_server_access": true,
+    "standalone_completed_lesson_is_not_trail": {
+      "completed_tasks": 1,
+      "completed_trails": 0,
+      "total_trails": 0
+    }
+  },
+  "live_analysis": [
+    {
+      "id": "02ef6baa-72d9-4d16-8297-effa6130cb3d",
+      "case": "alice",
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m8pwnxfyexfvjfz3395k3yh3",
+      "snapshot_hash": "71d0d2cc55654d0948914e490374814310a872c253a143e63d43a6aec812bb62",
+      "created_at": "2026-11-30T18:50:05.352127+00:00",
+      "technical_test": true,
+      "result_state": "suggestion",
+      "suggested_level": "silabico-sem-valor",
+      "summary_hash": "6bfc4ece12693de0a3c7fc33349bfc5298f896688a2ccc37b6753321bab96844",
+      "evidence_count": 3,
+      "recommendations": 3,
+      "tokens": 3176
+    },
+    {
+      "id": "4a21fa26-a510-485e-b550-923ef72970fa",
+      "case": "heloisa",
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m8vsrf5qesv8mp37s874jzep",
+      "snapshot_hash": "a03b0acdf5a9b4379836e65858bcd588e2ffb930f88a6fbd92ed0fe05d815ae5",
+      "created_at": "2026-12-02T16:35:15.477112+00:00",
+      "technical_test": true,
+      "result_state": "suggestion",
+      "suggested_level": "pre-silabico",
+      "summary_hash": "27eec6198e472ecc5bc90624e41e7a88271ac91e5589c2ccbc48ace42e958927",
+      "evidence_count": 2,
+      "recommendations": 3,
+      "tokens": 2795
+    }
+  ],
+  "live_authoring": {
+    "id": "99e2a338-4c8c-4f71-927e-a74fc69866a0",
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m8vsv2a4epdst6x8k5ma8z1n",
+    "created_at": "2026-12-02T16:36:40.613918+00:00",
+    "screens": 4,
+    "draft_id": "766c5663-16b2-41c6-bd67-171302c9eaf9",
+    "auto_published": false
+  },
+  "browser": {
+    "published_teacher_login_and_reload": true,
+    "published_manager_login_and_reload": true,
+    "published_manager_school_student_list": true,
+    "school_list_count": 8,
+    "student_entry_and_adult_surface_absent": true,
+    "learner_ui_five_mechanics_completed": true,
+    "learner_ui_pause_reload_response_restored": true,
+    "learner_ui_result": {
+      "correct": 5,
+      "comparable_items": 5,
+      "completed_tasks_before": 2,
+      "completed_tasks_after": 3
+    },
+    "empty_login_response_intercepted_friendly_error": true,
+    "interception_is_provider_failure": false,
+    "settings_dark_high_contrast_font150_no_document_overflow_widths": [
+      320,
+      393
+    ],
+    "teacher_followup_after_learner_completion": 3,
+    "libras_dialog_escape_restores_focus": true,
+    "libras_isolated_public_fragment": true,
+    "libras_private_student_name_sent": false,
+    "libras_translation_completed_this_review": false,
+    "libras_provider_failure": "HTTP500 at official translation endpoint on 2026-12-02; widget loaded, translation requested, no completed translation verified",
+    "report_label_matches_task_count": true
+  },
+  "capabilities": {
+    "registration_open": false,
+    "email_delivery": "test-only",
+    "core_ready": true,
+    "technical_ai_test": true,
+    "readiness_calls_ai": false,
+    "english_translation": false
+  },
+  "pending": [
+    "Verified sender/domain for general email and registration",
+    "New APK and Xiaomi/TalkBack/WebView/reading acceptance",
+    "D03 pedagogical review",
+    "D15 real-child/provider/privacy authorization",
+    "Reviewed and licensed Libras videos",
+    "English translation if included in product scope",
+    "Institutional site and general operational provisioning for a real school",
+    "Railway trial continuity"
+  ]
+}
