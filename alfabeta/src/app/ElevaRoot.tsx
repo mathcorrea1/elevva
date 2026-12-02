@@ -345,7 +345,7 @@ function Root() {
         ? me.default_journey || (me.profession === 'teacher' ? 'teacher' : saved)
         : preferEntry && intent === 'guardian'
           ? 'guardian'
-          : saved;
+          : saved || me.default_journey;
     setJourney(available.includes(preferred as AdultJourney) ? (preferred as AdultJourney) : null);
     setProfession(me.profession);
     scope(me.id, me.preferences);
