@@ -97,7 +97,7 @@ export function InvestigationScreen({ route, navigation }: ScreenProps<'Report'>
             <>
               <Metrics
                 items={[
-                  { value: r.completed_stages, label: 'Aulas concluídas' },
+                  { value: r.completed_tasks, label: 'Tarefas concluídas' },
                   { value: r.assessments, label: 'Avaliações' },
                   { value: r.observations, label: 'Observações' },
                 ]}
@@ -123,7 +123,11 @@ export function InvestigationScreen({ route, navigation }: ScreenProps<'Report'>
               </Card>
               <TimelineChart series={r.series} />
               <Copy muted size="caption">
-                {r.completed_tasks} tarefas e {r.completed_trails} trilhas concluídas. Contagens de
+                {r.completed_tasks}{' '}
+                {r.completed_tasks === 1 ? 'tarefa concluída' : 'tarefas concluídas'}
+                {' · '}
+                {r.completed_trails}{' '}
+                {r.completed_trails === 1 ? 'trilha concluída' : 'trilhas concluídas'}. Contagens de
                 registros, sem percentual de alfabetização.
               </Copy>
             </>

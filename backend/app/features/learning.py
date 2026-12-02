@@ -104,8 +104,12 @@ def report(db, student_id, start=None, end=None):
     completed_stages = [s for s in path['stages'] if s['state'] == 'completed' and
                         in_period(max(t['completed_at'] for t in s['tasks']))]
     courses={}
+    from app.features.models import TrailEnrollment
+    enrolled_courses = set(db.scalars(select(TrailEnrollment.id).where(TrailEnrollment.student_id == student_id)))
     for stage in path['stages']:
-        if stage.get('enrollment_id'):courses.setdefault(stage['enrollment_id'],[]).append(stage)
+        # A standalone lesson has a journey scope too, but is not a trail enrollment.
+        if stage.get('enrollment_id') in enrolled_courses:
+            courses.setdefault(stage['enrollment_id'],[]).append(stage)
     completed_courses=[stages for stages in courses.values() if all(s['state']=='completed' for s in stages) and in_period(max(t['completed_at'] for s in stages for t in s['tasks']))]
     return {'student_id': student_id, 'confirmed_level': db.get(Student, student_id).confirmed_level,
             'series': sorted(series.values(), key=lambda p: p['day']),

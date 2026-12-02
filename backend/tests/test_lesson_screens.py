@@ -56,7 +56,11 @@ def test_mechanics_resume_review_and_reports(client):
     assert client.post(path+'/review-answer',json={'version':state['version'],'item_id':'text','correct':True,'note':'Variante aceita neste teste.'},headers=headers('A','bad-review')).status_code==403
     r=client.post(path+'/review-answer',json={'version':state['version'],'item_id':'text','correct':True,'note':'Variante aceita neste teste.'},headers=headers('P','review'));assert r.status_code==200,r.text
     assert r.json()['result']['correct']==5 and r.json()['result']['pending_review']==0
-    assert client.get(p+'/report',headers=headers()).status_code==200
+    report=client.get(p+'/report',headers=headers())
+    assert report.status_code==200
+    assert report.json()['completed_tasks']==1
+    # A completed standalone lesson is not an enrollment in a learning trail.
+    assert report.json()['completed_trails']==report.json()['total_trails']==0
 
 
 def test_sharing_versions_and_transactional_bulk_isolation(client):

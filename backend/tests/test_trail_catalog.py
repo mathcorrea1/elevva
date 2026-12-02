@@ -67,10 +67,21 @@ def test_answer_edit_threshold_retry_and_immutable_delivery(client):
     assert path['journey']['stages'][1]['state']=='available'
     report=client.get(prefix+'/report',headers=headers()).json()
     assert report['completed_tasks']==1 and report['finished_attempts']==2
+    assert report['total_trails']==1 and report['completed_trails']==0
     investigation=client.get(prefix+'/investigation',headers=headers()).json()
     assert len(investigation['evidence'])==2
     assert sum(e['correct'] for e in investigation['evidence'])==1 # first delivery, not inflated by retry
     assert client.post(prefix+'/assignments/'+task['id']+'/retry',headers=headers(key='completed-retry')).status_code==409
+    # A real enrollment becomes one completed trail only when its remaining lesson is delivered.
+    second=path['journey']['stages'][1]['tasks'][0]
+    state=client.post(prefix+'/assignments/'+second['id']+'/start',headers=headers(key='second-start')).json()
+    second_path=prefix+'/attempts/'+state['id']
+    for item in state['items']:
+        state=client.post(second_path+'/responses',json={'version':state['version'],'item_id':item['id'],'choice':0},headers=headers(key='second-'+item['id'])).json()
+    delivered=client.post(second_path+'/finish',json={'version':state['version']},headers=headers(key='second-finish'))
+    assert delivered.status_code==200,delivered.text
+    completed=client.get(prefix+'/report',headers=headers()).json()
+    assert completed['completed_tasks']==2 and completed['completed_trails']==completed['total_trails']==1
 
 def test_media_validation_privacy_and_image_snapshot(client):
     image=Image.new('RGB',(1400,700),'blue');buffer=io.BytesIO();image.save(buffer,format='PNG')
