@@ -1,0 +1,105 @@
+{
+  "checked_at": "2026-12-07T23:45:52.532555+00:00",
+  "build": {
+    "id": "1ac60ff2-c770-4b58-9969-663072dcc618",
+    "status": "FINISHED",
+    "appVersion": "1.0.1",
+    "appBuildVersion": "2",
+    "gitCommitHash": "05a30f5ef463ecb60c45f31096fd0e68aed8f760",
+    "createdAt": "2026-12-07T23:18:30.969Z",
+    "completedAt": "2026-12-07T23:44:59.986Z"
+  },
+  "build_page": "https://expo.dev/accounts/eleva-student/projects/eleva-student/builds/1ac60ff2-c770-4b58-9969-663072dcc618",
+  "artifact_url": "https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk",
+  "artifact": {
+    "sha256": "ead21991db0d60a503c5f1b0c6db5fc680591f19872b76128d213b7e019e6985",
+    "size_bytes": 98620294,
+    "zip_crc_passed": true,
+    "v2_rsa_sha256_signature_and_content_digest_passed": true,
+    "verification_method": "Read-only Python/cryptography AOSP v2 diagnostic; Android apksigner/device not run",
+    "certificates": [
+      {
+        "subject": "CN=,OU=,O=,L=,ST=,C=",
+        "sha256": "0c50351c8791dfbbc1f3ca861efcdd0e62211917eaa3b91eb527a30d0f003a31"
+      }
+    ],
+    "native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "hermes_bundle_present": true,
+    "public_api_url_in_bundle": true,
+    "public_auth_url_in_bundle": true,
+    "private_file_entries": [],
+    "installed_on_device": false,
+    "native_acceptance_completed": false,
+    "package": "com.elevva",
+    "version_name": "1.0.1",
+    "version_code": 2,
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "debuggable": false,
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.RECORD_AUDIO",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.VIBRATE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+      "android.permission.CAMERA",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT",
+      "com.elevva.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "signer_matches_previous_apk": true,
+    "public_libras_frame_in_bundle": true,
+    "known_private_values_scan": {
+      "checked": 15,
+      "matching_entries": [],
+      "scope": "Uncompressed APK entries; no secret values printed. Not a universal security audit."
+    },
+    "build_id": "1ac60ff2-c770-4b58-9969-663072dcc618",
+    "source_commit": "05a30f5ef463ecb60c45f31096fd0e68aed8f760",
+    "artifact_url": "https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk",
+    "completed_at": "2026-12-07T23:44:59.986Z"
+  },
+  "expo_doctor": {
+    "passed": 15,
+    "total": 17,
+    "status": "two_checks_failed",
+    "warnings": [
+      "Native configuration fields are not automatically synchronized while native directories are versioned",
+      "react-native-chart-kit not declared tested for New Architecture; expo-av unmaintained"
+    ],
+    "warnings_suppressed": false
+  },
+  "health": {
+    "/": {
+      "status": 200
+    },
+    "/__eleva/web-health": {
+      "status": 200
+    },
+    "/api/health/ready": {
+      "status": 200
+    },
+    "/api/auth/get-session": {
+      "status": 200
+    },
+    "isolated_libras_frame": {
+      "status": 200,
+      "translation_not_proven": true
+    }
+  },
+  "paid_upgrade_activated": false,
+  "store_submission": false,
+  "installed_on_device": false
+}

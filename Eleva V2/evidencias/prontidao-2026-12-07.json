@@ -1,0 +1,526 @@
+{
+  "date": "2026-12-07",
+  "source_commit": "05a30f5ef463ecb60c45f31096fd0e68aed8f760",
+  "scope": "Current published web and real Railway/Neon/Better Auth/Groq with synthetic accounts. Native device and human validation separate.",
+  "automated": {
+    "frontend": 60,
+    "frontend_suites": 26,
+    "backend": 107,
+    "identity": 7,
+    "total_tests": 174,
+    "typescript": "passed",
+    "lint": "passed",
+    "web_export": "passed",
+    "android_hermes_export": "passed",
+    "preview_public_https_configuration": "passed",
+    "expo_doctor": {
+      "passed": 15,
+      "total": 17,
+      "failed": 2
+    }
+  },
+  "remote_checks": {
+    "six_logins_and_default_contexts": true,
+    "pagination_and_isolation": true,
+    "institutional_scope": true,
+    "teacher_libraries_context_and_optional_feedback": true,
+    "student_resources_report_pdf": true,
+    "registration_assessment_oral_observation_idempotency": true,
+    "ai_real_backend_path": true,
+    "unavailable_email_is_explicit": true
+  },
+  "analysis": {
+    "id": "f56a4c92-5855-4b9b-9f1c-3ac6e6998ddb",
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m99b0sgge4erz7z0gt25n4bc",
+    "created_at": "2026-12-07T22:47:01.579167+00:00",
+    "snapshot_hash": "cd0a6d2442997ef14380129a33ab2efc241987cc48320fee58273987b843341b",
+    "technical_test": true
+  },
+  "mail_capabilities": {
+    "registration_open": false,
+    "email_delivery": "test-only",
+    "institutional_access": "school-provided"
+  },
+  "http_samples": {
+    "count": 57,
+    "min_ms": 171,
+    "max_ms": 7172,
+    "representative_benchmark": false,
+    "requests": [
+      {
+        "actor": null,
+        "method": "GET",
+        "path": "/api/health/ready",
+        "status": 200,
+        "elapsed_ms": 1391
+      },
+      {
+        "actor": null,
+        "method": "GET",
+        "path": "/api/auth/eleva-capabilities",
+        "status": 200,
+        "elapsed_ms": 171
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/me",
+        "status": 200,
+        "elapsed_ms": 1110
+      },
+      {
+        "actor": "B",
+        "method": "GET",
+        "path": "/api/me",
+        "status": 200,
+        "elapsed_ms": 1125
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/me",
+        "status": 200,
+        "elapsed_ms": 1235
+      },
+      {
+        "actor": "Q",
+        "method": "GET",
+        "path": "/api/me",
+        "status": 200,
+        "elapsed_ms": 1141
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/me",
+        "status": 200,
+        "elapsed_ms": 1860
+      },
+      {
+        "actor": "H",
+        "method": "GET",
+        "path": "/api/me",
+        "status": 200,
+        "elapsed_ms": 1141
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2031
+      },
+      {
+        "actor": "B",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2047
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2250
+      },
+      {
+        "actor": "Q",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2156
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2047
+      },
+      {
+        "actor": "H",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2250
+      },
+      {
+        "actor": "B",
+        "method": "GET",
+        "path": "/api/students/{id}",
+        "status": 404,
+        "elapsed_ms": 1219
+      },
+      {
+        "actor": "Q",
+        "method": "GET",
+        "path": "/api/students/{id}/report",
+        "status": 404,
+        "elapsed_ms": 1343
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/institutional/overview",
+        "status": 200,
+        "elapsed_ms": 1344
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/institutional/overview",
+        "status": 200,
+        "elapsed_ms": 3344
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2078
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 404,
+        "elapsed_ms": 1188
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/institutional/overview",
+        "status": 200,
+        "elapsed_ms": 3312
+      },
+      {
+        "actor": "G",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 1938
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 404,
+        "elapsed_ms": 1140
+      },
+      {
+        "actor": "H",
+        "method": "GET",
+        "path": "/api/institutional/overview",
+        "status": 200,
+        "elapsed_ms": 1328
+      },
+      {
+        "actor": "H",
+        "method": "GET",
+        "path": "/api/institutional/overview",
+        "status": 200,
+        "elapsed_ms": 3250
+      },
+      {
+        "actor": "H",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 200,
+        "elapsed_ms": 2282
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/students-page",
+        "status": 404,
+        "elapsed_ms": 1125
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/lessons",
+        "status": 200,
+        "elapsed_ms": 2125
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/trails-page",
+        "status": 200,
+        "elapsed_ms": 1359
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/content",
+        "status": 200,
+        "elapsed_ms": 2969
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/schools",
+        "status": 200,
+        "elapsed_ms": 1328
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/classrooms",
+        "status": 200,
+        "elapsed_ms": 1437
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/me/follow-up",
+        "status": 200,
+        "elapsed_ms": 1094
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/feedback",
+        "status": 200,
+        "elapsed_ms": 1156
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}",
+        "status": 200,
+        "elapsed_ms": 1328
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/care",
+        "status": 200,
+        "elapsed_ms": 1329
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/assessment-draft",
+        "status": 200,
+        "elapsed_ms": 1218
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/history",
+        "status": 200,
+        "elapsed_ms": 1657
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/report",
+        "status": 200,
+        "elapsed_ms": 3578
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/assignments",
+        "status": 200,
+        "elapsed_ms": 2609
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/journey",
+        "status": 200,
+        "elapsed_ms": 2719
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/analyses",
+        "status": 200,
+        "elapsed_ms": 1422
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/guidance",
+        "status": 200,
+        "elapsed_ms": 1234
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/attention",
+        "status": 200,
+        "elapsed_ms": 1328
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/lesson-assignments",
+        "status": 200,
+        "elapsed_ms": 2875
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/trails",
+        "status": 200,
+        "elapsed_ms": 3063
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/investigation",
+        "status": 200,
+        "elapsed_ms": 5890
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/audit",
+        "status": 404,
+        "elapsed_ms": 1282
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/students/{id}/audit",
+        "status": 200,
+        "elapsed_ms": 1234
+      },
+      {
+        "actor": "P",
+        "method": "GET",
+        "path": "/api/students/{id}/report-pdf",
+        "status": 200,
+        "elapsed_ms": 3516
+      },
+      {
+        "actor": "A",
+        "method": "POST",
+        "path": "/api/students",
+        "status": 201,
+        "elapsed_ms": 2015
+      },
+      {
+        "actor": "A",
+        "method": "POST",
+        "path": "/api/students/{id}/assessments",
+        "status": 200,
+        "elapsed_ms": 2156
+      },
+      {
+        "actor": "A",
+        "method": "POST",
+        "path": "/api/students/{id}/observations",
+        "status": 200,
+        "elapsed_ms": 1813
+      },
+      {
+        "actor": "A",
+        "method": "POST",
+        "path": "/api/students/{id}/observations",
+        "status": 200,
+        "elapsed_ms": 1359
+      },
+      {
+        "actor": "A",
+        "method": "GET",
+        "path": "/api/students/{id}/report",
+        "status": 200,
+        "elapsed_ms": 2672
+      },
+      {
+        "actor": "B",
+        "method": "GET",
+        "path": "/api/students/{id}/history",
+        "status": 404,
+        "elapsed_ms": 1313
+      },
+      {
+        "actor": "P",
+        "method": "POST",
+        "path": "/api/students/{id}/analyses",
+        "status": 200,
+        "elapsed_ms": 7172
+      }
+    ]
+  },
+  "browser": {
+    "student_default": true,
+    "two_inline_tabs": true,
+    "mode_switch_dialogs": 0,
+    "keyboard_tabs": true,
+    "manager_via_professor": true,
+    "teacher_login": true,
+    "school_students": true,
+    "lesson_library_and_builder": true,
+    "individual_report_period": true,
+    "settings_dark_contrast_font150_width320": true,
+    "login_no_overflow_widths": [
+      320,
+      393,
+      768,
+      1280
+    ],
+    "injected_ai503_preserves_last_live_result": true,
+    "ai503_was_actual_provider_failure": false,
+    "learner_redeem": true,
+    "learner_adult_api_denied": true,
+    "learner_lesson_pause_reload_resume": true,
+    "learner_next_lesson_locked": true,
+    "teacher_owner_guidance_saved_and_recovered_after_reload": true,
+    "adult_api_after_teacher_logout_status": 401
+  },
+  "eas_archive": {
+    "scope": "EAS mobile archive only",
+    "files": 349,
+    "private_values_checked": 15,
+    "matches": [],
+    "secrets_printed": false
+  },
+  "android": {
+    "version": "1.0.1",
+    "version_code": 2,
+    "build_id": "1ac60ff2-c770-4b58-9969-663072dcc618",
+    "status": "FINISHED",
+    "installed_on_device": false,
+    "replaced_queued_build_id": "63e39a88-d84c-4341-8559-d76008955977",
+    "replaced_build_status": "CANCELED",
+    "artifact_url": "https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk",
+    "sha256": "ead21991db0d60a503c5f1b0c6db5fc680591f19872b76128d213b7e019e6985",
+    "completed_at": "2026-12-07T23:44:59.986Z",
+    "signer_matches_previous_apk": true,
+    "inspection_receipt": "apk-expo-2026-12-07.json",
+    "native_acceptance_completed": false
+  },
+  "review_pending": [
+    "D03 instrument/rubric/content quality",
+    "D15 real-child/provider/privacy approval",
+    "Verified email sender for general registration/reset",
+    "Reviewed/licensed Libras videos",
+    "Android device acceptance/TalkBack/reading/WebView",
+    "iOS validation"
+  ],
+  "libras": {
+    "date": "2026-12-07",
+    "scope": "Web public instruction only, explicit consent, isolated frame; not a native acceptance test",
+    "widget_loaded": true,
+    "translate_endpoint": "https://traducao2.vlibras.gov.br/translate",
+    "translate_status": 500,
+    "dictionary_some_entries_status": 404,
+    "complete_translation_verified": false,
+    "reviewed_videos_count": 0
+  },
+  "remote_checks_source_commit": "6ffefd40fde3570089d6617ce33b5f661ed83474",
+  "deployment": {
+    "web_source_commit": "05a30f5ef463ecb60c45f31096fd0e68aed8f760",
+    "web_status": "successful",
+    "observed_in_railway_ui": true
+  }
+}

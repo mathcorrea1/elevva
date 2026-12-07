@@ -1,5 +1,7 @@
 # Eleva V2 — documentação e implementação
 
+**Estado vigente — 07/12/2026:** [prontidão para apresentação](30-prontidao-apresentacao.md), [recibo](evidencias/prontidao-2026-12-07.json). Abas Estudante/Professor, gestão pela entrada docente, 174 testes e nova prova Groq live. Matriz dos 10 RF, 8 RNF e 14 UC; pendências explícitas de e-mail/pedagogia/Libras/aceite nativo. APK 1.0.1 gerado e inspecionado: [baixar](https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk); instalação/aceite no aparelho ainda pendentes. Atualiza os estados históricos abaixo.
+
 **Revisão local de jornadas:** [consolidação do produto](29-consolidacao-produto.md), com roteiro, imagens, seed, verificações e limites. Acrescenta acesso restrito do estudante, gestão própria e visita pública; preserva requisitos e prioridades. Novo deploy/APK e aceites externos ainda pendentes. Este registro supera os estados históricos abaixo onde houver divergência.
 
 **APK interno — 29/11/2026:** [resultado, instalação e limites](28-apk-expo.md), [recibo técnico](evidencias/apk-expo-2026-11-29.json). Primeira build EAS concluída, APK baixado e inspecionado; assinatura v2, pacote e URLs conferidos. Ainda sem aceite em aparelho, Libras nativa ou liberação pedagógica/infantil. Complementa o registro27 abaixo e supera sua indicação de APK não gerado.

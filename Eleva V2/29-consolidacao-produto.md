@@ -1,5 +1,7 @@
 # Consolidação do produto — jornadas e demonstração
 
+**Atualização posterior — 07/12/2026:** a entrada agora usa abas Estudante/Professor, com estudante padrão e gestor na entrada Professor. O [levantamento 30](30-prontidao-apresentacao.md) compara o TCC inteiro por capacidades e registra 174 testes, 57 chamadas verificadas, nova análise live e limites antes da banca. Os parágrafos seguintes preservam o registro da revisão de 02/12.
+
 **Atualizado em 02/12/2026.** A revisão foi publicada no Railway e integrada ao Neon/Better Auth, com demonstração remota e provas reais de IA. Código: `b0df128`, precedido por `64d32dc`, `f74cc43` e `db713a2`. **O APK1.0.0 continua anterior a esta revisão; nenhum novo APK foi gerado nesta etapa.** Os registros abaixo distinguem testes locais, remotos e aceites ainda não executados.
 
 **Abrir agora:** https://web-production-56933b0d.up.railway.app/ . As seis contas fictícias estão no arquivo privado `identity/ACESSOS-RAILWAY.local.md`, ignorado pelo Git. Não enviar esse arquivo ao repositório ou ao TCC. Para executar no computador, use a seção 3. Recibo público desta atualização: [verificação Railway](evidencias/railway-revisao-verificacao.json).

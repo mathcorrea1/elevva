@@ -1,5 +1,7 @@
 # APK interno — 29/11/2026
 
+**Revisão mais recente — 07/12/2026:** APK 1.0.1 (2) gerado com entrada por abas e jornadas publicadas. [Baixar versão atual](https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk) · [resultado/limites](30-prontidao-apresentacao.md) · [recibo](evidencias/apk-expo-2026-12-07.json). Esta build habilita o frame público em WebView, com aceite nativo ainda pendente. YouTube continua desativado. O registro 1.0.0 abaixo é histórico.
+
 Complementa o [registro27](27-retomada-e-fechamento.md). **APK gerado e inspecionado**, ainda sem instalação/aceite em aparelho neste ambiente. RF/RNF/UC mantêm suas prioridades originais. [Recibo técnico](evidencias/apk-expo-2026-11-29.json).
 
 ## Configuração efetivamente usada
