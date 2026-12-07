@@ -98,9 +98,9 @@ export function AnalysisScreen({ route }: Props<'Analysis'>) {
             <>
               <Copy heading>Fatos do recorte utilizado</Copy>
               <Copy>
-                {a.snapshot.evidence.filter((e) => e.type === 'attempt').length} entregas de
-                atividades e {a.snapshot.evidence.filter((e) => e.type === 'assessment').length}{' '}
-                registros de avaliação incluídos naquele recorte.
+                Atividades entregues:{' '}
+                {a.snapshot.evidence.filter((e) => e.type === 'attempt').length}. Registros de
+                avaliação: {a.snapshot.evidence.filter((e) => e.type === 'assessment').length}.
               </Copy>
               <Copy muted>
                 Contagens do servidor. Textos livres e informações restritas não entram na análise.

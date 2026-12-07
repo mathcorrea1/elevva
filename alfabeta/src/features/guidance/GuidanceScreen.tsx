@@ -3,9 +3,13 @@ import type { ScreenProps } from '@/app/routes';
 import { Page, Copy, Card, Action, Field, Notice } from '@/shared/ui';
 import { LoadState, SaveState } from '@/shared/ui/ResourceState';
 import { useResource, useCommand } from '@/shared/data/hooks';
+import { useWorkspace } from '@/app/Workspace';
 type Guidance = { id: string; title: string; text: string; status: string; created_at: string };
 export function GuidanceScreen({ route }: ScreenProps<'Guidance'>) {
   const { student } = route.params;
+  const { profession } = useWorkspace();
+  const canWrite =
+    student.role === 'teacher' || (student.role === 'owner' && profession === 'teacher');
   const resource = useResource<Guidance[]>('/students/' + student.id + '/guidance');
   const save = useCommand();
   const [title, setTitle] = useState('');
@@ -32,7 +36,7 @@ export function GuidanceScreen({ route }: ScreenProps<'Guidance'>) {
           <Copy>{g.text}</Copy>
         </Card>
       ))}
-      {student.role === 'teacher' && (
+      {canWrite && (
         <Card>
           <Action
             secondary

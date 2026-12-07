@@ -295,8 +295,9 @@ export function AuthorScreen({ route, navigation }: ScreenProps<'TrailAuthor'>) 
               onChange={setStatus}
             />
             <Copy muted>
-              Demonstração técnica só é aceita em desenvolvimento/teste. Publicação exige atividades
-              publicadas e revisadas. Critério adicional de acertos precisa de validação pedagógica.
+              Conteúdo de demonstração fica separado do conteúdo revisado. Publicação exige
+              atividades publicadas e revisadas. Critério adicional de acertos precisa de validação
+              pedagógica.
             </Copy>
             <Action
               title={

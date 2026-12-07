@@ -34,8 +34,9 @@ export function LessonScreen({ route, navigation }: ScreenProps<'Lesson'>) {
           <Badge text={lessonStates[stage.state]} />
           <Copy>{stage.description}</Copy>
           <Copy muted>
-            {stage.tasks.reduce((n, t) => n + t.item_count, 0)} questões · {stage.total} atividades
-            em sequência
+            {stage.tasks.reduce((n, t) => n + t.item_count, 0)}{' '}
+            {stage.tasks.reduce((n, t) => n + t.item_count, 0) === 1 ? 'questão' : 'questões'} ·{' '}
+            {stage.total} {stage.total === 1 ? 'atividade' : 'atividades'} em sequência
           </Copy>
           <Action secondary title="Ver instruções e apoios" onPress={() => setInstructions(true)} />
           <QuickAccessibility />

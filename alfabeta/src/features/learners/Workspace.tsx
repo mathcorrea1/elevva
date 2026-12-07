@@ -87,7 +87,12 @@ function LearnerHome({ navigation }: ScreenProps<'Home'>) {
               </Copy>
             )}
           </Card>
-          <Badge text={data.data.completed_tasks + ' atividades concluídas'} />
+          <Badge
+            text={
+              data.data.completed_tasks +
+              (data.data.completed_tasks === 1 ? ' atividade concluída' : ' atividades concluídas')
+            }
+          />
           <MenuRow
             icon={BookOpen}
             title="Minhas aulas"

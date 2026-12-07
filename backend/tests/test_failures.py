@@ -79,6 +79,21 @@ def test_human_level_and_guidance_keep_evidence_types_distinct(client):
     assert len(client.get(prefix + '/guidance', headers=headers()).json()) == 1
 
 
+def test_teacher_owner_can_write_guidance_without_a_second_teacher_grant(client):
+    created = client.post('/students', headers=headers('P', 'teacher-register'), json={'name': 'Aluno fictício do professor'})
+    assert created.status_code == 201, created.text
+    sid = created.json()['id']
+    path = f'/students/{sid}/guidance'
+    body = {'title': 'Orientação fictícia', 'text': 'Registro sintético para revisão, sem validação pedagógica.'}
+    result = client.post(path, headers=headers('P', 'teacher-owner-guidance'), json=body)
+    assert result.status_code == 200, result.text
+    assert client.post(path, headers=headers('P', 'teacher-owner-guidance'), json=body).json()['id'] == result.json()['id']
+    assert len(client.get(path, headers=headers('P')).json()) == 1
+    assert client.get(path, headers=headers('A')).status_code == 404
+    assert client.post(path, headers=headers('A', 'foreign-guidance'), json=body).status_code == 404
+    assert client.post('/students/synthetic-lia/guidance', headers=headers('A', 'guardian-owner-guidance'), json=body).status_code == 403
+
+
 def test_revocation_removes_student_from_collective_even_with_enrollment(client):
     assert len(client.get('/classrooms/synthetic-classroom/report', headers=headers('P')).json()['students']) == 1
     grants = client.get('/students/synthetic-lia/grants', headers=headers()).json()
