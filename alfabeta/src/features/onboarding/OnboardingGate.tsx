@@ -7,7 +7,6 @@ import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import { Action, Copy } from '@/shared/ui';
 import { Mascot, Badge } from '@/shared/ui/learning';
 import { LibrasAction } from '@/features/accessibility/libras-context';
-import { EntryChoices } from './EntryIntent';
 
 const listeners = new Set<() => void>();
 export const replayOnboarding = () => listeners.forEach((show) => show());
@@ -35,7 +34,6 @@ const slides = [
 ];
 function Onboarding({ done }: { done: () => void }) {
   const [step, setStep] = useState(0);
-  const [choosing, setChoosing] = useState(false);
   const { colors, preferences } = useTheme();
   const slide = slides[step];
   return (
@@ -63,8 +61,8 @@ function Onboarding({ done }: { done: () => void }) {
           <LibrasAction />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={choosing ? 'Voltar à apresentação' : 'Pular apresentação'}
-            onPress={() => setChoosing(!choosing)}
+            accessibilityLabel="Pular apresentação"
+            onPress={done}
             style={{ padding: 14, borderRadius: 24, borderWidth: 1, borderColor: colors.onPrimary }}
           >
             <Text
@@ -74,105 +72,99 @@ function Onboarding({ done }: { done: () => void }) {
                 fontSize: 12 * preferences.font_scale,
               }}
             >
-              {choosing ? 'Voltar' : 'Pular'}
+              Pular
             </Text>
           </Pressable>
         </View>
-        {choosing ? (
-          <View style={{ padding: 24, gap: 16, backgroundColor: colors.surface, borderRadius: 28 }}>
-            <EntryChoices selected={done} />
-          </View>
-        ) : (
-          <>
+        <>
+          <View
+            style={{
+              minHeight: 260,
+              padding: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+            }}
+          >
             <View
               style={{
-                minHeight: 260,
-                padding: 12,
+                backgroundColor: colors.primarySoft,
+                padding: 16,
+                borderRadius: 120,
+                alignItems: 'center',
+              }}
+            >
+              <Mascot
+                size={205}
+                label="Lumi, uma capivara com mochila e livro, acena para dar boas-vindas."
+              />
+            </View>
+            <View style={{ alignItems: 'center' }}>
+              <Badge text={slide.badge} warm />
+            </View>
+          </View>
+          <View
+            style={{
+              flexGrow: 1,
+              backgroundColor: colors.surface,
+              borderTopLeftRadius: 32,
+              borderTopRightRadius: 32,
+              padding: 28,
+              gap: 18,
+            }}
+          >
+            <View
+              style={{ flexDirection: 'row', gap: 6 }}
+              accessible
+              accessibilityLabel={'Apresentação, etapa ' + (step + 1) + ' de 3'}
+            >
+              {slides.map((_, i) => (
+                <View
+                  key={i}
+                  style={{
+                    width: i === step ? 28 : 8,
+                    height: 6,
+                    borderRadius: 4,
+                    backgroundColor: i === step ? colors.primary : colors.divider,
+                  }}
+                />
+              ))}
+            </View>
+            <Text
+              style={{
+                fontFamily: tokens.fontSemibold,
+                color: colors.primary,
+                letterSpacing: 1.6,
+                fontSize: 12 * preferences.font_scale,
+              }}
+            >
+              {slide.tag}
+            </Text>
+            <Copy heading headingLevel={1} size="display">
+              {slide.title}
+            </Copy>
+            <Copy muted>{slide.description}</Copy>
+            <View style={{ flexGrow: 1, minHeight: 8 }} />
+            <Action
+              title={step === 2 ? 'Vamos começar' : 'Continuar →'}
+              onPress={() => (step === 2 ? done() : setStep(step + 1))}
+            />
+            <Action quiet title="Já tenho uma conta" onPress={done} />
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 7,
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 8,
               }}
             >
-              <View
-                style={{
-                  backgroundColor: colors.primarySoft,
-                  padding: 16,
-                  borderRadius: 120,
-                  alignItems: 'center',
-                }}
-              >
-                <Mascot
-                  size={205}
-                  label="Lumi, uma capivara com mochila e livro, acena para dar boas-vindas."
-                />
-              </View>
-              <View style={{ alignItems: 'center' }}>
-                <Badge text={slide.badge} warm />
-              </View>
-            </View>
-            <View
-              style={{
-                flexGrow: 1,
-                backgroundColor: colors.surface,
-                borderTopLeftRadius: 32,
-                borderTopRightRadius: 32,
-                padding: 28,
-                gap: 18,
-              }}
-            >
-              <View
-                style={{ flexDirection: 'row', gap: 6 }}
-                accessible
-                accessibilityLabel={'Apresentação, etapa ' + (step + 1) + ' de 3'}
-              >
-                {slides.map((_, i) => (
-                  <View
-                    key={i}
-                    style={{
-                      width: i === step ? 28 : 8,
-                      height: 6,
-                      borderRadius: 4,
-                      backgroundColor: i === step ? colors.primary : colors.divider,
-                    }}
-                  />
-                ))}
-              </View>
-              <Text
-                style={{
-                  fontFamily: tokens.fontSemibold,
-                  color: colors.primary,
-                  letterSpacing: 1.6,
-                  fontSize: 12 * preferences.font_scale,
-                }}
-              >
-                {slide.tag}
-              </Text>
-              <Copy heading headingLevel={1} size="display">
-                {slide.title}
+              <BookOpen size={14} color={colors.secondary} accessible={false} />
+              <Copy muted size="caption">
+                Seu próximo capítulo começa aqui.
               </Copy>
-              <Copy muted>{slide.description}</Copy>
-              <View style={{ flexGrow: 1, minHeight: 8 }} />
-              <Action
-                title={step === 2 ? 'Vamos começar' : 'Continuar →'}
-                onPress={() => (step === 2 ? setChoosing(true) : setStep(step + 1))}
-              />
-              <Action quiet title="Já tenho uma conta" onPress={done} />
-              <View
-                style={{
-                  flexDirection: 'row',
-                  gap: 7,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <BookOpen size={14} color={colors.secondary} accessible={false} />
-                <Copy muted size="caption">
-                  Seu próximo capítulo começa aqui.
-                </Copy>
-              </View>
             </View>
-          </>
-        )}
+          </View>
+        </>
       </ScrollView>
     </SafeAreaView>
   );

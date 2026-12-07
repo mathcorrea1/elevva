@@ -285,6 +285,7 @@ function Root() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  const [learnerEntering, setLearnerEntering] = useState(false);
   const authAction = useRef(false);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -367,6 +368,7 @@ function Root() {
   }, [account, learner]);
   useEffect(() => {
     setMode('login');
+    setPassword('');
     setVerificationPending(false);
     setError('');
   }, [intent]);
@@ -515,9 +517,9 @@ function Root() {
           }}
         />
       ) : !account ? (
-        <PublicEntry>
+        <PublicEntry busy={busy || learnerEntering}>
           {intent === 'student' ? (
-            <LearnerEntry />
+            <LearnerEntry onBusyChange={setLearnerEntering} />
           ) : intent === 'demo' ? (
             <DemoTour />
           ) : (

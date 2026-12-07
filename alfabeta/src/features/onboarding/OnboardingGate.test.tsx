@@ -28,15 +28,11 @@ test('onboarding completion persists; replay keeps the application mounted', asy
   fireEvent.press(view.getByRole('button', { name: 'Continuar →' }));
   fireEvent.press(view.getByRole('button', { name: 'Continuar →' }));
   fireEvent.press(view.getByRole('button', { name: 'Vamos começar' }));
-  expect(view.getByText('Como você quer entrar?')).toBeTruthy();
-  fireEvent.press(view.getByRole('button', { name: 'Entrar como professor ou gestor' }));
   expect(view.getByText('Área da conta')).toBeTruthy();
   expect(AsyncStorage.setItem).toHaveBeenCalledWith('eleva.onboarding.v1', 'done');
-  expect(AsyncStorage.setItem).toHaveBeenCalledWith('eleva.entry-intent.v1', 'teacher');
   act(() => replayOnboarding());
   expect(view.queryByText('Área da conta')).toBeNull();
   expect(view.getByText('Área da conta', { includeHiddenElements: true })).toBeTruthy();
   fireEvent.press(view.getByRole('button', { name: 'Pular apresentação' }));
-  fireEvent.press(view.getByRole('button', { name: 'Sou responsável' }));
   expect(view.getByText('Área da conta')).toBeTruthy();
 });

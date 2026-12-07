@@ -1,4 +1,4 @@
-import { useState, type PropsWithChildren } from 'react';
+import { type PropsWithChildren } from 'react';
 import {
   ScrollView,
   View,
@@ -10,15 +10,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import { Copy, Action } from '@/shared/ui';
-import { Sheet } from '@/shared/ui/Sheet';
-import { EntryChoices, entryOptions, useEntryIntent } from '@/features/onboarding/EntryIntent';
-import { Badge } from '@/shared/ui/learning';
+import { useEntryIntent } from '@/features/onboarding/EntryIntent';
+import { AccessTabs } from './AccessTabs';
 import { Mascot } from '@/shared/ui/learning';
 
-export function PublicEntry({ children }: PropsWithChildren) {
+export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy?: boolean }>) {
   const { colors, preferences } = useTheme();
-  const { intent } = useEntryIntent();
-  const [choosing, setChoosing] = useState(false);
+  const { intent, choose } = useEntryIntent();
   const { width, fontScale } = useWindowDimensions();
   const wide = width >= 900 && fontScale * preferences.font_scale <= 1.3;
   return (
@@ -103,13 +101,41 @@ export function PublicEntry({ children }: PropsWithChildren) {
                   justifyContent: 'center',
                 }}
               >
-                {intent && <Badge text={entryOptions.find((o) => o.id === intent)!.title} />}
-                {intent ? children : <EntryChoices selected={() => {}} />}
-                <Action
-                  quiet
-                  title="Escolher outra forma de usar"
-                  onPress={() => setChoosing(true)}
-                />
+                <AccessTabs disabled={busy} />
+                <View
+                  nativeID="eleva-access-panel"
+                  {...(Platform.OS === 'web'
+                    ? {
+                        role: 'tabpanel' as const,
+                        'aria-labelledby': ['student', 'teacher', 'manager'].includes(intent)
+                          ? 'eleva-access-' + (intent === 'manager' ? 'teacher' : intent)
+                          : undefined,
+                      }
+                    : {})}
+                >
+                  {children}
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <Action
+                    quiet
+                    title={intent === 'guardian' ? 'Acesso da escola' : 'Sou responsável'}
+                    disabled={busy}
+                    onPress={() => choose(intent === 'guardian' ? 'teacher' : 'guardian')}
+                  />
+                  <Action
+                    quiet
+                    title="Conhecer o Elevva"
+                    disabled={busy}
+                    onPress={() => choose('demo')}
+                  />
+                </View>
                 <View style={{ alignItems: 'center' }}>
                   <Copy muted size="caption">
                     Demonstração · dados fictícios
@@ -120,9 +146,6 @@ export function PublicEntry({ children }: PropsWithChildren) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-      <Sheet visible={choosing} title="Seu caminho no Elevva" close={() => setChoosing(false)}>
-        <EntryChoices selected={() => setChoosing(false)} />
-      </Sheet>
     </SafeAreaView>
   );
 }

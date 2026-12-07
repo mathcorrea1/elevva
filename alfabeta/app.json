@@ -4,7 +4,7 @@
     "slug": "eleva-student",
     "owner": "eleva-student",
     "scheme": "alfabeta",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "default",
     "icon": "./src/assets/images/icon.png",
     "userInterfaceStyle": "automatic",
@@ -24,7 +24,8 @@
         "foregroundImage": "./src/assets/images/adaptive-icon.png",
         "backgroundColor": "#fdfcf9"
       },
-      "package": "com.elevva"
+      "package": "com.elevva",
+      "versionCode": 2
     },
     "extra": {
       "eas": {

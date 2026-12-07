@@ -29,6 +29,7 @@
 **/dist/
 **/dist-android/
 **/dist-railway-preview/
+**/dist-android-check/
 **/coverage/
 **/tmpcheck/
 **/tmpcheck2/

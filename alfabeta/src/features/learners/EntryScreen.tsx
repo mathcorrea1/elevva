@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Card, Copy, Field, Action, Notice } from '@/shared/ui';
 import { Reading } from '@/features/accessibility/Reading';
-import { useEntryIntent } from '@/features/onboarding/EntryIntent';
 import { learnerSession } from './session';
 
-export function LearnerEntry() {
+export function LearnerEntry({ onBusyChange }: { onBusyChange?: (busy: boolean) => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const { choose } = useEntryIntent();
+  const [help, setHelp] = useState(false);
+  const entering = useRef(false);
   async function enter() {
-    if (busy) return;
+    if (entering.current) return;
+    entering.current = true;
+    onBusyChange?.(true);
     setBusy(true);
     setError('');
     try {
@@ -18,6 +20,8 @@ export function LearnerEntry() {
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      entering.current = false;
+      onBusyChange?.(false);
       setBusy(false);
     }
   }
@@ -40,11 +44,18 @@ export function LearnerEntry() {
         onPress={() => void enter()}
       />
       {!!error && <Notice error text={error} />}
-      <Action quiet title="Ainda não tenho um código" onPress={() => choose('guardian')} />
-      <Copy muted size="caption">
-        Um adulto pode preparar seu acesso em Estudantes. Não é preciso informar diagnóstico para
-        usar os apoios.
-      </Copy>
+      <Action
+        quiet
+        title={help ? 'Entendi' : 'Ainda não tenho um código'}
+        disabled={busy}
+        onPress={() => setHelp(!help)}
+      />
+      {help && (
+        <Copy muted size="caption">
+          Peça um código ao seu professor ou responsável. Ele prepara seu acesso; você não precisa
+          criar uma conta para aprender.
+        </Copy>
+      )}
     </Card>
   );
 }
