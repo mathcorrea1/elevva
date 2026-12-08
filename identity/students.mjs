@@ -24,7 +24,8 @@ export function rejectStudentAddresses(next) {
   return createAuthMiddleware(async ctx => {
     if (isStudentEmail(ctx.body?.email) || isStudentEmail(ctx.body?.newEmail))
       throw new APIError('FORBIDDEN', {code: 'STUDENT_ACCESS_ONLY', message: 'Este acesso é de estudante. Use a entrada Sou estudante.'});
-    return next?.(ctx);
+    // A value returned by a before hook replaces the endpoint response: run the next guard, return nothing.
+    await next?.(ctx);
   });
 }
 

@@ -6,6 +6,7 @@ import {createServer} from 'node:http';
 import {betterAuth} from 'better-auth';
 import {bearer} from 'better-auth/plugins';
 import {getMigrations} from 'better-auth/db/migration';
+import {mailFlowGuard} from '../mail-policy.mjs';
 import {STUDENT_DOMAIN, internalRoutes, rejectStudentAddresses, studentDirectory} from '../students.mjs';
 
 test('student credentials use Better Auth hashing and never create a public identity session', async () => {
@@ -14,7 +15,7 @@ test('student credentials use Better Auth hashing and never create a public iden
   const auth = betterAuth({
     baseURL, database, secret: randomBytes(48).toString('hex'), logger: {disabled: true},
     emailAndPassword: {enabled: true, minPasswordLength: 10}, session: {cookieCache: {enabled: false}},
-    hooks: {before: rejectStudentAddresses()}, plugins: [bearer()],
+    hooks: {before: rejectStudentAddresses(mailFlowGuard({NODE_ENV: 'development'}))}, plugins: [bearer()],
   });
   const secret = randomBytes(32).toString('hex');
   const server = createServer(internalRoutes({auth, mail: null, env: {STUDENT_IDENTITY_SECRET: secret}}));
@@ -45,6 +46,15 @@ test('student credentials use Better Auth hashing and never create a public iden
     }
     assert.equal(database.prepare('SELECT count(*) AS n FROM session').get().n, 0);
 
+    // Adult sign-up and sign-in keep their normal responses through the composed guards.
+    for (const path of ['/sign-up/email', '/sign-in/email']) {
+      const response = await auth.handler(new Request(baseURL + '/api/auth' + path, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email: 'adulto@example.test', password: 'long-password-123', name: 'Adulto'})}));
+      const value = await response.json();
+      assert.equal(value.user?.email, 'adulto@example.test', path);
+      assert.ok(value.token, path);
+    }
     const next = await students.reset({user_id: created.user_id});
     assert.equal((await students.verify({username: 'lia.souza', password: next.password})).user_id, created.user_id);
     if (next.password !== created.password)
