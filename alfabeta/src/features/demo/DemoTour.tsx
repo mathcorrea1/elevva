@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Platform, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Copy, Card, Action, Notice } from '@/shared/ui';
 import { Badge, Pills, Mascot } from '@/shared/ui/learning';
-import { Sheet } from '@/shared/ui/Sheet';
+import { PresentationRequest } from './PresentationRequest';
 import { Activity } from '@/features/lessons/Activity';
 import { Reading } from '@/features/accessibility/Reading';
 import { useEntryIntent } from '@/features/onboarding/EntryIntent';
@@ -36,8 +35,6 @@ const question: Question = {
   allow_retry: true,
   max_attempts: null,
 };
-const proposal =
-  'Quero conhecer uma implantação do Elevva na minha instituição. Gostaria de uma demonstração das jornadas de gestão, professores e estudantes, acessibilidade e apoio de IA, com configuração de escolas, turmas e vínculos autorizados.';
 export function DemoTour() {
   const { choose } = useEntryIntent();
   const [tab, setTab] = useState('student');
@@ -45,28 +42,17 @@ export function DemoTour() {
   const [completed, setCompleted] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [implementation, setImplementation] = useState(false);
-  const [sharing, setSharing] = useState('');
   useEffect(() => {
     void AsyncStorage.getItem('eleva.public-demo.completed.v1')
       .then((v) => setCompleted(v === 'done'))
       .catch(() => undefined);
   }, []);
-  async function share() {
-    try {
-      if (Platform.OS === 'web' && navigator.clipboard) {
-        await navigator.clipboard.writeText(proposal);
-        setSharing('Texto copiado. Compartilhe com a equipe que está apresentando o Elevva.');
-      } else await Share.share({ title: 'Conhecer uma implantação do Elevva', message: proposal });
-    } catch {
-      setSharing(
-        'Não foi possível compartilhar. Você pode conversar com a equipe da apresentação.',
-      );
-    }
-  }
   return (
     <>
-      <Badge text="VISITA DEMONSTRATIVA" />
-      <Copy heading>Conheça seu próximo caminho.</Copy>
+      <Badge text="PARA ESCOLAS E SECRETARIAS" />
+      <Copy heading>Leve o Elevva para a sua rede.</Copy>
+      <Action title="Solicitar uma apresentação" onPress={() => setImplementation(true)} />
+      <Copy heading>Ou faça uma visita agora</Copy>
       <Copy muted>Exemplos ilustrativos, sem acessar contas, escolas ou estudantes reais.</Copy>
       <Pills
         value={tab}
@@ -127,7 +113,6 @@ export function DemoTour() {
           <Copy muted>
             O compartilhamento de uma aula não compartilha dados pessoais de estudantes.
           </Copy>
-          <Action title="Como funciona a implantação" onPress={() => setImplementation(true)} />
           <Action
             secondary
             title="Entrar com meu vínculo de gestão"
@@ -139,28 +124,7 @@ export function DemoTour() {
         Conteúdos de demonstração aguardam revisão pedagógica para uso real. Adaptações de acesso
         não dependem de diagnóstico.
       </Copy>
-      <Sheet
-        visible={implementation}
-        title="Conhecer, preparar e acompanhar"
-        close={() => setImplementation(false)}
-      >
-        <Copy>1. A instituição conhece o produto e define seu contexto de utilização.</Copy>
-        <Copy>2. A equipe prepara escolas, turmas e usuários com uma importação validada.</Copy>
-        <Copy>
-          3. São concedidos vínculos explícitos, sem acesso automático a outras escolas ou
-          estudantes.
-        </Copy>
-        <Copy>
-          4. A equipe revisa conteúdo, acessibilidade e a demonstração com dados fictícios antes de
-          liberar uso real.
-        </Copy>
-        <Action title="Preparar pedido de demonstração" onPress={() => void share()} />
-        {!!sharing && <Notice text={sharing} />}
-        <Copy muted size="caption">
-          A ação prepara um texto para você compartilhar. Nenhuma mensagem é enviada automaticamente
-          e não há contratação neste aplicativo.
-        </Copy>
-      </Sheet>
+      <PresentationRequest visible={implementation} close={() => setImplementation(false)} />
     </>
   );
 }

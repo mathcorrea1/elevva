@@ -36,7 +36,7 @@ test('fresh entry defaults to student even with a legacy teacher preference; tab
   expect(view.getByText('Current entry: student')).toBeTruthy();
   expect(view.getAllByRole('tab')).toHaveLength(2);
   expect(view.getByRole('tab', { name: 'Estudante' }).props.accessibilityState.selected).toBe(true);
-  fireEvent.press(view.getByRole('tab', { name: 'Professor' }));
+  fireEvent.press(view.getByRole('tab', { name: 'Escola' }));
   expect(view.getByText('Current entry: teacher')).toBeTruthy();
   expect(view.queryByRole('dialog')).toBeNull();
   expect(view.queryByText('Escolher outra forma de usar')).toBeNull();
@@ -53,7 +53,7 @@ test('secondary family and public demo entries remain available without a modal'
   expect(view.getByText('Current entry: guardian')).toBeTruthy();
   fireEvent.press(view.getByRole('button', { name: 'Acesso da escola' }));
   expect(view.getByText('Current entry: teacher')).toBeTruthy();
-  fireEvent.press(view.getByRole('button', { name: 'Conhecer o Elevva' }));
+  fireEvent.press(view.getByRole('button', { name: 'Para escolas e secretarias' }));
   expect(view.getByText('Current entry: demo')).toBeTruthy();
 });
 
@@ -62,7 +62,7 @@ test('in-flight authentication disables changing the entry', async () => {
   await act(async () => {
     await Promise.resolve();
   });
-  fireEvent.press(view.getByRole('tab', { name: 'Professor' }));
+  fireEvent.press(view.getByRole('tab', { name: 'Escola' }));
   expect(view.getByText('Current entry: student')).toBeTruthy();
-  expect(view.getByRole('tab', { name: 'Professor' }).props.accessibilityState.disabled).toBe(true);
+  expect(view.getByRole('tab', { name: 'Escola' }).props.accessibilityState.disabled).toBe(true);
 });

@@ -5,7 +5,7 @@ import { useEntryIntent } from '@/features/onboarding/EntryIntent';
 
 const choices = [
   { value: 'student', label: 'Estudante' },
-  { value: 'teacher', label: 'Professor' },
+  { value: 'teacher', label: 'Escola' },
 ] as const;
 
 export function AccessTabs({ disabled = false }: { disabled?: boolean }) {

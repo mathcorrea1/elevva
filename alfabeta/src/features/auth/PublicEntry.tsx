@@ -13,11 +13,14 @@ import { Copy, Action } from '@/shared/ui';
 import { useEntryIntent } from '@/features/onboarding/EntryIntent';
 import { AccessTabs } from './AccessTabs';
 import { Mascot } from '@/shared/ui/learning';
+import { useServerInfo } from '@/shared/http/capabilities';
 
 export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy?: boolean }>) {
   const { colors, preferences } = useTheme();
   const { intent, choose } = useEntryIntent();
   const { width, fontScale } = useWindowDimensions();
+  const server = useServerInfo();
+  const demonstration = ['development', 'demo'].includes(server?.environment || '');
   const wide = width >= 900 && fontScale * preferences.font_scale <= 1.3;
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -79,7 +82,8 @@ export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy
                       lineHeight: 25 * preferences.font_scale,
                     }}
                   >
-                    Aulas, trilhas e acompanhamento para aprender juntos.
+                    Alfabetização acompanhada para redes de ensino e escolas: aulas, trilhas e
+                    registros para quem ensina, aprende e acompanha em casa.
                   </Text>
                 </View>
               ) : (
@@ -88,7 +92,7 @@ export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy
                   <View style={{ flex: 1, gap: 2 }}>
                     <Copy heading>Cada descoberta conta.</Copy>
                     <Copy muted size="caption">
-                      Aprender juntos, no seu ritmo.
+                      Alfabetização para redes e escolas.
                     </Copy>
                   </View>
                 </View>
@@ -131,16 +135,18 @@ export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy
                   />
                   <Action
                     quiet
-                    title="Conhecer o Elevva"
+                    title="Para escolas e secretarias"
                     disabled={busy}
                     onPress={() => choose('demo')}
                   />
                 </View>
-                <View style={{ alignItems: 'center' }}>
-                  <Copy muted size="caption">
-                    Demonstração · dados fictícios
-                  </Copy>
-                </View>
+                {demonstration && (
+                  <View style={{ alignItems: 'center' }}>
+                    <Copy muted size="caption">
+                      Ambiente de demonstração · dados fictícios
+                    </Copy>
+                  </View>
+                )}
               </View>
             </View>
           </View>

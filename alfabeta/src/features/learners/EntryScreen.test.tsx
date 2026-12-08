@@ -33,8 +33,8 @@ test('a pending code redemption is submitted once, blocks switching, and shows a
   await act(async () => {
     await Promise.resolve();
   });
-  fireEvent.press(view.getByRole('button', { name: 'Ainda não tenho um código' }));
-  expect(view.getByText(/Peça um código ao seu professor/)).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Preciso de ajuda para entrar' }));
+  expect(view.getByText(/Peça ajuda ao seu professor/)).toBeTruthy();
   expect(view.getByLabelText('Código do estudante')).toBeTruthy();
   fireEvent.changeText(view.getByLabelText('Código do estudante'), 'ab12 cd34 ef56');
   fireEvent.press(view.getByRole('button', { name: 'Começar' }));

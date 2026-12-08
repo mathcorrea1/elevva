@@ -25,7 +25,7 @@ const slides = [
     badge: 'Uma descoberta de cada vez',
   },
   {
-    tag: 'EM FAMÍLIA E NA ESCOLA',
+    tag: 'DA REDE À SALA DE AULA',
     title: 'Juntos, a gente\nvai mais longe.',
     description:
       'Responsáveis e professores acompanham o mesmo estudante quando o vínculo é autorizado. Um espaço para cada papel.',

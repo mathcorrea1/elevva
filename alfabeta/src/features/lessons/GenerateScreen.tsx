@@ -22,7 +22,11 @@ type Generation = {
   created_at: string;
   content_id: string | null;
   request_id: string | null;
-  result?: { lesson: LessonBody & { title: string }; warnings: string[] } | null;
+  result?: {
+    lesson: LessonBody & { title: string };
+    warnings: string[];
+    curriculum?: { skills: { code: string; text: string }[] };
+  } | null;
 };
 export const generationStatus: Record<string, string> = {
   pending: 'Em processamento',
@@ -228,6 +232,19 @@ export function GenerateScreen({ navigation }: ScreenProps<'LessonAI'>) {
                       );
                   }}
                 />
+                {!!generation.result?.curriculum?.skills.length && (
+                  <>
+                    <Copy>Habilidades da BNCC indicadas pela proposta</Copy>
+                    {generation.result.curriculum.skills.map((skill) => (
+                      <Copy key={skill.code} size="caption">
+                        {skill.code} · {skill.text}
+                      </Copy>
+                    ))}
+                    <Copy size="caption" muted>
+                      A seleção é uma sugestão ainda não revisada por especialista.
+                    </Copy>
+                  </>
+                )}
                 <Copy size="caption" muted>
                   Confira objetivos, enunciados, gabaritos e adaptações antes de disponibilizar.{' '}
                   {generation.result?.warnings[0]}

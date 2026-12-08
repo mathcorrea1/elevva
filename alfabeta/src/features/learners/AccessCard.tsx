@@ -7,6 +7,7 @@ import { Sheet } from '@/shared/ui/Sheet';
 import { SaveState } from '@/shared/ui/ResourceState';
 import { useCommand } from '@/shared/data/hooks';
 import type { Student } from '@/shared/contracts';
+import { PasswordAccess } from './PasswordAccess';
 
 type Access = { id: string; code: string; expires_at: string; session_hours: number };
 export function LearnerAccessCard({ student }: { student: Student }) {
@@ -30,13 +31,15 @@ export function LearnerAccessCard({ student }: { student: Student }) {
       <MenuRow
         icon={KeyRound}
         title="Preparar acesso do estudante"
-        detail="Um código temporário, somente para aprender"
+        detail="Usuário e senha, ou código temporário"
         onPress={() => setVisible(true)}
       />
       <Sheet visible={visible} title="Acesso para aprender" close={() => setVisible(false)}>
+        <PasswordAccess student={student} visible={visible} />
+        <Copy heading>Código temporário</Copy>
         <Copy>
-          O estudante abre “Sou estudante” e usa o código uma vez. Sua conta adulta e os relatórios
-          não ficam disponíveis nesse acesso.
+          Para uma aula acompanhada: o estudante abre “Estudante” e usa o código uma vez. Sua conta
+          adulta e os relatórios não ficam disponíveis nesse acesso.
         </Copy>
         {access && (
           <>

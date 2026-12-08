@@ -78,9 +78,15 @@ export const learnerSession = {
     }
   },
   async redeem(code: string) {
+    await this.enter('/redeem', { code });
+  },
+  async login(username: string, password: string) {
+    await this.enter('/login', { username, password });
+  },
+  async enter(path: string, body: object) {
     // A hand-off never leaves a valid adult credential in the student's browser/device.
     await betterAuthSession.logout();
-    const result = await request('/redeem', { code });
+    const result = await request(path, body);
     token = Platform.OS !== 'web' ? result.token : null;
     if (token) await SecureStore.setItemAsync(secureKey, token);
     await AsyncStorage.setItem(marker, 'active');
