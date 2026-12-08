@@ -61,7 +61,9 @@ def main():
             os.environ['AUTH_BASE_URL'] = auth_origin
             identity_env = {**os.environ, 'NODE_ENV': 'development', 'BETTER_AUTH_URL': auth_origin,
                             'BETTER_AUTH_SECRET': secrets.token_urlsafe(48), 'DATABASE_SCHEMA': schemas[1],
-                            'HOST': '127.0.0.1', 'PORT': str(port), 'EMAIL_TRANSPORT': '', 'SMTP_HOST': '',
+                            # Synthetic accounts only: never inherit the operator's email sender or policy.
+                            'HOST': '127.0.0.1', 'PORT': str(port), 'EMAIL_TRANSPORT': 'disabled', 'SMTP_HOST': '',
+                            'MAIL_FROM': '', 'SMTP_FROM': '', 'REGISTRATION_OPEN': 'true',
                             'TRUSTED_ORIGINS': 'http://localhost:8081,alfabeta://'}
             node = shutil.which('node')
             subprocess.run([node, 'migrate-postgres.mjs', '--expected-host', args.expected_host,
