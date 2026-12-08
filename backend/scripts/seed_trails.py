@@ -49,7 +49,7 @@ def seed_trails(db,actors,students,activities,identify,stamp,put):
                 position+=1
                 put(m.Assignment,f'course-task:{student_key}:{index}:{offset}',student_id=student.id,stage_id=stage.id,content_id=content['id'],content_version=content['version'],snapshot={**content,'advance_percent':None},position=position,created_by=actors[author],completed_at=None)
     # A new, explicitly synthetic instrument provides comparable items without rewriting old snapshots.
-    lab_content=put(m.Content,'course-comparable-content',author_id=actors['P'],kind='activity',title='Escolhas comparáveis · demonstração técnica',status='synthetic',version=1,
+    lab_content=put(m.Content,'course-comparable-content',author_id=actors['P'],kind='activity',title='Escolhas comparáveis',status='synthetic',version=1,
         body={'instructions':'Exemplo sintético: leia a palavra apresentada e escolha a opção correspondente. Conteúdo não validado pedagogicamente.',
         'items':[{'id':'demo-bola','prompt':'Encontre BOLA.','choices':['BOLA','MALA','CASA'],'answer':0,'required':True,'reading_allowed':False,'skill':'Localizar palavra apresentada · demo'},
                  {'id':'demo-lua','prompt':'Encontre LUA.','choices':['SOL','LUA','RUA'],'answer':1,'required':True,'reading_allowed':False,'skill':'Localizar palavra apresentada · demo'},
@@ -57,7 +57,7 @@ def seed_trails(db,actors,students,activities,identify,stamp,put):
     lab_lesson={'key':'comparar','title':'Palavras por perto','objective':'Registrar escolhas em itens equivalentes para testar a investigação do professor. Demonstração técnica sem rubrica validada.',
         'image':{'builtin':'butterfly','alt':''},'instructions':lab_content.body['instructions'],'concise_instructions':'Leia. Escolha. Confirme.','advance_percent':None,
         'contents':[{'id':lab_content.id,'version':1,'title':lab_content.title,**lab_content.body}]}
-    lab=put(m.TrailDefinition,'course:lab',author_id=actors['P'],title='Palavras por perto · demo',description='Um laboratório sintético para comparar itens equivalentes e investigar os registros. Sem classificação pedagógica.',body={'cover':{'builtin':'sky','alt':''},'scenario':'sky','availability':'sequential','lessons':[lab_lesson]},status='synthetic',version=1,created_at=stamp(-5))
+    lab=put(m.TrailDefinition,'course:lab',author_id=actors['P'],title='Palavras por perto',description='Um laboratório sintético para comparar itens equivalentes e investigar os registros. Sem classificação pedagógica.',body={'cover':{'builtin':'sky','alt':''},'scenario':'sky','availability':'sequential','lessons':[lab_lesson]},status='synthetic',version=1,created_at=stamp(-5))
     put(m.TrailRevision,'course-revision:lab',trail_id=lab.id,version=1,snapshot=snapshot(lab),created_at=stamp(-5))
     definitions.append(lab)
     for key,answers in [('lia',[0,1,0]),('theo',[1,0,2])]:

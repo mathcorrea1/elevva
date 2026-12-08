@@ -78,7 +78,7 @@ def seed_review_data(db, actors, reference_day=date(2026, 10, 29), private_invit
               ('theo', 'Theo', 'A', 'P', ['Repetir instruções quando permitido pelo conteúdo']),
               ('nina', 'Nina', 'A', 'P', []), ('caio', 'Caio', 'B', 'Q', []), ('bia', 'Bia', 'B', 'Q', [])]
     for key, name, owner, teacher, supports in people:
-        student = put(m.Student, 'student:' + key, name=name + ' · fictício', supports=supports,
+        student = put(m.Student, 'student:' + key, name=name, supports=supports,
                       birth_date=date(2020, 3, 12), confirmed_level=None, version=1, created_at=stamp(-35))
         students[key] = student
         for label, role in [(owner, 'owner'), (teacher, 'teacher')]:
@@ -129,14 +129,14 @@ def seed_review_data(db, actors, reference_day=date(2026, 10, 29), private_invit
 
     for teacher, keys in [('P', ['lia', 'theo']), ('P', ['nina']), ('Q', ['caio', 'bia'])]:
         room_key = teacher + '-' + keys[0]
-        school = put(m.School, 'school:' + teacher, owner_id=actors[teacher], name=('Escola Horizonte' if teacher == 'P' else 'Escola Jardim') + ' · fictícia')
+        school = put(m.School, 'school:' + teacher, owner_id=actors[teacher], name=('Escola Horizonte' if teacher == 'P' else 'Escola Jardim'))
         room = put(m.Classroom, 'room:' + room_key, school_id=school.id, teacher_id=actors[teacher],
                    name={'lia': 'Turma Descobertas', 'nina': 'Primeiros Passos', 'caio': 'Turma Exploradores'}[keys[0]] + ' · demo')
         for key in keys:
             put(m.Enrollment, 'enroll:' + room_key + ':' + key, classroom_id=room.id, student_id=students[key].id)
 
     revoked = put(m.Grant, 'revoked:theo:Q', student_id=students['theo'].id, adult_id=actors['Q'], role='teacher', active=False)
-    extra_school = put(m.School, 'school:P-extra', owner_id=actors['P'], name='Escola das Nuvens · fictícia')
+    extra_school = put(m.School, 'school:P-extra', owner_id=actors['P'], name='Escola das Nuvens')
     put(m.Classroom, 'room:P-extra', school_id=extra_school.id, teacher_id=actors['P'], name='Turma Novos Voos · demo')
     put(m.AuditEvent, 'audit:revoked:theo', student_id=students['theo'].id, adult_id=actors['A'], action='grant.revoked', resource_id=revoked.id, created_at=stamp(-5))
     for kind, expiration in [('pending', datetime.now(timezone.utc) + timedelta(days=1)), ('expired', datetime.now(timezone.utc) - timedelta(days=1))]:

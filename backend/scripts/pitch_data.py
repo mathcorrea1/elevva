@@ -46,7 +46,7 @@ def seed_pitch_data(db, actors, base, rows, reference_day=date(2026, 11, 30)):
         source = db.scalar(select(m.ContentRevision).where(m.ContentRevision.content_id == base['lessons'][index], m.ContentRevision.version == 1))
         body = copy.deepcopy(source.snapshot['body'])
         content = put(m.Content, 'lesson:' + label, author_id=actors[label], kind='lesson',
-                      title=('Oficina de palavras' if label == 'P' else 'Encontros com as letras') + ' · cenário fictício', status='synthetic', body=body, version=1)
+                      title=('Oficina de palavras' if label == 'P' else 'Encontros com as letras'), status='synthetic', body=body, version=1)
         revision = put(m.ContentRevision, 'revision:' + label, content_id=content.id, version=1,
                        publication_status='synthetic', captured_by=actors[label], captured_at=stamp(-31),
                        snapshot={'kind': 'lesson', 'title': content.title, 'body': content.body})
@@ -57,7 +57,7 @@ def seed_pitch_data(db, actors, base, rows, reference_day=date(2026, 11, 30)):
                     'lesson_revision_id': revision.id, 'contents': []}
                    for i, title in enumerate(('Primeiro encontro', 'Novas descobertas', 'Seu próximo passo'), 1)]
         trail = put(m.TrailDefinition, 'trail:' + label, author_id=actors[label],
-                    title=('Jardim das palavras' if label == 'P' else 'Céu de descobertas') + ' · demonstração',
+                    title=('Jardim das palavras' if label == 'P' else 'Céu de descobertas'),
                     description='Percurso fictício com três encontros. Conteúdos, datas e interações são cenários técnicos, sem aprovação pedagógica.',
                     status='synthetic', version=1, created_at=stamp(-30),
                     body={'cover': {'builtin': 'garden' if label == 'P' else 'sky', 'alt': ''},

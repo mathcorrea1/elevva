@@ -45,7 +45,7 @@ def prepare_accounts(path, actors=None):
             health = expect(httpx.get(AUTH + '/__eleva/health', timeout=8))
             if health.get('environment') != 'development' or health.get('email_transport') not in ('disabled', 'unconfigured', ''):
                 raise RuntimeError('Cadastro de contas fictícias exige o modo local sem envio de e-mail. Inicie com -Demo.')
-            response = httpx.post(AUTH + '/api/auth/sign-up/email', json={**payload, 'name': name + ' · demonstração'},
+            response = httpx.post(AUTH + '/api/auth/sign-up/email', json={**payload, 'name': name},
                                   headers={'Origin': 'http://localhost:8081'}, timeout=15)
             created = response.status_code == 200
         value = expect(response)
@@ -53,7 +53,7 @@ def prepare_accounts(path, actors=None):
         headers = {'Authorization': 'Bearer ' + value['token']}
         me = expect(httpx.get(API + '/me', headers=headers, timeout=15))
         if created or not account.get('initialized'):
-            expect(httpx.patch(API + '/me', headers=headers, json={'display_name': name + ' · demonstração', 'profession': profession}, timeout=15))
+            expect(httpx.patch(API + '/me', headers=headers, json={'display_name': name, 'profession': profession}, timeout=15))
             account['initialized'] = True
         elif me['profession'] != profession:
             print('Contexto alterado pelo usuário na conta ' + label + '; preservado.')
