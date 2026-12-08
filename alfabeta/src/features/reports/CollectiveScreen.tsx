@@ -91,8 +91,9 @@ export function CollectiveScreen({ route, navigation }: ScreenProps<'Collective'
                   <Card key={r.student_id}>
                     <Copy heading>{student?.name || 'Estudante autorizado'}</Copy>
                     <Copy>
-                      {r.completed_tasks} tarefas concluídas · {r.assessments} avaliações ·{' '}
-                      {r.observations} observações no período.
+                      {r.completed_tasks}{' '}
+                      {r.completed_tasks === 1 ? 'tarefa concluída' : 'tarefas concluídas'} ·{' '}
+                      {r.assessments} avaliações · {r.observations} observações no período.
                     </Copy>
                     {student && (
                       <MenuRow

@@ -108,7 +108,9 @@ function GuardianHome({ navigation }: ScreenProps<'Home'>) {
           detail={
             student.next_step === 'assessment'
               ? 'Conhecer o ponto de partida'
-              : (student.completed_tasks || 0) + ' tarefas concluídas · abrir jornada'
+              : (student.completed_tasks || 0) +
+                (student.completed_tasks === 1 ? ' tarefa concluída' : ' tarefas concluídas') +
+                ' · abrir jornada'
           }
           onPress={() => {
             update({ studentId: student.id });

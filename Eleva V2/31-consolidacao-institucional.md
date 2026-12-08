@@ -43,3 +43,7 @@ Discordância registrada: Claude recomenda manter o código infantil como entrad
 6. Testes, APK novo, consolidação por fast-forward para `main` e push, mantendo autodeploy desligado.
 
 Não marcar os itens como concluídos antes das provas. Configuração comercial, domínio para envio geral, revisão pedagógica/Libras, aceite Android e validação iOS permanecem dependências externas; a implementação deve continuar nas partes independentes.
+
+## Checkpoint — 08/12/2026 (Claude Code, implementador único)
+
+Concluído e commitado em `feat/consolidacao-institucional`: incremento de filtros/cadastro; login estudantil por usuário e senha; importação CSV; solicitação de apresentação; entrada institucional; base BNCC integrada à IA (uma chamada real); nomes naturais no seed. Validado no ambiente local com Edge/Playwright (capturas `evidencias/depois-*`). Próximo: relatório 33, build e consolidação Git. Deploy e migrations remotas **não** executados.

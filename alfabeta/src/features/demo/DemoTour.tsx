@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Copy, Card, Action, Notice } from '@/shared/ui';
 import { Badge, Pills, Mascot } from '@/shared/ui/learning';
@@ -48,7 +49,7 @@ export function DemoTour() {
       .catch(() => undefined);
   }, []);
   return (
-    <>
+    <View style={{ gap: 16 }}>
       <Badge text="PARA ESCOLAS E SECRETARIAS" />
       <Copy heading>Leve o Elevva para a sua rede.</Copy>
       <Action title="Solicitar uma apresentação" onPress={() => setImplementation(true)} />
@@ -125,6 +126,6 @@ export function DemoTour() {
         não dependem de diagnóstico.
       </Copy>
       <PresentationRequest visible={implementation} close={() => setImplementation(false)} />
-    </>
+    </View>
   );
 }

@@ -113,17 +113,18 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
             : 'Acompanhe cada estudante, no seu ritmo.'
         }
         action={
-          <Action
-            secondary
-            icon={SlidersHorizontal}
-            title={active ? 'Filtros · ' + active : 'Filtros'}
-            disabled={teacher && !value.schoolId}
-            onPress={() => {
-              setDraft(filters);
-              setSelection(null);
-              setOpen(true);
-            }}
-          />
+          teacher && !value.schoolId ? undefined : (
+            <Action
+              secondary
+              icon={SlidersHorizontal}
+              title={active ? 'Filtros · ' + active : 'Filtros'}
+              onPress={() => {
+                setDraft(filters);
+                setSelection(null);
+                setOpen(true);
+              }}
+            />
+          )
         }
       />
       {teacher ? (
@@ -276,7 +277,10 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
                   icon={FileChartColumn}
                   title={s.name}
                   detail={
-                    categoryLabel(s.category) + ' · ' + s.completed_tasks + ' tarefas concluídas'
+                    categoryLabel(s.category) +
+                    ' · ' +
+                    s.completed_tasks +
+                    (s.completed_tasks === 1 ? ' tarefa concluída' : ' tarefas concluídas')
                   }
                   onPress={() =>
                     navigation.navigate('Report', {
