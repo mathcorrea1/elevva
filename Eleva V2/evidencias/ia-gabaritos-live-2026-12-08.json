@@ -1,0 +1,148 @@
+{
+  "executed_at": "2026-12-08",
+  "data": "inteiramente sintéticos, banco descartável em memória",
+  "generations": [
+    {
+      "request": {
+        "objective": "Perceber o som inicial de palavras conhecidas sobre animais e alimentos.",
+        "literacy_level": "pre-silabico",
+        "mechanics": [
+          "single",
+          "multiple"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2094,
+        "completion_tokens": 922,
+        "validation_errors": null
+      },
+      "title": "Som inicial de palavras: animais e alimentos",
+      "bncc_codes": [
+        "EF01LP05",
+        "EF01LP06"
+      ],
+      "questions": [
+        {
+          "kind": "single",
+          "context": "Escute o som e escolha a figura do animal que começa com esse som.",
+          "prompt": "Qual animal começa com o som /p/ ?",
+          "options": [
+            "Pato",
+            "Gato",
+            "Leão"
+          ],
+          "answer": "o0"
+        },
+        {
+          "kind": "multiple",
+          "context": "Ouça o som e marque todos os alimentos que começam com ele.",
+          "prompt": "Quais alimentos começam com o som /m/ ?",
+          "options": [
+            "Melancia",
+            "Banana",
+            "Manga",
+            "Uva"
+          ],
+          "answer": [
+            "o0",
+            "o2"
+          ]
+        }
+      ],
+      "answer_review": {
+        "second_reading": "done",
+        "doubts": []
+      }
+    },
+    {
+      "request": {
+        "objective": "Montar palavras de duas e três sílabas sobre objetos da escola e escrevê-las.",
+        "literacy_level": "silabico-alfabetico",
+        "mechanics": [
+          "order",
+          "text"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2098,
+        "completion_tokens": 1123,
+        "validation_errors": null
+      },
+      "title": "Montando palavras da escola",
+      "bncc_codes": [
+        "EF01LP08",
+        "EF01LP02"
+      ],
+      "questions": [
+        {
+          "kind": "order",
+          "context": "Observe as sílabas abaixo e arraste‑as para a ordem correta, formando o nome de um objeto da sala.",
+          "prompt": "Monte a palavra que nomeia o objeto usado para ler livros.",
+          "options": [
+            "li",
+            "vro"
+          ],
+          "answer": [
+            "o0",
+            "o1"
+          ]
+        },
+        {
+          "kind": "text",
+          "context": "Pense no objeto que usamos para apagar o quadro. Digite o nome completo.",
+          "prompt": "Escreva a palavra que nomeia o objeto que usamos para apagar o quadro.",
+          "options": [],
+          "answer": [
+            "borracha",
+            "borracha"
+          ]
+        }
+      ],
+      "answer_review": {
+        "second_reading": "done",
+        "doubts": []
+      }
+    }
+  ],
+  "analysis": {
+    "assessment_http": 200,
+    "http": 200,
+    "status": "completed",
+    "result": {
+      "state": "suggestion",
+      "suggested_level": "silabico-sem-valor",
+      "summary": "Com base nas duas avaliações sintéticas, onde o item som-inicial recebeu resposta A, a regra da rubrica indica sugestão de nível silábico sem valor sonoro.",
+      "evidence_ids": [
+        "e017fae3-db6d-4c65-81a2-64a6c7683df8",
+        "707956fc-8263-4fff-a9a2-15c791214a59"
+      ],
+      "limitations": [
+        "Rubrica sintética não aprovada para uso pedagógico.",
+        "Dados são sintéticos e não refletem desempenho real.",
+        "Nível sugerido é provisório e requer confirmação por profissional habilitado."
+      ],
+      "recommendations": [
+        {
+          "activity_id": "synthetic-activity-1",
+          "reason": "Atividade fictícia permite registrar observações adicionais sobre reconhecimento de sons iniciais, complementando a evidência atual.",
+          "evidence_ids": [
+            "e017fae3-db6d-4c65-81a2-64a6c7683df8",
+            "707956fc-8263-4fff-a9a2-15c791214a59"
+          ],
+          "source_ids": [
+            "synthetic-corpus-v1"
+          ]
+        }
+      ]
+    },
+    "curriculum_codes": []
+  }
+}

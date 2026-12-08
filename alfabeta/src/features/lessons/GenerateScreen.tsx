@@ -26,6 +26,10 @@ type Generation = {
     lesson: LessonBody & { title: string };
     warnings: string[];
     curriculum?: { skills: { code: string; text: string }[] };
+    answer_review?: {
+      second_reading: 'done' | 'unavailable' | 'not_needed';
+      doubts: { question_id: string; title: string; message: string }[];
+    };
   } | null;
 };
 export const generationStatus: Record<string, string> = {
@@ -208,6 +212,20 @@ export function GenerateScreen({ navigation }: ScreenProps<'LessonAI'>) {
                     ? 'proposta reaproveitada'
                     : 'gerada pelo serviço'}
                 </Copy>
+                {!!generation.result?.answer_review?.doubts.length && (
+                  <Notice
+                    error
+                    text={
+                      'Confira estes gabaritos antes de usar: ' +
+                      generation.result.answer_review.doubts
+                        .map((d) => `${d.title}: ${d.message}`)
+                        .join(' ')
+                    }
+                  />
+                )}
+                {generation.result?.answer_review?.second_reading === 'unavailable' && (
+                  <Notice text="A segunda leitura dos gabaritos não foi concluída. Confira todos." />
+                )}
                 <Action
                   secondary
                   icon={Eye}

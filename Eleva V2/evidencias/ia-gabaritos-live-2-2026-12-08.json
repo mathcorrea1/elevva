@@ -1,0 +1,129 @@
+{
+  "executed_at": "2026-12-08",
+  "data": "inteiramente sintéticos, banco descartável em memória",
+  "generations": [
+    {
+      "request": {
+        "objective": "Perceber o som inicial de palavras conhecidas sobre animais e alimentos.",
+        "literacy_level": "pre-silabico",
+        "mechanics": [
+          "single",
+          "multiple"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2135,
+        "completion_tokens": 1000,
+        "validation_errors": null
+      },
+      "title": "Som inicial de palavras: animais e alimentos",
+      "bncc_codes": [
+        "EF01LP05",
+        "EF01LP06"
+      ],
+      "questions": [
+        {
+          "kind": "single",
+          "context": "Escute o som /p/ e escolha a palavra que começa com esse som.",
+          "prompt": "Qual das opções tem o som inicial /p/?",
+          "options": [
+            "cachorro",
+            "pato",
+            "gato",
+            "leão"
+          ],
+          "answer": "o1"
+        },
+        {
+          "kind": "multiple",
+          "context": "Agora, ouça o som /c/ e selecione todas as palavras que começam com esse som.",
+          "prompt": "Quais palavras têm o som inicial /c/?",
+          "options": [
+            "cavalo",
+            "cachorro",
+            "pão",
+            "casa"
+          ],
+          "answer": [
+            "o0",
+            "o1",
+            "o3"
+          ]
+        }
+      ],
+      "answer_review": {
+        "second_reading": "done",
+        "doubts": []
+      }
+    },
+    {
+      "request": {
+        "objective": "Montar palavras de duas e três sílabas sobre objetos da escola e escrevê-las.",
+        "literacy_level": "silabico-alfabetico",
+        "mechanics": [
+          "order",
+          "text"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "invalid_response",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2139,
+        "completion_tokens": 971,
+        "validation_errors": [
+          {
+            "path": [
+              "screens",
+              1,
+              "question"
+            ],
+            "code": "value_error"
+          }
+        ]
+      },
+      "title": null,
+      "bncc_codes": [],
+      "questions": [],
+      "answer_review": null
+    }
+  ],
+  "analysis": {
+    "assessment_http": 200,
+    "http": 200,
+    "status": "completed",
+    "result": {
+      "state": "suggestion",
+      "suggested_level": "silabico-sem-valor",
+      "summary": "Com base nas duas avaliações sintéticas, o item \"som-inicial\" recebeu resposta \"A\" em ambas, o que, segundo a regra da rubrica de teste, indica nível silábico sem valor sonoro.",
+      "evidence_ids": [
+        "4f3fbb77-7f2d-4271-890b-7ec4c9df8710",
+        "91aeb987-dc15-46cc-bdbb-0782e69341d4"
+      ],
+      "limitations": [
+        "Rubrica não aprovada e válida apenas para teste técnico.",
+        "Os dados são sintéticos e não refletem observações reais.",
+        "Nenhum outro item de avaliação foi considerado."
+      ],
+      "recommendations": [
+        {
+          "activity_id": "synthetic-activity-1",
+          "reason": "Atividade fictícia para registrar a observação do nível silábico sem valor sonoro identificado.",
+          "evidence_ids": [
+            "4f3fbb77-7f2d-4271-890b-7ec4c9df8710",
+            "91aeb987-dc15-46cc-bdbb-0782e69341d4"
+          ],
+          "source_ids": [
+            "synthetic-corpus-v1"
+          ]
+        }
+      ]
+    },
+    "curriculum_codes": []
+  }
+}

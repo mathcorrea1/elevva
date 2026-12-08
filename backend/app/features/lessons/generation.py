@@ -21,6 +21,7 @@ from app.features.levels import LiteracyLevel
 from app.features.learning import command
 from app.features.catalog.router import capture_revision
 from .router import teacher
+from . import answer_checks
 from .contracts import LessonCommand
 from .service import body_for, dto_lesson
 
@@ -111,7 +112,10 @@ def validated_proposal(value, request):
                 raise ValueError('unsupported mechanic')
             if any(not x.strip() or len(x)>120 for x in q.options+q.targets):
                 raise ValueError('invalid element')
-            if q.kind != 'matching' and q.targets or q.kind != 'text' and q.accepted_answers:
+            # Written variants on a selection question are never used for grading, so they are dropped.
+            if q.kind != 'text':
+                q.accepted_answers = []
+            if q.kind != 'matching' and q.targets:
                 raise ValueError('unused answer field')
             options = [{'id':f'o{i}', 'text':text} for i,text in enumerate(q.options)]
             targets = [{'id':f't{i}', 'text':text} for i,text in enumerate(q.targets)]
@@ -142,6 +146,13 @@ def validated_proposal(value, request):
                          audience=parsed.audience,adaptations=parsed.adaptations, literacy_level=request.literacy_level,screens=screens)
     return {'lesson':lesson.model_dump(),'warnings':parsed.warnings,'review_required':True,
             'curriculum':knowledge.provenance(parsed.bncc_codes)}
+
+def second_reading(payload, instruction, schema):
+    status, output, _, _ = asyncio.run(ai._provider_request(
+        payload, instruction, schema, 'eleva_answer_review', settings().ai_lesson_max_completion_tokens))
+    if status != 'completed':
+        raise ValueError(status)
+    return output
 
 def generation_dto(row):
     return {key:getattr(row,key) for key in ('id','status','origin','model','request_id','prompt_version','created_at','result','usage','content_id')}
@@ -210,6 +221,8 @@ def generate(body:Generate,adult=Depends(identity),db:Session=Depends(session,sc
         if status=='completed':
             row.result=validated_proposal(output,body)
             status='completed' if row.result else 'refused'
+            if row.result:
+                row.result={**row.result,'answer_review':answer_checks.review(row.result['lesson'],second_reading)}
         row.status=status
     except httpx.TimeoutException:row.status='timeout'
     except httpx.HTTPError:row.status='unavailable'

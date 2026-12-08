@@ -1,0 +1,111 @@
+{
+  "executed_at": "2026-12-08",
+  "data": "inteiramente sintéticos, banco descartável em memória",
+  "generations": [
+    {
+      "request": {
+        "objective": "Montar palavras de duas e três sílabas sobre objetos da escola e escrevê-las.",
+        "literacy_level": "silabico-alfabetico",
+        "mechanics": [
+          "order",
+          "text"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2188,
+        "completion_tokens": 928,
+        "validation_errors": null
+      },
+      "title": "Montando palavras da escola",
+      "bncc_codes": [
+        "EF01LP08",
+        "EF01LP02",
+        "EF02LP02",
+        "EF02LP04"
+      ],
+      "questions": [
+        {
+          "kind": "order",
+          "context": "Monte a palavra correta a partir das sílabas apresentadas.",
+          "prompt": "Forme a palavra que nomeia o objeto onde guardamos os livros.",
+          "options": [
+            "ra",
+            "bo",
+            "li"
+          ],
+          "answer": [
+            "o2",
+            "o0",
+            "o1"
+          ]
+        },
+        {
+          "kind": "text",
+          "context": "Agora escreva a palavra completa que você acabou de montar.",
+          "prompt": "Qual é a palavra que nomeia o objeto onde guardamos os livros?",
+          "options": [],
+          "answer": [
+            "biblioteca"
+          ]
+        }
+      ],
+      "answer_review": {
+        "second_reading": "done",
+        "doubts": [
+          {
+            "question_id": "q1",
+            "title": "Ordene as sílabas",
+            "message": "As partes na ordem do gabarito formam \"lirabo\", não \"bolira\"."
+          },
+          {
+            "question_id": "q1",
+            "title": "Ordene as sílabas",
+            "message": "A segunda leitura chegou a uma resposta diferente do gabarito."
+          },
+          {
+            "question_id": "q2",
+            "title": "Escreva a palavra",
+            "message": "Confira as respostas aceitas. Também sugeriu: estante."
+          }
+        ]
+      }
+    }
+  ],
+  "analysis": {
+    "assessment_http": 200,
+    "http": 200,
+    "status": "completed",
+    "result": {
+      "state": "suggestion",
+      "suggested_level": "silabico-sem-valor",
+      "summary": "Com base nas duas avaliações, o item \"som-inicial\" recebeu resposta \"A\" em ambas, o que, segundo a regra sintética da rubrica, indica nível silábico sem valor sonoro.",
+      "evidence_ids": [
+        "38548056-c7ee-44dc-87f6-79332521acce",
+        "874bd4b9-d858-42c1-9460-ebf3d9b5adec"
+      ],
+      "limitations": [
+        "Rubrica não aprovada e válida apenas para teste técnico.",
+        "Os dados são sintéticos e não refletem desempenho real.",
+        "Nenhum outro item de avaliação foi considerado."
+      ],
+      "recommendations": [
+        {
+          "activity_id": "synthetic-activity-1",
+          "reason": "Atividade fictícia para registrar a observação e praticar a identificação de sons iniciais conforme o teste sintético.",
+          "evidence_ids": [
+            "38548056-c7ee-44dc-87f6-79332521acce",
+            "874bd4b9-d858-42c1-9460-ebf3d9b5adec"
+          ],
+          "source_ids": [
+            "synthetic-corpus-v1"
+          ]
+        }
+      ]
+    },
+    "curriculum_codes": []
+  }
+}

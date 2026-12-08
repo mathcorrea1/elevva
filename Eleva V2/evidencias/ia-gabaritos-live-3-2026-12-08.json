@@ -1,0 +1,149 @@
+{
+  "executed_at": "2026-12-08",
+  "data": "inteiramente sintéticos, banco descartável em memória",
+  "generations": [
+    {
+      "request": {
+        "objective": "Perceber o som inicial de palavras conhecidas sobre animais e alimentos.",
+        "literacy_level": "pre-silabico",
+        "mechanics": [
+          "single",
+          "multiple"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2135,
+        "completion_tokens": 979,
+        "validation_errors": null
+      },
+      "title": "Som inicial de palavras: animais e alimentos",
+      "bncc_codes": [
+        "EF01LP05",
+        "EF01LP06"
+      ],
+      "questions": [
+        {
+          "kind": "single",
+          "context": "Escute a palavra e escolha a opção que começa com o mesmo som.",
+          "prompt": "Qual palavra começa com o mesmo som da palavra \"cachorro\"?",
+          "options": [
+            "casa",
+            "cavalo",
+            "copo",
+            "coração"
+          ],
+          "answer": "o1"
+        },
+        {
+          "kind": "multiple",
+          "context": "Marque todas as palavras que começam com o mesmo som da palavra indicada.",
+          "prompt": "Quais palavras começam com o mesmo som inicial da palavra \"maçã\"?",
+          "options": [
+            "melão",
+            "moto",
+            "mesa",
+            "pato"
+          ],
+          "answer": [
+            "o0",
+            "o2"
+          ]
+        }
+      ],
+      "answer_review": {
+        "second_reading": "done",
+        "doubts": [
+          {
+            "question_id": "q1",
+            "title": "Qual o som inicial?",
+            "message": "O enunciado cita áudio ou imagem que a proposta não inclui."
+          },
+          {
+            "question_id": "q1",
+            "title": "Qual o som inicial?",
+            "message": "Pelo critério de \"cachorro\", atendem: casa, cavalo, copo, coração. O gabarito marca outro conjunto."
+          },
+          {
+            "question_id": "q2",
+            "title": "Selecione todos os mesmos sons",
+            "message": "Pelo critério de \"maçã\", atendem: melão, mesa, moto. O gabarito marca outro conjunto."
+          },
+          {
+            "question_id": "q1",
+            "title": "Qual o som inicial?",
+            "message": "A segunda leitura considerou o enunciado ambíguo."
+          },
+          {
+            "question_id": "q2",
+            "title": "Selecione todos os mesmos sons",
+            "message": "A segunda leitura chegou a uma resposta diferente do gabarito."
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "objective": "Montar palavras de duas e três sílabas sobre objetos da escola e escrevê-las.",
+        "literacy_level": "silabico-alfabetico",
+        "mechanics": [
+          "order",
+          "text"
+        ],
+        "activity_count": 2,
+        "privacy_confirmed": true
+      },
+      "status": "invalid_response",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "prompt_tokens": 2139,
+        "completion_tokens": 975,
+        "validation_errors": [
+          {
+            "code": "unused answer field"
+          }
+        ]
+      },
+      "title": null,
+      "bncc_codes": [],
+      "questions": [],
+      "answer_review": null
+    }
+  ],
+  "analysis": {
+    "assessment_http": 200,
+    "http": 200,
+    "status": "completed",
+    "result": {
+      "state": "suggestion",
+      "suggested_level": "silabico-sem-valor",
+      "summary": "Com base nas duas avaliações sintéticas, ambas registraram resposta A para o item som-inicial, o que, segundo a regra da rubrica de teste, indica nível silábico sem valor sonoro.",
+      "evidence_ids": [
+        "252037bc-16e8-4608-9284-a14002a45c96",
+        "1fb1409a-fe08-4f0a-af07-6ff98d58aadc"
+      ],
+      "limitations": [
+        "Rubrica não aprovada e válida apenas para teste técnico.",
+        "Dados são sintéticos e limitados a um único item de avaliação.",
+        "Nenhum outro aspecto da alfabetização foi observado."
+      ],
+      "recommendations": [
+        {
+          "activity_id": "synthetic-activity-1",
+          "reason": "Atividade fictícia permite registrar a observação de reconhecimento de som inicial, alinhada ao nível sugerido.",
+          "evidence_ids": [
+            "252037bc-16e8-4608-9284-a14002a45c96",
+            "1fb1409a-fe08-4f0a-af07-6ff98d58aadc"
+          ],
+          "source_ids": [
+            "synthetic-corpus-v1"
+          ]
+        }
+      ]
+    },
+    "curriculum_codes": []
+  }
+}
