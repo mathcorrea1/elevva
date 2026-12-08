@@ -3,6 +3,8 @@ param([switch]$SemSeed, [switch]$Demo)
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
+# Development needs Metro's file watcher even when launched from a CI-aware terminal.
+$env:CI = $null
 if ($Demo) { $env:AI_ALLOW_SYNTHETIC = 'true' }
 $workspace = $PSScriptRoot
 $runtimeDir = Join-Path $workspace '.eleva-local'

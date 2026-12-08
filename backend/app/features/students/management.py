@@ -15,6 +15,7 @@ class Registration(CreateStudent):
     characteristics:Characteristics=Field(default_factory=Characteristics)
     presentation:Presentation=Field(default_factory=Presentation)
     classroom_id:str|None=None
+    school_id:str|None=None
 
 @router.get('/students-page')
 def page(q:str=Query('',max_length=120),classroom_id:str|None=None,school_id:str|None=None,offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=50),adult=Depends(identity),db:Session=Depends(session,scope='function')):
@@ -37,9 +38,13 @@ def page(q:str=Query('',max_length=120),classroom_id:str|None=None,school_id:str
 @router.post('/students/register',status_code=201)
 def register(body:Registration,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):
     def action():
+        if body.school_id:
+            school_access(db,adult,body.school_id)
+            if not body.classroom_id:raise HTTPException(422,'Escolha uma turma para vincular o estudante à escola selecionada.')
         if body.classroom_id:
-            room_access(db,adult,body.classroom_id)
-        row=m.Student(**body.model_dump(exclude={'characteristics','presentation','classroom_id'}));db.add(row);db.flush()
+            room=room_access(db,adult,body.classroom_id)
+            if body.school_id and room.school_id!=body.school_id:raise HTTPException(422,'A turma não pertence à escola selecionada.')
+        row=m.Student(**body.model_dump(exclude={'characteristics','presentation','classroom_id','school_id'}));db.add(row);db.flush()
         db.add(m.Grant(student_id=row.id,adult_id=adult.id,role='owner'))
         db.add(m.StudentCare(student_id=row.id,author_id=adult.id,characteristics=body.characteristics.model_dump(),presentation=body.presentation.model_dump()))
         if body.classroom_id:db.add(m.Enrollment(classroom_id=body.classroom_id,student_id=row.id))

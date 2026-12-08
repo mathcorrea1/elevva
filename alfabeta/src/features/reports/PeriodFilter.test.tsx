@@ -20,15 +20,15 @@ test('period draft is discarded on cancel and applied only with a valid order', 
     await Promise.resolve();
   });
   fireEvent.press(view.getByRole('button', { name: 'Filtrar período' }));
-  fireEvent.changeText(view.getByLabelText('Início (AAAA-MM-DD)'), '2026-11-01');
+  fireEvent.changeText(view.getByLabelText('Data inicial (DD/MM/AAAA)'), '01/11/2026');
   expect(
     view.getByRole('button', { name: 'Aplicar período' }).props.accessibilityState.disabled,
   ).toBe(true);
   fireEvent.press(view.getByRole('button', { name: 'Cancelar alterações' }));
   expect(apply).not.toHaveBeenCalled();
   fireEvent.press(view.getByRole('button', { name: 'Filtrar período' }));
-  expect(view.getByLabelText('Início (AAAA-MM-DD)').props.value).toBe('2026-10-01');
-  fireEvent.changeText(view.getByLabelText('Início (AAAA-MM-DD)'), '2026-10-10');
+  expect(view.getByLabelText('Data inicial (DD/MM/AAAA)').props.value).toBe('01/10/2026');
+  fireEvent.changeText(view.getByLabelText('Data inicial (DD/MM/AAAA)'), '10/10/2026');
   fireEvent.press(view.getByRole('button', { name: 'Aplicar período' }));
   expect(apply).toHaveBeenCalledWith('2026-10-10', '2026-10-29');
 });

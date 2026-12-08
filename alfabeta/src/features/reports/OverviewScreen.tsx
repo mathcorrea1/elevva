@@ -9,6 +9,12 @@ import { ScreenTitle, Metrics } from '@/shared/ui/presentation';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { useResource } from '@/shared/data/hooks';
 import { LoadState } from '@/shared/ui/ResourceState';
+import {
+  FilterChoice,
+  FilterChoices,
+  FilterChip,
+  type FilterOption,
+} from '@/shared/ui/FilterChoices';
 import { useWorkspace } from '@/app/Workspace';
 import { ContextPicker, contextQuery } from '@/features/workspace/ContextPicker';
 import { PeriodFilter } from './PeriodFilter';
@@ -29,6 +35,7 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
   const [search, setSearch] = useState('');
   const [section, setSection] = useState('summary');
   const [method, setMethod] = useState(false);
+  const [selection, setSelection] = useState<keyof Filters | null>(null);
   const searchQuery = useDebounced(search);
   const teacher = journey !== 'guardian';
   useEffect(() => {
@@ -43,14 +50,59 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
   Object.entries(filters).forEach(([k, v]) => {
     if (v) params.set(k, v);
   });
-  params.set('offset', String(offset));
+  params.set('offset', String(section === 'summary' ? 0 : offset));
   if (searchQuery) params.set('search', searchQuery);
   useEffect(
     () => setOffset(0),
     [searchQuery, filters, value.schoolId, value.classroomId, value.start, value.end],
   );
   const data = useResource<Overview>('/reports/overview?' + params.toString());
-  const active = Object.values(filters).filter(Boolean).length;
+  const active = Object.values(filters).filter(Boolean).length + (search ? 1 : 0);
+  const optionGroups: Record<keyof Filters, { label: string; options: FilterOption[] }> = {
+    student_id: {
+      label: 'Estudante',
+      options: [
+        { value: '', label: 'Todos do contexto' },
+        ...(data.data?.options.students || []).map((s) => ({ value: s.id, label: s.name })),
+      ],
+    },
+    level: {
+      label: 'Situação do nível confirmado',
+      options: [
+        { value: '', label: 'Todas as situações' },
+        ...[
+          'unassessed',
+          'unconfirmed',
+          'pre-silabico',
+          'silabico',
+          'silabico-sem-valor',
+          'silabico-com-valor',
+          'silabico-alfabetico',
+          'alfabetico',
+        ].map((level) => ({ value: level, label: categoryLabel(level) })),
+      ],
+    },
+    skill: {
+      label: 'Habilidade',
+      options: [
+        { value: '', label: 'Todas as habilidades' },
+        ...(data.data?.options.skills || []).map((skill) => ({ value: skill, label: skill })),
+      ],
+    },
+    support: {
+      label: 'Apoio informado',
+      options: [
+        { value: '', label: 'Todos os apoios' },
+        ...(data.data?.options.supports || []).map((support) => ({
+          value: support,
+          label: support,
+        })),
+      ],
+    },
+  };
+  const optionLabel = (key: keyof Filters, value: string) =>
+    optionGroups[key].options.find((o) => o.value === value)?.label ||
+    (key === 'student_id' ? 'Estudante selecionado' : value);
   return (
     <Page>
       <ScreenTitle
@@ -65,8 +117,10 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
             secondary
             icon={SlidersHorizontal}
             title={active ? 'Filtros · ' + active : 'Filtros'}
+            disabled={teacher && !value.schoolId}
             onPress={() => {
               setDraft(filters);
+              setSelection(null);
               setOpen(true);
             }}
           />
@@ -80,6 +134,24 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
           end={value.end}
           apply={(start, end) => update({ start, end })}
         />
+      )}
+      {!!active && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {Object.entries(filters)
+            .filter(([, value]) => !!value)
+            .map(([key, value]) => (
+              <FilterChip
+                key={key}
+                label={
+                  optionGroups[key as keyof Filters].label +
+                  ': ' +
+                  optionLabel(key as keyof Filters, value)
+                }
+                remove={() => setFilters((current) => ({ ...current, [key]: '' }))}
+              />
+            ))}
+          {!!search && <FilterChip label={'Busca: ' + search} remove={() => setSearch('')} />}
+        </View>
       )}
       <Pills
         value={section}
@@ -296,77 +368,59 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
       </Sheet>
       <Sheet
         visible={open}
-        title="Filtrar acompanhamento"
+        title={
+          selection
+            ? 'Escolher ' + optionGroups[selection].label.toLocaleLowerCase('pt-BR')
+            : 'Filtrar acompanhamento'
+        }
         close={() => setOpen(false)}
         footer={
-          <Action
-            title="Aplicar filtros de acompanhamento"
-            onPress={() => {
-              setFilters(draft);
-              setOpen(false);
-            }}
-          />
+          !selection ? (
+            <Action
+              title="Aplicar filtros de acompanhamento"
+              onPress={() => {
+                setFilters(draft);
+                setOpen(false);
+              }}
+            />
+          ) : undefined
         }
       >
-        <Copy>Estudante</Copy>
-        <Pills
-          value={draft.student_id}
-          options={[
-            { value: '', label: 'Todos do contexto' },
-            ...(data.data?.options.students || []).map((s) => ({ value: s.id, label: s.name })),
-          ]}
-          onChange={(student_id) => setDraft({ ...draft, student_id })}
-        />
-        <Copy>Situação do nível confirmado</Copy>
-        <Pills
-          value={draft.level}
-          options={[
-            { value: '', label: 'Todas' },
-            ...[
-              'unassessed',
-              'unconfirmed',
-              'pre-silabico',
-              'silabico',
-              'silabico-sem-valor',
-              'silabico-com-valor',
-              'silabico-alfabetico',
-              'alfabetico',
-            ].map((level) => ({ value: level, label: categoryLabel(level) })),
-          ]}
-          onChange={(level) => setDraft({ ...draft, level })}
-        />
-        <Copy>Habilidade cadastrada</Copy>
-        <Pills
-          value={draft.skill}
-          options={[
-            { value: '', label: 'Todas as habilidades' },
-            ...(data.data?.options.skills || []).map((skill) => ({ value: skill, label: skill })),
-          ]}
-          onChange={(skill) => setDraft({ ...draft, skill })}
-        />
-        <Copy>Apoio fornecido no cadastro</Copy>
-        <Pills
-          value={draft.support}
-          options={[
-            { value: '', label: 'Todos os apoios' },
-            ...(data.data?.options.supports || []).map((support) => ({
-              value: support,
-              label: support,
-            })),
-          ]}
-          onChange={(support) => setDraft({ ...draft, support })}
-        />
-        <Copy muted>
-          Apoio é informação cadastrada, não condição inferida. Filtros não alteram nível, matrícula
-          ou classificação.
-        </Copy>
+        {selection ? (
+          <FilterChoices
+            key={selection}
+            label={optionGroups[selection].label}
+            value={draft[selection]}
+            options={optionGroups[selection].options}
+            back={() => setSelection(null)}
+            choose={(value) => {
+              setDraft((current) => ({ ...current, [selection]: value }));
+              setSelection(null);
+            }}
+          />
+        ) : (
+          <>
+            {(Object.keys(optionGroups) as (keyof Filters)[]).map((key) => (
+              <FilterChoice
+                key={key}
+                label={optionGroups[key].label}
+                value={optionLabel(key, draft[key])}
+                onPress={() => setSelection(key)}
+              />
+            ))}
+            <Copy muted>
+              Apoio é informação cadastrada, não condição inferida. Filtros não alteram nível,
+              matrícula ou classificação.
+            </Copy>
 
-        <Action
-          secondary
-          title="Limpar filtros de acompanhamento"
-          onPress={() => setDraft(empty)}
-        />
-        <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
+            <Action
+              secondary
+              title="Limpar filtros de acompanhamento"
+              onPress={() => setDraft(empty)}
+            />
+            <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
+          </>
+        )}
       </Sheet>
     </Page>
   );

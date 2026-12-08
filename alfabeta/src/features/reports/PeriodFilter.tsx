@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react-native';
 import { Sheet } from '@/shared/ui/Sheet';
-import { Action, Field, Copy } from '@/shared/ui';
+import { Action, Copy } from '@/shared/ui';
 import { Badge } from '@/shared/ui/learning';
-import { validOptionalDate } from '@/shared/dates';
+import { parseDisplayDate, displayDate } from '@/shared/dates';
+import { DateRangeFields } from '@/shared/ui/DateRangeFields';
 export function PeriodFilter({
   start,
   end,
@@ -16,11 +17,17 @@ export function PeriodFilter({
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState(start);
   const [to, setTo] = useState(end);
-  const valid = validOptionalDate(from) && validOptionalDate(to) && (!from || !to || from <= to);
+  const fromISO = parseDisplayDate(from),
+    toISO = parseDisplayDate(to);
+  const valid = fromISO !== null && toISO !== null && (!fromISO || !toISO || fromISO <= toISO);
   return (
     <>
       <Badge
-        text={start || end ? `${start || 'Início'} até ${end || 'hoje'}` : 'Todo o histórico'}
+        text={
+          start || end
+            ? `${displayDate(start) || 'Início'} até ${displayDate(end) || 'hoje'}`
+            : 'Todo o histórico'
+        }
       />
       <Action
         secondary
@@ -32,17 +39,28 @@ export function PeriodFilter({
           setOpen(true);
         }}
       />
-      <Sheet visible={open} title="Qual período acompanhar?" close={() => setOpen(false)}>
+      <Sheet
+        visible={open}
+        title="Qual período acompanhar?"
+        close={() => setOpen(false)}
+        footer={
+          <Action
+            title="Aplicar período"
+            disabled={!valid}
+            onPress={() => {
+              apply(fromISO!, toISO!);
+              setOpen(false);
+            }}
+          />
+        }
+      >
         <Copy>Para um relatório bimestral, informe as datas do bimestre.</Copy>
-        <Field label="Início (AAAA-MM-DD)" value={from} onChangeText={setFrom} />
-        <Field label="Fim (AAAA-MM-DD)" value={to} onChangeText={setTo} />
-        {!valid && <Copy>Verifique o formato das datas e a ordem do período.</Copy>}
-        <Action
-          title="Aplicar período"
-          disabled={!valid}
-          onPress={() => {
-            apply(from, to);
-            setOpen(false);
+        <DateRangeFields
+          start={from}
+          end={to}
+          change={(start, end) => {
+            setFrom(start);
+            setTo(end);
           }}
         />
         <Action

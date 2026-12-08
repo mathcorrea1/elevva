@@ -7,11 +7,13 @@ import { Sheet } from '@/shared/ui/Sheet';
 import { IconAction } from '@/shared/ui/IconAction';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { useCommand } from '@/shared/data/hooks';
+import { useCommand, useResource } from '@/shared/data/hooks';
 import { usePaged, useDebounced } from '@/shared/data/paged';
 import { SaveState } from '@/shared/ui/ResourceState';
 import { useWorkspace } from '@/app/Workspace';
-import { validOptionalDate } from '@/shared/dates';
+import { parseDisplayDate, displayDate, dateInput } from '@/shared/dates';
+import { FilterChoice, FilterChoices } from '@/shared/ui/FilterChoices';
+import type { Room } from '@/features/workspace/ContextPicker';
 import { Initial } from '@/features/workspace/Dashboards';
 import { StudentProfile } from './StudentProfile';
 import { CharacteristicsForm, emptyCharacteristics } from './Characteristics';
@@ -99,6 +101,11 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
         : ''),
   );
   const [adding, setAdding] = useState(false);
+  const [registrationRoom, setRegistrationRoom] = useState('');
+  const [choosingRoom, setChoosingRoom] = useState(false);
+  const rooms = useResource<Room[]>(
+    adding && profession === 'teacher' && context.schoolId ? '/classrooms' : null,
+  );
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [birth, setBirth] = useState('');
@@ -118,17 +125,21 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
       navigation.navigate(destination, { student });
     }
   }
-  const valid = name.trim().length >= 2 && validOptionalDate(birth);
+  const needsRoom = profession === 'teacher' && !!context.schoolId;
+  const valid =
+    name.trim().length >= 2 &&
+    parseDisplayDate(birth) !== null &&
+    (!needsRoom || !!registrationRoom);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', padding: 20, gap: 14 }}>
         <Eyebrow>QUEM VOCÊ ACOMPANHA</Eyebrow>
-        {profession === 'teacher' && !!context.classroomId && (
+        {profession === 'teacher' && !!(context.schoolId || context.classroomId) && (
           <Action
             secondary
             quiet
             title="Mostrar estudantes de todos os meus vínculos"
-            onPress={() => update({ classroomId: '', studentId: '' })}
+            onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
           />
         )}
         <View
@@ -156,6 +167,8 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
             accessibilityLabel="Adicionar estudante"
             onPress={() => {
               setStep(0);
+              setRegistrationRoom(context.classroomId);
+              setChoosingRoom(false);
               setAdding(true);
             }}
           />
@@ -241,32 +254,40 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
       />
       <Sheet
         visible={adding}
-        title={step ? 'Apoios e informações opcionais' : 'Adicionar estudante'}
+        title={
+          choosingRoom
+            ? 'Escolher turma do estudante'
+            : step
+              ? 'Apoios e informações opcionais'
+              : 'Adicionar estudante'
+        }
         close={() => setAdding(false)}
         footer={
-          <Action
-            title={save.busy ? 'Salvando estudante…' : 'Salvar estudante'}
-            disabled={!valid || save.busy}
-            onPress={() =>
-              void save.run<Student>(
-                '/students/register',
-                {
-                  name,
-                  birth_date: birth || null,
-                  supports: [],
-                  characteristics,
-                  classroom_id: profession === 'teacher' ? context.classroomId || null : null,
-                },
-                async () => {
-                  setAdding(false);
-                  setName('');
-                  setBirth('');
-                  setCharacteristics(emptyCharacteristics);
-                  await data.reload();
-                },
-              )
-            }
-          />
+          !choosingRoom ? (
+            <Action
+              title={save.busy ? 'Salvando estudante…' : 'Salvar estudante'}
+              disabled={!valid || save.busy}
+              onPress={() =>
+                void save.run<Student>(
+                  '/students/register',
+                  {
+                    name,
+                    birth_date: parseDisplayDate(birth) || null,
+                    supports: [],
+                    characteristics,
+                    classroom_id: profession === 'teacher' ? registrationRoom || null : null,
+                  },
+                  async () => {
+                    setAdding(false);
+                    setName('');
+                    setBirth('');
+                    setCharacteristics(emptyCharacteristics);
+                    await data.reload();
+                  },
+                )
+              }
+            />
+          ) : undefined
         }
       >
         {profession === 'teacher' && !!context.classroomId && (
@@ -275,7 +296,21 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
             deste cadastro.
           </Copy>
         )}
-        {step ? (
+        {choosingRoom ? (
+          <FilterChoices
+            label="Turma"
+            resource={rooms}
+            value={registrationRoom}
+            options={(rooms.data || [])
+              .filter((room) => room.school_id === context.schoolId)
+              .map((room) => ({ value: room.id, label: room.name }))}
+            choose={(id) => {
+              setRegistrationRoom(id);
+              setChoosingRoom(false);
+            }}
+            back={() => setChoosingRoom(false)}
+          />
+        ) : step ? (
           <>
             <CharacteristicsForm value={characteristics} onChange={setCharacteristics} />
             <Action secondary title="Voltar aos dados básicos" onPress={() => setStep(0)} />
@@ -287,14 +322,34 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
             </Copy>
             <Field label="Nome do estudante" value={name} onChangeText={setName} maxLength={60} />
             <Field
-              label="Nascimento (opcional, AAAA-MM-DD)"
-              value={birth}
-              onChangeText={setBirth}
+              label="Nascimento (opcional, DD/MM/AAAA)"
+              value={displayDate(birth)}
+              onChangeText={(value) => setBirth(dateInput(value))}
               maxLength={10}
+              inputMode="numeric"
             />
-            {birth && !validOptionalDate(birth) ? (
-              <Notice error text="Informe uma data válida, por exemplo 2018-05-20." />
+            {birth && parseDisplayDate(birth) === null ? (
+              <Notice error text="Informe uma data válida, por exemplo 20/05/2018." />
             ) : null}
+            {needsRoom && (
+              <>
+                <FilterChoice
+                  label="Turma do estudante"
+                  value={
+                    rooms.data?.find((room) => room.id === registrationRoom)?.name ||
+                    'Escolher turma na escola selecionada'
+                  }
+                  onPress={() => setChoosingRoom(true)}
+                />
+                {!registrationRoom && (
+                  <Copy muted>
+                    Escolha a turma para que o cadastro apareça na escola e nos relatórios desse
+                    contexto.
+                  </Copy>
+                )}
+                {rooms.error ? <Notice error text={rooms.error} /> : null}
+              </>
+            )}
             <Action
               secondary
               title="Informar necessidades e apoios (opcional)"

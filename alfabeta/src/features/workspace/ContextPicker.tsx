@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { SlidersHorizontal } from 'lucide-react-native';
-import { Action, Copy, Field } from '@/shared/ui';
+import { Action, Copy } from '@/shared/ui';
 import { Sheet } from '@/shared/ui/Sheet';
-import { Pills, Badge } from '@/shared/ui/learning';
+import { FilterChoice, FilterChoices, FilterChip } from '@/shared/ui/FilterChoices';
+import { DateRangeFields } from '@/shared/ui/DateRangeFields';
 import { useWorkspace } from '@/app/Workspace';
 import { useResource } from '@/shared/data/hooks';
 import { LoadState } from '@/shared/ui/ResourceState';
-import { validOptionalDate } from '@/shared/dates';
+import { parseDisplayDate, displayDate } from '@/shared/dates';
 export type School = {
   id: string;
   name: string;
@@ -20,10 +22,26 @@ export function ContextPicker() {
   const rooms = useResource<Room[]>('/classrooms');
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
+  const [selection, setSelection] = useState<'school' | 'classroom' | null>(null);
+  const dates = { start: parseDisplayDate(draft.start), end: parseDisplayDate(draft.end) };
   const validDates =
-    validOptionalDate(draft.start) &&
-    validOptionalDate(draft.end) &&
-    (!draft.start || !draft.end || draft.start <= draft.end);
+    dates.start !== null &&
+    dates.end !== null &&
+    (!dates.start || !dates.end || dates.start <= dates.end);
+  const schoolName = schools.data?.find((s) => s.id === value.schoolId)?.name;
+  const roomName = rooms.data?.find((r) => r.id === value.classroomId)?.name;
+  const options =
+    selection === 'school'
+      ? [
+          { value: '', label: 'Sem filtro de escola' },
+          ...(schools.data || []).map((s) => ({ value: s.id, label: s.name })),
+        ]
+      : [
+          { value: '', label: 'Todas as turmas da escola' },
+          ...(rooms.data || [])
+            .filter((r) => r.school_id === draft.schoolId)
+            .map((r) => ({ value: r.id, label: r.name })),
+        ];
   return (
     <>
       <Action
@@ -32,71 +50,106 @@ export function ContextPicker() {
         title={value.schoolId ? 'Trocar contexto e período' : 'Selecionar escola e turma'}
         onPress={() => {
           setDraft(value);
+          setSelection(null);
           setOpen(true);
         }}
       />
-      {!!(value.schoolId || value.start || value.end) && (
-        <Badge
-          text={[
-            schools.data?.find((s) => s.id === value.schoolId)?.name,
-            rooms.data?.find((r) => r.id === value.classroomId)?.name,
-            value.start || value.end ? 'Período filtrado' : 'Todo o histórico',
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        />
-      )}
-      <Sheet visible={open} title="Contexto de acompanhamento" close={() => setOpen(false)}>
-        <Copy>Escola</Copy>
-        <LoadState resource={schools} />
-        <Pills
-          value={draft.schoolId}
-          options={[
-            { value: '', label: 'Escolha uma escola' },
-            ...(schools.data || []).map((s) => ({ value: s.id, label: s.name })),
-          ]}
-          onChange={(schoolId) => setDraft({ ...draft, schoolId, classroomId: '', studentId: '' })}
-        />
-        <Copy>Turma</Copy>
-        <LoadState resource={rooms} />
-        <Pills
-          value={draft.classroomId}
-          options={[
-            { value: '', label: 'Todas as turmas da escola' },
-            ...(rooms.data || [])
-              .filter((r) => r.school_id === draft.schoolId)
-              .map((r) => ({ value: r.id, label: r.name })),
-          ]}
-          onChange={(classroomId) => setDraft({ ...draft, classroomId, studentId: '' })}
-        />
-        <Copy>Período opcional</Copy>
-        <Field
-          label="Início (AAAA-MM-DD)"
-          value={draft.start}
-          onChangeText={(start) => setDraft({ ...draft, start })}
-        />
-        <Field
-          label="Fim (AAAA-MM-DD)"
-          value={draft.end}
-          onChangeText={(end) => setDraft({ ...draft, end })}
-        />
-        {!validDates && <Copy>Informe datas válidas, com o início antes do fim.</Copy>}
-        <Action
-          title="Aplicar filtros"
-          disabled={!validDates}
-          onPress={() => {
-            update(draft);
-            setOpen(false);
-          }}
-        />
-        <Action
-          secondary
-          title="Limpar seleções"
-          onPress={() =>
-            setDraft({ schoolId: '', classroomId: '', studentId: '', start: '', end: '' })
-          }
-        />
-        <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
+      {!!(value.schoolId || value.classroomId || value.start || value.end) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {!!value.schoolId && (
+          <FilterChip
+            label={schoolName || 'Escola selecionada'}
+            remove={() => update({ schoolId: '', classroomId: '', studentId: '' })}
+          />
+        )}
+        {!!value.classroomId && (
+          <FilterChip
+            label={roomName || 'Turma selecionada'}
+            remove={() => update({ classroomId: '', studentId: '' })}
+          />
+        )}
+        {!!(value.start || value.end) && (
+          <FilterChip
+            label={`${displayDate(value.start) || 'Início'} a ${displayDate(value.end) || 'hoje'}`}
+            remove={() => update({ start: '', end: '' })}
+          />
+        )}
+      </View>}
+      <Sheet
+        visible={open}
+        title={
+          selection === 'school'
+            ? 'Escolher escola'
+            : selection === 'classroom'
+              ? 'Escolher turma'
+              : 'Contexto de acompanhamento'
+        }
+        close={() => setOpen(false)}
+        footer={
+          !selection ? (
+            <Action
+              title="Aplicar filtros"
+              disabled={!validDates}
+              onPress={() => {
+                update({ ...draft, start: dates.start!, end: dates.end! });
+                setOpen(false);
+              }}
+            />
+          ) : undefined
+        }
+      >
+        {selection ? (
+          <FilterChoices
+            key={selection}
+            resource={selection === 'school' ? schools : rooms}
+            label={selection === 'school' ? 'Escola' : 'Turma'}
+            options={options}
+            value={selection === 'school' ? draft.schoolId : draft.classroomId}
+            back={() => setSelection(null)}
+            choose={(id) => {
+              setDraft(
+                selection === 'school'
+                  ? { ...draft, schoolId: id, classroomId: '', studentId: '' }
+                  : { ...draft, classroomId: id, studentId: '' },
+              );
+              setSelection(null);
+            }}
+          />
+        ) : (
+          <>
+            <LoadState resource={schools} />
+            <FilterChoice
+              label="Escola"
+              value={schools.data?.find((s) => s.id === draft.schoolId)?.name || 'Escolher escola'}
+              onPress={() => setSelection('school')}
+            />
+            <LoadState resource={rooms} />
+            <FilterChoice
+              label="Turma"
+              value={
+                !draft.schoolId
+                  ? 'Primeiro escolha uma escola'
+                  : rooms.data?.find((r) => r.id === draft.classroomId)?.name ||
+                    'Todas as turmas da escola'
+              }
+              disabled={!draft.schoolId}
+              onPress={() => setSelection('classroom')}
+            />
+            <Copy>Período opcional</Copy>
+            <DateRangeFields
+              start={draft.start}
+              end={draft.end}
+              change={(start, end) => setDraft({ ...draft, start, end })}
+            />
+            <Action
+              secondary
+              title="Limpar seleções"
+              onPress={() =>
+                setDraft({ schoolId: '', classroomId: '', studentId: '', start: '', end: '' })
+              }
+            />
+            <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
+          </>
+        )}
       </Sheet>
     </>
   );
