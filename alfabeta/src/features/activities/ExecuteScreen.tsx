@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { useEffect, useState } from 'react';
 import { View, Image, BackHandler } from 'react-native';
 import { ArrowLeft, ArrowRight, Pause, Check } from 'lucide-react-native';
@@ -117,7 +118,12 @@ function Executor({ route, navigation }: ScreenProps<'Execute'>) {
           </Copy>
           <Card>
             <Copy heading>
-              {result.correct} acertos em {result.valid_items} itens respondidos e corrigíveis
+              {plural(result.correct, 'acerto', 'acertos')} em{' '}
+              {plural(
+                result.valid_items,
+                'item respondido e corrigível',
+                'itens respondidos e corrigíveis',
+              )}
             </Copy>
             <Copy>
               {result.required_answered} de {result.required_items} questões obrigatórias entregues.
@@ -175,7 +181,8 @@ function Executor({ route, navigation }: ScreenProps<'Execute'>) {
               key={i}
               secondary
               selected={choice === i}
-              title={String.fromCharCode(65 + i) + '. ' + option}
+              title={(choice === i ? '✓ ' : '') + String.fromCharCode(65 + i) + '. ' + option}
+              accessibilityLabel={String.fromCharCode(65 + i) + '. ' + option}
               disabled={save.busy}
               onPress={() => setDrafts({ ...drafts, [item.id]: i })}
             />

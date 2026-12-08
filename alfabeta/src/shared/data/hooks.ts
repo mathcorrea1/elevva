@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { repository, operationId } from '@/shared/http/repository';
+import { ApiError } from '@/shared/http/errors';
 import { useFocusEffect } from '@react-navigation/native';
 import { AppState } from 'react-native';
 
@@ -99,8 +100,16 @@ export function useCommand() {
       }
     } catch (e) {
       setError((e as Error).message);
+      // A rule refusal will not change by repeating the same request.
+      const refused =
+        e instanceof ApiError &&
+        e.status >= 400 &&
+        e.status < 500 &&
+        ![408, 429].includes(e.status);
       setMessage(
-        'Salvamento não confirmado. Seu formulário foi preservado. Tente novamente para conferir sem duplicar.',
+        refused
+          ? 'Não foi salvo. Seu formulário foi preservado.'
+          : 'Salvamento não confirmado. Seu formulário foi preservado. Tente novamente para conferir sem duplicar.',
       );
     } finally {
       running.current = false;

@@ -131,69 +131,77 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
     (!needsRoom || !!registrationRoom);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', padding: 20, gap: 14 }}>
-        <Eyebrow>QUEM VOCÊ ACOMPANHA</Eyebrow>
-        {profession === 'teacher' && !!(context.schoolId || context.classroomId) && (
-          <Action
-            secondary
-            quiet
-            title="Mostrar estudantes de todos os meus vínculos"
-            onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
-          />
-        )}
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}
-        >
-          <Copy heading headingLevel={1} size="display">
-            Estudantes
-          </Copy>
-          {profession === 'teacher' && (
-            <IconAction
-              label="Escolas e turmas"
-              icon={School}
-              onPress={() => navigation.navigate('Schools')}
-            />
-          )}
-          <Action
-            icon={Plus}
-            title="Adicionar"
-            accessibilityLabel="Adicionar estudante"
-            onPress={() => {
-              setStep(0);
-              setRegistrationRoom(context.classroomId);
-              setChoosingRoom(false);
-              setAdding(true);
-            }}
-          />
-        </View>
-        <Field
-          label="Buscar estudante pelo nome"
-          value={search}
-          onChangeText={setSearch}
-          maxLength={120}
-        />
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-          }}
-        >
-          <Copy muted size="caption">
-            {data.total} estudantes · {data.items.length} exibidos
-          </Copy>
-          <Action secondary quiet title="Recebi um convite" onPress={() => setAccepting(true)} />
-        </View>
-      </View>
       <FlatList
+        // An element (not a component) keeps the search field mounted, so it never loses focus.
+        ListHeaderComponent={
+          <View style={{ paddingTop: 20, gap: 14, marginBottom: 4 }}>
+            <Eyebrow>QUEM VOCÊ ACOMPANHA</Eyebrow>
+            {profession === 'teacher' && !!(context.schoolId || context.classroomId) && (
+              <Action
+                secondary
+                quiet
+                title="Mostrar estudantes de todos os meus vínculos"
+                onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
+              />
+            )}
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+              }}
+            >
+              <Copy heading headingLevel={1} size="display">
+                Estudantes
+              </Copy>
+              {profession === 'teacher' && (
+                <IconAction
+                  label="Escolas e turmas"
+                  icon={School}
+                  onPress={() => navigation.navigate('Schools')}
+                />
+              )}
+              <Action
+                icon={Plus}
+                title="Adicionar"
+                accessibilityLabel="Adicionar estudante"
+                onPress={() => {
+                  setStep(0);
+                  setRegistrationRoom(context.classroomId);
+                  setChoosingRoom(false);
+                  setAdding(true);
+                }}
+              />
+            </View>
+            <Field
+              label="Buscar estudante pelo nome"
+              value={search}
+              onChangeText={setSearch}
+              maxLength={120}
+            />
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <Copy muted size="caption">
+                {data.total} estudantes · {data.items.length} exibidos
+              </Copy>
+              <Action
+                secondary
+                quiet
+                title="Recebi um convite"
+                onPress={() => setAccepting(true)}
+              />
+            </View>
+          </View>
+        }
         data={data.items}
         keyExtractor={(s) => s.id}
         keyboardShouldPersistTaps="handled"

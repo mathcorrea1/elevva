@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { View } from 'react-native';
 import { Card, Copy, Notice } from '@/shared/ui';
 import { Badge, Disclosure } from '@/shared/ui/learning';
@@ -19,7 +20,9 @@ export function EvidenceGroups({ groups }: { groups: ComparableGroup[] }) {
             {g.title} · versão {g.content_version} · item {g.item_id}
           </Copy>
           <Copy>
-            {g.correct} acertos em {g.responses} respostas comparáveis · {g.students} estudante(s).
+            {plural(g.correct, 'acerto', 'acertos')} em{' '}
+            {plural(g.responses, 'resposta comparável', 'respostas comparáveis')} ·{' '}
+            {plural(g.students, 'estudante', 'estudantes')}.
           </Copy>
           {!!g.pending_review && (
             <Copy>

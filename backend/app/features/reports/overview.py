@@ -75,7 +75,7 @@ def overview(school_id:str|None=None,classroom_id:str|None=None,start:date|None=
         reasons=[]
         if not assessments:reasons.append({'kind':'assessment','reason':'Avaliação inicial ainda não registrada','evidence_ids':[],'action':'Assessment'})
         for f in flags:reasons.append({'kind':'manual','reason':f.reason,'evidence_ids':[f.id],'action':'Student'})
-        if reviews:reasons.append({'kind':'review','reason':str(len(reviews))+' análises aguardam revisão adulta','evidence_ids':[a.id for a in reviews],'action':'Analysis'})
+        if reviews:reasons.append({'kind':'review','reason':str(len(reviews))+(' análise aguarda' if len(reviews)==1 else ' análises aguardam')+' revisão adulta','evidence_ids':[a.id for a in reviews],'action':'Analysis'})
         for e in r['events']:
             if e['kind']=='observation' and e.get('details',{}).get('needs_support'):
                 observed.append({'student_id':s.id,'evidence_id':e['id'],'skill':e['details'].get('skill') or 'Não categorizada','text':e.get('text'),'support':e['details'].get('support'),'date':e['created_at']})

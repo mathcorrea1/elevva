@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { useState } from 'react';
 import { View, FlatList } from 'react-native';
 import {
@@ -60,54 +61,64 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
   );
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', padding: 20, gap: 14 }}>
-        <Eyebrow>SEU ATELIÊ DE DESCOBERTAS</Eyebrow>
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            gap: 12,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Copy heading headingLevel={1} size="display">
-            Aulas
-          </Copy>
-          <Action
-            icon={Plus}
-            title="Nova aula"
-            onPress={() => navigation.navigate('LessonBuilder')}
-          />
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-          <View style={{ flex: 1 }}>
-            <Field label="Buscar aulas" value={search} onChangeText={setSearch} maxLength={120} />
-          </View>
-          <IconAction
-            icon={SlidersHorizontal}
-            label={level ? 'Filtros de aulas: um ativo' : 'Filtrar aulas'}
-            onPress={() => setFilters(true)}
-          />
-        </View>
-        <Pills
-          value={scope}
-          options={[
-            { value: 'mine', label: 'Minhas' },
-            { value: 'shared', label: 'Equipe' },
-            { value: 'received', label: 'Convites' },
-            { value: 'public', label: 'Explorar' },
-          ]}
-          onChange={setScope}
-        />
-        <Copy muted size="caption">
-          {lessons.total} aulas neste filtro · versões preservadas e reutilizáveis
-        </Copy>
-        <SaveState command={save} />
-      </View>
       <FlatList
+        // An element (not a component) keeps the search field mounted, so it never loses focus.
+        ListHeaderComponent={
+          <View style={{ paddingTop: 20, gap: 14, marginBottom: 4 }}>
+            <Eyebrow>SEU ATELIÊ DE DESCOBERTAS</Eyebrow>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: 12,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Copy heading headingLevel={1} size="display">
+                Aulas
+              </Copy>
+              <Action
+                icon={Plus}
+                title="Nova aula"
+                onPress={() => navigation.navigate('LessonBuilder')}
+              />
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
+              <View style={{ flex: 1 }}>
+                <Field
+                  label="Buscar aulas"
+                  value={search}
+                  onChangeText={setSearch}
+                  maxLength={120}
+                />
+              </View>
+              <IconAction
+                icon={SlidersHorizontal}
+                label={level ? 'Filtros de aulas: um ativo' : 'Filtrar aulas'}
+                onPress={() => setFilters(true)}
+              />
+            </View>
+            <Pills
+              value={scope}
+              options={[
+                { value: 'mine', label: 'Minhas' },
+                { value: 'shared', label: 'Equipe' },
+                { value: 'received', label: 'Convites' },
+                { value: 'public', label: 'Explorar' },
+              ]}
+              onChange={setScope}
+            />
+            <Copy muted size="caption">
+              {plural(lessons.total, 'aula', 'aulas')} neste filtro · versões preservadas e
+              reutilizáveis
+            </Copy>
+            <SaveState command={save} />
+          </View>
+        }
         data={lessons.items}
         keyExtractor={(l) => l.revision_id || l.id}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: 20,
           paddingTop: 0,

@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { useState, useRef } from 'react';
 import { View, Pressable } from 'react-native';
 import {
@@ -213,7 +214,7 @@ export function CatalogScreen({
                 <Copy heading>{trail.title}</Copy>
                 <Copy muted>{trail.description}</Copy>
                 <Copy>
-                  {trail.lesson_count} aulas
+                  {plural(trail.lesson_count, 'aula', 'aulas')}
                   {enrolled
                     ? ' · ' +
                       enrolled.completed_lessons +
@@ -264,11 +265,15 @@ export function CatalogScreen({
           secondary
           icon={Users}
           title="Atribuir à turma ou estudantes"
+          disabled={!tools || !['published', 'synthetic'].includes(tools.status)}
           onPress={() => {
             setGroupTrail(tools);
             setTools(null);
           }}
         />
+        {tools?.status === 'draft' && (
+          <Copy muted>Rascunho não pode ser atribuído. Edite a trilha e disponibilize antes.</Copy>
+        )}
       </Sheet>
       {enrollments.data
         ?.filter((e) => !catalog.items.some((t) => t.id === e.trail_id && !t.archived_at))

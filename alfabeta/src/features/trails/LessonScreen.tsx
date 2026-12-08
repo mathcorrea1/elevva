@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { useState } from 'react';
 import { Page, Card, Copy, Action, Notice } from '@/shared/ui';
 import { Sheet } from '@/shared/ui/Sheet';
@@ -106,7 +107,7 @@ export function LessonScreen({ route, navigation }: ScreenProps<'Lesson'>) {
                 <>
                   <Copy>
                     {t.latest_result.valid_items
-                      ? `${t.latest_result.correct} acertos em ${t.latest_result.valid_items} itens respondidos e corrigíveis.`
+                      ? `${plural(t.latest_result.correct, 'acerto', 'acertos')} em ${plural(t.latest_result.valid_items, 'item respondido e corrigível', 'itens respondidos e corrigíveis')}.`
                       : t.latest_result.pending_review
                         ? 'Correção aguardando revisão docente.'
                         : 'Nenhum item corrigível respondido.'}

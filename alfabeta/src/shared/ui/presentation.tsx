@@ -15,6 +15,7 @@ export function ScreenTitle({
   subtitle?: string;
   action?: ReactNode;
 }) {
+  const { preferences } = useTheme();
   return (
     <View style={{ gap: 6 }}>
       <View
@@ -26,7 +27,7 @@ export function ScreenTitle({
           gap: 12,
         }}
       >
-        <View style={{ flex: 1, minWidth: 160 }}>
+        <View style={{ flex: 1, minWidth: 160 * preferences.font_scale }}>
           <Copy heading headingLevel={1} size="display">
             {title}
           </Copy>

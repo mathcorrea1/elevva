@@ -9,7 +9,7 @@ from app.features.learning import command,check_version,dto,grant
 from app.features.contracts import Version
 from app.features.activities.journey import journey
 from .contracts import TrailCommand,TrailEdit,Enroll,BulkTrail
-from .service import visible,build,snapshot,enroll,catalog_query
+from .service import visible,build,snapshot,enroll,catalog_query,editable_lessons
 from app.features.levels import LiteracyLevel
 router=APIRouter()
 
@@ -52,7 +52,7 @@ def create(body:TrailCommand,adult=Depends(identity),db:Session=Depends(session,
 def detail(tid:str,adult=Depends(identity),db:Session=Depends(session,scope='function')):
     row=db.scalar(catalog_query(db,adult).where(m.TrailDefinition.id==tid))
     if not row:raise HTTPException(404)
-    return {**snapshot(row),'author_id':row.author_id,'archived_at':row.archived_at}
+    return {**snapshot(row),'lessons':editable_lessons(db,row.body['lessons']),'author_id':row.author_id,'archived_at':row.archived_at}
 
 @router.post('/trails/{tid}/revisions')
 def revise(tid:str,body:TrailEdit,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):

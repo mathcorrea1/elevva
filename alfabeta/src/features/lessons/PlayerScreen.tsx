@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, View, Platform } from 'react-native';
 import type { ScrollView } from 'react-native';
@@ -229,6 +230,7 @@ function Player({ route, navigation }: ScreenProps<'LessonPlayer'>) {
   );
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (state.current?.status === 'finished') return false;
       setPause(true);
       return true;
     });
@@ -247,7 +249,16 @@ function Player({ route, navigation }: ScreenProps<'LessonPlayer'>) {
     navigation.setOptions({
       gestureEnabled: false,
       headerLeft: () => (
-        <IconAction icon={ArrowLeft} label="Voltar às aulas" onPress={() => setPause(true)} />
+        <IconAction
+          icon={ArrowLeft}
+          label="Voltar às aulas"
+          onPress={() => {
+            // After delivery there is nothing left to save, so leave without the pause dialog.
+            if (state.current?.status !== 'finished') return setPause(true);
+            allowExit.current = true;
+            navigation.goBack();
+          }}
+        />
       ),
     });
     return () => {
@@ -376,10 +387,10 @@ function Player({ route, navigation }: ScreenProps<'LessonPlayer'>) {
                     ? 'Entrega salva. A correção aguarda revisão docente.'
                     : 'Entrega salva. Nenhum item corrigível foi respondido.'
                   : 'Entrega salva. ' +
-                    attempt.result.correct +
-                    ' acertos em ' +
-                    attempt.result.valid_items +
-                    ' itens corrigíveis.'}
+                    plural(attempt.result.correct, 'acerto', 'acertos') +
+                    ' em ' +
+                    plural(attempt.result.valid_items, 'item corrigível', 'itens corrigíveis') +
+                    '.'}
             </Copy>
             {!!attempt.result.pending_review && (
               <Copy>

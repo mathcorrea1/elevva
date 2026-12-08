@@ -43,7 +43,7 @@ def build(db,body:TrailCommand,adult):
                 asset=db.get(m.MediaAsset,lesson.image.asset_id)
                 if not asset or (asset.owner_id!=adult.id and not references(revision.snapshot,asset.id)):raise HTTPException(422,'Imagem fora da versão autorizada de origem.')
             if body.status!='draft' and revision.publication_status not in (['published','synthetic'] if body.status=='synthetic' else ['published']):raise HTTPException(409,'Disponibilize a versão da aula antes de publicar a trilha.')
-            lessons.append({**lesson.model_dump(exclude={'items','content_ids'}),'contents':[]})
+            lessons.append({**lesson.model_dump(exclude={'items','content_ids'}),'source':'lesson','contents':[]})
             continue
         elif lesson.items:
             validate_image(db,lesson.image,adult)
@@ -61,8 +61,14 @@ def build(db,body:TrailCommand,adult):
                 contents.append(content)
         if body.status=='published' and any(c.status!='published' for c in contents):raise HTTPException(409,'Publicação exige conteúdos publicados após revisão. Exemplos não são aprovação pedagógica.')
         if body.status=='synthetic' and any(c.status not in ('synthetic','published') for c in contents):raise HTTPException(422,'Demonstração usa somente conteúdo sintético ou publicado.')
-        lessons.append({**lesson.model_dump(exclude={'items','content_ids'}),'contents':[{'id':c.id,'version':c.version,'title':c.title,**c.body} for c in contents]})
+        lessons.append({**lesson.model_dump(exclude={'items','content_ids'}),'source':'inline' if lesson.items else 'library','contents':[{'id':c.id,'version':c.version,'title':c.title,**c.body} for c in contents]})
     return {'cover':body.cover.model_dump() if body.cover else None,'scenario':body.scenario,'availability':body.availability,'literacy_level':body.literacy_level,'lessons':lessons}
+
+def editable_lessons(db,lessons):
+    """Questions written in the trail reopen as such, unless review already published that content."""
+    def reviewed(lesson):
+        return any((c:=db.get(m.Content,x['id'])) and c.status=='published' for x in lesson['contents'])
+    return [{**l,'source':'library'} if l.get('source')=='inline' and reviewed(l) else l for l in lessons]
 
 def snapshot(row):return {'id':row.id,'title':row.title,'description':row.description,'version':row.version,'status':row.status,**row.body}
 

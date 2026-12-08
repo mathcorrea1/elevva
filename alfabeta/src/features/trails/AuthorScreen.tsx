@@ -1,3 +1,4 @@
+import { plural } from '@/shared/ui/plural';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { ArrowUp, ArrowDown, Plus, Pencil, Trash2, Archive } from 'lucide-react-native';
@@ -97,7 +98,8 @@ export function AuthorScreen({ route, navigation }: ScreenProps<'TrailAuthor'>) 
       t.lessons.map((l) => ({
         ...newLesson(1),
         ...l,
-        mode: l.lesson_revision_id ? 'lesson' : 'reuse',
+        // Origin comes from the server; older versions have none and stay linked to the library.
+        mode: l.lesson_revision_id ? 'lesson' : l.source === 'inline' ? 'inline' : 'reuse',
         content_ids: l.contents.map((c) => c.id),
         items: l.contents
           .flatMap((c) => c.items)
@@ -239,9 +241,22 @@ export function AuthorScreen({ route, navigation }: ScreenProps<'TrailAuthor'>) 
               <Copy heading>{l.title || 'Aula ainda sem título'}</Copy>
               <Copy muted>
                 {l.mode === 'inline'
-                  ? l.items.length + ' questões em preparação'
-                  : l.content_ids.length + ' atividades selecionadas'}
+                  ? plural(l.items.length, 'questão', 'questões') + ' em preparação'
+                  : l.mode === 'lesson'
+                    ? l.lesson_revision_id
+                      ? 'Aula com telas selecionada'
+                      : 'Nenhuma aula selecionada'
+                    : plural(
+                        l.content_ids.length,
+                        'atividade selecionada',
+                        'atividades selecionadas',
+                      )}
               </Copy>
+              {status === 'synthetic' &&
+                l.mode === 'reuse' &&
+                catalog.data?.some((c) => l.content_ids.includes(c.id) && c.status === 'draft') && (
+                  <Notice text="Esta aula usa atividade em rascunho, que a demonstração não aceita. Se as questões são desta trilha, configure a aula e escolha “Criar/copiar questões”: será criada uma cópia." />
+                )}
               <Action
                 secondary
                 icon={Pencil}

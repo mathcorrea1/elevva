@@ -29,6 +29,7 @@ export type LessonDefinition = {
   concise_instructions: string;
   advance_percent: number | null;
   lesson_revision_id?: string | null;
+  source?: 'inline' | 'library' | 'lesson';
   contents: {
     id: string;
     version: number;

@@ -160,7 +160,9 @@ export function TabNavigation({
               minWidth: sidebar
                 ? 0
                 : large
-                  ? Math.max(112, 76 * effectiveScale)
+                  ? state.routes.length <= 3
+                    ? Math.floor(width / state.routes.length)
+                    : Math.max(112, 76 * effectiveScale)
                   : tokens.touchTarget,
               minHeight: sidebar ? 60 : 68,
               flexDirection: sidebar ? 'row' : 'column',

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import { View, useWindowDimensions, Platform } from 'react-native';
+import { View, Text, useWindowDimensions, Platform } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { HeaderBackButton } from '@react-navigation/elements';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -180,6 +180,7 @@ function LearningStack({
 }) {
   const { colors, preferences, reducedMotion } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   return (
     <Stack.Navigator
       initialRouteName={initial}
@@ -192,6 +193,23 @@ function LearningStack({
           fontSize: 16 * preferences.font_scale,
         },
         headerShadowVisible: false,
+        // Two lines instead of a clipped title with enlarged text on narrow screens.
+        headerTitle: ({ children }) => (
+          <Text
+            accessibilityRole="header"
+            numberOfLines={2}
+            style={{
+              flexShrink: 1,
+              // Leaves room for the enlarged back button.
+              maxWidth: Math.max(120, width - 160),
+              color: colors.text,
+              fontFamily: tokens.fontSemibold,
+              fontSize: 16 * preferences.font_scale,
+            }}
+          >
+            {children}
+          </Text>
+        ),
         animation: reducedMotion ? 'none' : 'default',
         headerLeft:
           Platform.OS === 'web'

@@ -69,3 +69,24 @@ O título "Vamos aprender" e a aba "Meu espaço" ficam cortados na borda. O cont
 Trilhas "Auditoria sintética de sons" (demonstração, atribuída à Alice) e "Auditoria sintética 422" (rascunho); aula "Auditoria sintética do construtor" (entregue pela Alice); um compartilhamento já revogado; códigos temporários de acesso. Arquive as trilhas antes de uma apresentação local. As preferências da professora voltaram a Claro/Padrão.
 
 Capturas: `evidencias/auditoria-final-*.png`.
+
+## Resolução — 08/12/2026 (código local, **não publicado**)
+
+Os achados acima ficam como registro histórico da auditoria.
+
+| Achado | Correção | Verificação |
+|---|---|---|
+| A1 | Cabeçalho de Aulas e Estudantes passou a rolar com a lista (`ListHeaderComponent`) | Área rolável de 0 px para 542 px (320×700) e 482 px (360×640), tema escuro, "Muito maior", alto contraste; busca manteve o foco |
+| A2 | O servidor grava a origem de cada aula da trilha (`source`, no JSON; sem migration) e a edição reabre questões próprias como tal. Conteúdo já publicado por revisão e atividades da biblioteca continuam vinculados | Teste `test_trail_source.py`; na tela, rascunho → demonstração salvou (200) |
+| B1 | "✓" na alternativa marcada; nome acessível inalterado | Teste e captura |
+| B2 | Após a entrega, seta e botão voltar do Android saem sem diálogo | Seta verificada na tela; o botão físico não foi testado |
+| B3 | Título de Relatórios não quebra a palavra; recusa 4xx sem pedir nova tentativa; "Atribuir" desabilitado em rascunho; plurais | Testes e capturas |
+| B4 | Abas do estudante cabem em 320; título do cabeçalho em duas linhas | Capturas |
+
+**Trilhas criadas antes desta correção** não têm o dado de origem. Não foi feita inferência: reabrem como "Atividades da biblioteca" e, ao escolher demonstração com conteúdo em rascunho, aparece um aviso com o caminho ("Criar/copiar questões", que cria cópia).
+
+Ainda: com quatro abas e texto máximo em 320 px a barra do adulto continua rolável horizontalmente (comportamento previsto), mostrando parte do último rótulo; o título em duas linhas fica justo na altura do cabeçalho.
+
+Mudou além da aparência: contrato da trilha (`source`), mensagem de recusa nos comandos, comportamento do voltar após a entrega e bloqueio de atribuição de rascunho no menu. Regras pedagógicas e banco não mudaram.
+
+Testes: 135 API, 69 app (30 suítes), 8 identidade, tipos e lint. Capturas: `evidencias/depois-correcao-*.png` (web em computador; não é teste em aparelho).

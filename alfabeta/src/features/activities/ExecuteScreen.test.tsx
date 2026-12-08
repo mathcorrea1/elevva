@@ -102,6 +102,8 @@ test('pause saves only confirmed choice; reopen resumes and permits editing befo
   await waitFor(() => expect(view.getByText('Encontre B.')).toBeTruthy());
   fireEvent.press(view.getByRole('button', { name: 'Questão anterior' }));
   expect(view.getByRole('button', { name: 'B. B' }).props.accessibilityState.selected).toBe(true);
+  // Selection is readable without colour.
+  expect(view.getByText('✓ B. B')).toBeTruthy();
   fireEvent.press(view.getByRole('button', { name: 'A. A' }));
   fireEvent.press(view.getByRole('button', { name: 'Confirmar e salvar resposta' }));
   await waitFor(() => expect(view.getByText('Encontre B.')).toBeTruthy());
