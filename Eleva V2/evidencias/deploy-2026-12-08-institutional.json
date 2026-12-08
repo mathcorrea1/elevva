@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-08T15:31:29.509779+00:00",
+  "scope": "Synthetic isolated scenario on authorized demo deployment",
+  "checks": {
+    "teacher_import_existing_subject": true,
+    "student_import_retry_and_isolation": true,
+    "real_identity_student_password_and_restricted_session": true,
+    "reset_retry_does_not_change_password_and_revokes_session": true,
+    "institution_revocation_and_later_import_do_not_restore_access": true
+  },
+  "passed": true,
+  "email_sent": false,
+  "private_cards_file": ".eleva-local/railway/institutional-proof-cards.local.json"
+}

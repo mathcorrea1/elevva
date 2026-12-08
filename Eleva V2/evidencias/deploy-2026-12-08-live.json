@@ -1,0 +1,81 @@
+{
+  "at": "2026-12-08T15:40:38.823178+00:00",
+  "origin": "https://web-production-56933b0d.up.railway.app",
+  "scope": "Synthetic adult-operated remote technical proofs; no pedagogical validation",
+  "flow": {
+    "six_real_better_auth_logins": true,
+    "visible_A": 16,
+    "visible_B": 10,
+    "visible_P": 14,
+    "visible_Q": 10,
+    "visible_G": 14,
+    "visible_H": 10,
+    "cross_account_denial": true,
+    "manager_scope_and_student_counts": true,
+    "unavailable_mail_is_actionable_before_send": true,
+    "student_id": "2906b070-835b-4019-9ca6-e58ab5c7afb3",
+    "attempt_id": "4aafb844-5cbc-4e9b-a96e-a7c0a804f3f2",
+    "lesson_id": "ca397176-3bfe-4137-9829-cf626bbb6341",
+    "assessment_recorded": true,
+    "five_mechanics_and_draft_resume": true,
+    "idempotent_finish": true,
+    "report_completed_tasks": 1,
+    "report_correct": 5,
+    "pdf_private_and_authorized": true,
+    "content_share_without_student_share": true,
+    "revocation_enforced": true
+  },
+  "analyses": {
+    "ai1": {
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m9b4fz2ve1ktm9v46nx37bkv",
+      "snapshot_hash": "cc45299b75bd460a56ff1f03685180e762cc4a5700cac09f77495bbd14ae3539",
+      "created_at": "2026-12-08T15:31:27.612956+00:00",
+      "technical_test": true
+    },
+    "ai2": {
+      "status": "completed",
+      "origin": "live",
+      "model": "openai/gpt-oss-120b",
+      "request_id": "req_01m9b4kcjpeaz9nh0r1mspwqaq",
+      "snapshot_hash": "f42163a963285b9fbc0b3d37d8bb027e8ea1c9e3f8f6402e962911667676f04f",
+      "created_at": "2026-12-08T15:33:19.749391+00:00",
+      "technical_test": true
+    }
+  },
+  "different_evidence_snapshots": true,
+  "different_structured_results": true,
+  "authoring": {
+    "id": "10a97d5b-ec03-4a36-b996-f83992400c48",
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m9b4t1yxer9swrhbagf4p61d",
+    "created_at": "2026-12-08T15:36:58.244425+00:00",
+    "usage": {
+      "queue_time": 0.171926658,
+      "prompt_tokens": 2222,
+      "prompt_time": 0.120118181,
+      "completion_tokens": 1108,
+      "completion_time": 2.342408114,
+      "total_tokens": 3330,
+      "total_time": 2.462526295,
+      "completion_tokens_details": {
+        "reasoning_tokens": 233
+      },
+      "reported_model": "openai/gpt-oss-120b",
+      "completion_id": "chatcmpl-b0c8ff6a-f3e8-482f-bb2c-d2de04e24d05",
+      "rate_limits": {
+        "x-ratelimit-remaining-requests": "999",
+        "x-ratelimit-remaining-tokens": "5617"
+      }
+    },
+    "screens": 4,
+    "draft_id": "a18b787f-cd11-4d85-a6c1-33c9afb70e0e",
+    "auto_published": false
+  },
+  "auto_published": false,
+  "new_apk_generated": false
+}

@@ -35,7 +35,7 @@ def main():
     (ROOT/'.eleva-local/railway/seed-remote.local.json').write_text(json.dumps({'base':base,'pitch':receipt},ensure_ascii=False,indent=2),encoding='utf-8')
     lines=['# Acessos remotos da demonstração','','https://web-production-56933b0d.up.railway.app','','Contas fictícias provisionadas pelo operador; sem caixa de e-mail ou confirmação por mensagem. Não usar para dados reais.','','| Perfil | E-mail | Senha temporária |','|---|---|---|']
     for label in 'ABPQGH':lines.append('| '+label+' | '+accounts[label]['email']+' | '+accounts[label]['password']+' |')
-    lines.extend(['','A/B: responsáveis; P/Q: professores; G/H: gestores. Estudantes usam código temporário preparado por adulto. Não há senhas de adulto no APK.'])
+    lines.extend(['','A/B: responsáveis; P/Q: professores; G/H: gestores. Estudantes usam usuário e senha do cartão gerado por adulto vinculado; código temporário permanece como alternativa supervisionada. Não há senhas de adulto no APK.'])
     (ROOT/'identity/ACESSOS-RAILWAY.local.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print('Remote demo provisioned add-only: six adult subjects, three scenario schools and22 synthetic students. Private access sheet saved. No mail or AI called.')
 if __name__=='__main__':main()

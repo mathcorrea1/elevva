@@ -1,0 +1,9 @@
+{
+  "scope": "Only a newly created disposable PostgreSQL schema",
+  "workers": 3,
+  "parallel_attempts": 15,
+  "accepted_before_password_check": 8,
+  "restart_retains_limit": true,
+  "production_login_attempts_untouched": true,
+  "cleanup": true
+}

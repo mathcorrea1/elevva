@@ -59,3 +59,7 @@ Concluído e commitado em `feat/consolidacao-institucional`: incremento de filtr
 ## Checkpoint — continuação 35, final (08/12)
 
 IA com verificação de gabaritos, auditoria renderizada com correções, seed temporal, APK 1.0.3 (4) pedido. 134/8/68 testes. Pendentes: concluir e inspecionar a build, reconferir autodeploy, publicar `main` (usuário), deploy com aprovação própria. Ver seção 0 do relatório 33.
+
+## Checkpoint — publicação autorizada (08/12, Codex)
+
+Usuário autorizou migrations, integração e publicação, pedindo APK somente ao final. `main` integrada por fast-forward e push efetuado. Autodeploy conferido desligado nos quatro serviços. Backup PostgreSQL custom dos schemas de aplicação/identidade, migrations até `a27c4e91b5d0`, metadata e contagens conferidos; deploys de identidade, API e web concluídos. PostgreSQL descartável passou fluxo completo; três processos validaram o limite persistido de login. Novas provas online de isolamento, importações, senha estudantil/retry/revogação, cinco mecânicas/retomada/PDF, duas análises Groq live diferentes e uma autoria live em rascunho. 134/68/8 testes e tipos/lint aprovados. Seed remoto aditivo atualizado e cartões estudantis privados preparados. Sem novo APK. Claude revisa localmente os fluxos visuais restantes, sem mudar código/deploy; relatório esperado em 37. Evidências e limites no [documento 36](36-publicacao-e-testes-online.md).

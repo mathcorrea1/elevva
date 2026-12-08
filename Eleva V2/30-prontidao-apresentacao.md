@@ -1,5 +1,7 @@
 # Prontidão para apresentação — 07/12/2026
 
+> **Atualização de 08/12:** a consolidação foi integrada/publicada na `main`; migrations com backup e deploy de identidade/API/web concluídos. Login estudantil por senha, importações, revogação institucional, atividades/relatórios e IA foram verificados online. Entrada adulta agora é **Escola**; professores e gestores usam a mesma aba. Credenciais fictícias adultas em `identity/ACESSOS-RAILWAY.local.md` e estudantis em `identity/ACESSOS-RAILWAY-ESTUDANTES.local.md`. [Registro 36](36-publicacao-e-testes-online.md) e respectivos recibos prevalecem sobre informações históricas de publicação/código temporário abaixo. Não houve novo APK, teste em aparelho ou aprovação pedagógica/Libras nesta rodada.
+
 ## Parecer
 
 **O núcleo está apto a uma demonstração técnica guiada com contas e estudantes fictícios. Isso não equivale ao encerramento integral do TCC ou à liberação para alunos reais.** O aceite Android depende de instalar e ensaiar o APK desta revisão. E-mail geral, instrumentos/corpus revisados e cobertura essencial em Libras continuam dependências explícitas.
