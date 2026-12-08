@@ -3,12 +3,14 @@ import re
 import time
 from collections import OrderedDict
 from threading import Lock
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from app.core import auth
+from app.core.config import settings
 from app.core.database import session
 from app.features import models as m
 from app.features.contracts import Input
@@ -71,6 +73,12 @@ def throttle(request):
         _requests[address] = (start, count + 1)
 
 
+def purge_expired(db):
+    """Contacts are kept for a limited, configured period. Not a statement of legal compliance."""
+    limit = (datetime.now(timezone.utc) - timedelta(days=settings().presentation_retention_days)).isoformat()
+    return db.execute(delete(m.PresentationRequest).where(m.PresentationRequest.created_at < limit)).rowcount
+
+
 def receipt(row):
     return {'protocol': row.id[:8].upper(), 'delivery': row.delivery}
 
@@ -78,6 +86,7 @@ def receipt(row):
 @router.post('/commercial/presentation-requests', status_code=201)
 def create(body: Presentation, request: Request, db: Session = Depends(session, scope='function')):
     origin_check(request)
+    purge_expired(db)
     row = db.scalar(select(m.PresentationRequest).where(m.PresentationRequest.client_key == body.client_key))
     if row:
         return receipt(row)

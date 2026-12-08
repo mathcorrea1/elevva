@@ -15,7 +15,7 @@ export type School = {
   can_manage?: boolean;
   access_role?: 'owner' | 'manager' | 'teacher';
 };
-export type Room = { id: string; name: string; school_id: string };
+export type Room = { id: string; name: string; school_id: string; teacher_id?: string };
 export function ContextPicker() {
   const { value, update } = useWorkspace();
   const schools = useResource<School[]>('/schools');
@@ -54,26 +54,28 @@ export function ContextPicker() {
           setOpen(true);
         }}
       />
-      {!!(value.schoolId || value.classroomId || value.start || value.end) && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {!!value.schoolId && (
-          <FilterChip
-            label={schoolName || 'Escola selecionada'}
-            remove={() => update({ schoolId: '', classroomId: '', studentId: '' })}
-          />
-        )}
-        {!!value.classroomId && (
-          <FilterChip
-            label={roomName || 'Turma selecionada'}
-            remove={() => update({ classroomId: '', studentId: '' })}
-          />
-        )}
-        {!!(value.start || value.end) && (
-          <FilterChip
-            label={`${displayDate(value.start) || 'Início'} a ${displayDate(value.end) || 'hoje'}`}
-            remove={() => update({ start: '', end: '' })}
-          />
-        )}
-      </View>}
+      {!!(value.schoolId || value.classroomId || value.start || value.end) && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {!!value.schoolId && (
+            <FilterChip
+              label={schoolName || 'Escola selecionada'}
+              remove={() => update({ schoolId: '', classroomId: '', studentId: '' })}
+            />
+          )}
+          {!!value.classroomId && (
+            <FilterChip
+              label={roomName || 'Turma selecionada'}
+              remove={() => update({ classroomId: '', studentId: '' })}
+            />
+          )}
+          {!!(value.start || value.end) && (
+            <FilterChip
+              label={`${displayDate(value.start) || 'Início'} a ${displayDate(value.end) || 'hoje'}`}
+              remove={() => update({ start: '', end: '' })}
+            />
+          )}
+        </View>
+      )}
       <Sheet
         visible={open}
         title={

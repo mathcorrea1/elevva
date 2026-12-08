@@ -47,3 +47,11 @@ Não marcar os itens como concluídos antes das provas. Configuração comercial
 ## Checkpoint — 08/12/2026 (Claude Code, implementador único)
 
 Concluído e commitado em `feat/consolidacao-institucional`: incremento de filtros/cadastro; login estudantil por usuário e senha; importação CSV; solicitação de apresentação; entrada institucional; base BNCC integrada à IA (uma chamada real); nomes naturais no seed. Validado no ambiente local com Edge/Playwright (capturas `evidencias/depois-*`). Próximo: relatório 33, build e consolidação Git. Deploy e migrations remotas **não** executados.
+
+## Checkpoint — continuação 35, parte 1 (08/12)
+
+- P0 corrigido: vínculos institucionais têm origem (`grants.institution_id`) e são revogados ao desligar da escola ou da turma; titular conferido na aplicação da importação; turma sem titular é avisada; novo `POST /classrooms/{id}/teacher`. Reprodutor do Codex: 404/404.
+- Credenciais: criar separado de redefinir; lote com resultado por item; recuperação só de quem nunca entrou; limites de login no banco.
+- Importação de professores (associa contas existentes) e retenção de 180 dias dos contatos comerciais.
+- Migration nova `a27c4e91b5d0` (testada em SQLite, inclusive backfill; PostgreSQL não executado, daemon Docker desligado).
+- 128 backend, 68 frontend, tsc/eslint ok. Próximo: IA/gabaritos, auditoria visual, APK, publicação.

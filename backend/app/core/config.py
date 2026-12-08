@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     learner_access_secret: str = ''
     # Shared only with the identity service; enables student username/password access.
     student_identity_secret: str = ''
+    # Commercial contacts older than this are deleted.
+    presentation_retention_days: int = Field(default=180, ge=1, le=730)
     learner_code_minutes: int = Field(default=15, ge=1, le=60)
     learner_session_hours: int = Field(default=8, ge=1, le=24)
     demo_synthetic_content: bool = False

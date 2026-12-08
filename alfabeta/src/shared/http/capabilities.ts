@@ -8,6 +8,7 @@ export type ServerInfo = {
     student_password_login?: boolean;
     presentation_requests?: boolean;
     institution_import?: boolean;
+    teacher_import?: boolean;
   };
 };
 

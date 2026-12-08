@@ -12,10 +12,17 @@ const TEMPLATE =
 type Status = 'new' | 'unchanged' | 'conflict' | 'error';
 type Report = {
   summary: Record<Status, number>;
+  without_teacher?: string[];
   rows: { line: number; name: string; status: Status; message: string }[];
   created?: { id: string }[];
 };
-type Credential = { name: string; username: string; password: string };
+type Credential = {
+  student_id: string;
+  name: string;
+  username: string | null;
+  password: string | null;
+  status: 'created' | 'existing' | 'failed' | 'reset' | 'in_use' | 'missing';
+};
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
@@ -55,6 +62,7 @@ export function StudentImport({ schoolId }: { schoolId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [key, setKey] = useState('');
+  const [recoverKey, setRecoverKey] = useState('');
   function change(value: string) {
     setCsv(value);
     setPreview(null);
@@ -83,18 +91,39 @@ export function StudentImport({ schoolId }: { schoolId: string }) {
       setDone(await repository.command<Report>(base, { csv }, key));
       setPreview(null);
     });
+  // Results are merged per student, so a later failure never hides a password already shown.
+  function merge(items: Credential[]) {
+    setCredentials((list) => {
+      const byId = new Map(list.map((c) => [c.student_id, c]));
+      for (const item of items) {
+        if (byId.get(item.student_id)?.password && !item.password) continue;
+        byId.set(item.student_id, item);
+      }
+      return [...byId.values()];
+    });
+  }
+  async function inBatches(path: string, ids: string[], keyFor: (index: number) => string) {
+    for (let index = 0; index < ids.length; index += 40) {
+      const batch = await repository.command<{ items: Credential[] }>(
+        path,
+        { student_ids: ids.slice(index, index + 40) },
+        keyFor(index),
+      );
+      merge(batch.items);
+    }
+  }
   const createAccess = () =>
     attempt(async () => {
       const ids = (done?.created || []).map((s) => s.id);
-      for (let index = 0; index < ids.length; index += 40) {
-        const batch = await repository.command<{ items: Credential[] }>(
-          base + '/credentials',
-          { student_ids: ids.slice(index, index + 40) },
-          operationId(),
-        );
-        // Shown as each batch arrives, so a later failure does not lose delivered passwords.
-        setCredentials((list) => [...list, ...batch.items]);
-      }
+      await inBatches(base + '/credentials', ids, () => operationId());
+      setRecoverKey(operationId());
+    });
+  const recover = (ids: string[]) =>
+    attempt(async () => {
+      const stable = recoverKey || operationId();
+      setRecoverKey(stable);
+      await inBatches(base + '/credentials/recover', ids, (index) => stable + '-' + index);
+      setRecoverKey(operationId());
     });
   function close() {
     if (busy) return;
@@ -103,6 +132,9 @@ export function StudentImport({ schoolId }: { schoolId: string }) {
     change('');
   }
   const report = done || preview;
+  const ready = credentials.filter((c) => c.password);
+  const failed = credentials.filter((c) => c.status === 'failed' && !c.username);
+  const undelivered = credentials.filter((c) => c.username && !c.password && c.status !== 'in_use');
   const problems =
     report?.rows.filter((r) => r.status === 'error' || r.status === 'conflict') || [];
   if (!server?.capabilities?.institution_import) return null;
@@ -179,6 +211,11 @@ export function StudentImport({ schoolId }: { schoolId: string }) {
               · {report.summary.unchanged} já existente(s) · {report.summary.conflict} conflito(s) ·{' '}
               {report.summary.error} com erro
             </Copy>
+            {!!report.without_teacher?.length && (
+              <Notice
+                text={`Sem professor titular ativo: ${report.without_teacher.join(', ')}. Só a gestão terá acesso até você definir um titular na equipe.`}
+              />
+            )}
             {problems.slice(0, 30).map((row) => (
               <Copy key={row.line} size="caption">
                 Linha {row.line}
@@ -192,33 +229,62 @@ export function StudentImport({ schoolId }: { schoolId: string }) {
             )}
           </Card>
         )}
-        {!!done?.created?.length && !credentials.length && (
+        {!!done?.created?.length && (!credentials.length || !!failed.length) && (
           <Action
-            title={busy ? 'Criando acessos…' : 'Criar usuários e senhas'}
+            title={
+              busy
+                ? 'Criando acessos…'
+                : failed.length
+                  ? 'Tentar os que faltaram'
+                  : 'Criar usuários e senhas'
+            }
             disabled={busy}
             onPress={() => void createAccess()}
           />
         )}
         {!!credentials.length && (
           <Card>
-            <Copy heading>{credentials.length} acesso(s) criado(s)</Copy>
-            <Notice text="Guarde agora: as senhas não podem ser consultadas depois. Entregue cada cartão somente ao estudante ou responsável." />
-            <Action
-              secondary
-              title={Platform.OS === 'web' ? 'Baixar lista de acessos' : 'Compartilhar lista'}
-              onPress={() =>
-                void deliver(
-                  'acessos-estudantes.csv',
-                  'nome;usuario;senha\n' +
-                    credentials.map((c) => `${c.name};${c.username};${c.password}`).join('\n'),
-                )
-              }
-            />
-            {credentials.slice(0, 10).map((c) => (
-              <Copy key={c.username} size="caption">
-                {c.name} · {c.username} · {c.password}
-              </Copy>
-            ))}
+            <Copy heading>{ready.length} senha(s) para entregar</Copy>
+            {!!ready.length && (
+              <>
+                <Notice text="Guarde agora: as senhas não podem ser consultadas depois. Entregue cada cartão somente ao estudante ou responsável." />
+                <Action
+                  secondary
+                  title={Platform.OS === 'web' ? 'Baixar lista de acessos' : 'Compartilhar lista'}
+                  onPress={() =>
+                    void deliver(
+                      'acessos-estudantes.csv',
+                      'nome;usuario;senha\n' +
+                        ready.map((c) => `${c.name};${c.username};${c.password}`).join('\n'),
+                    )
+                  }
+                />
+                {ready.slice(0, 10).map((c) => (
+                  <Copy key={c.student_id} size="caption">
+                    {c.name} · {c.username} · {c.password}
+                  </Copy>
+                ))}
+              </>
+            )}
+            {!!failed.length && (
+              <Notice
+                error
+                text={`${failed.length} acesso(s) não foram criados. Os já exibidos continuam valendo.`}
+              />
+            )}
+            {!!undelivered.length && (
+              <>
+                <Copy size="caption">
+                  {undelivered.length} estudante(s) já tinham acesso e a senha não pode ser exibida.
+                </Copy>
+                <Action
+                  secondary
+                  title="Gerar senha nova para quem nunca entrou"
+                  disabled={busy}
+                  onPress={() => void recover(undelivered.map((c) => c.student_id))}
+                />
+              </>
+            )}
           </Card>
         )}
       </Sheet>

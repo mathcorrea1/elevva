@@ -13,6 +13,7 @@ import type { ScreenProps } from '@/app/routes';
 import type { Student } from '@/shared/contracts';
 import { SchoolTeam } from './SchoolTeam';
 import { StudentImport } from './StudentImport';
+import { TeacherImport } from './TeacherImport';
 import type { School as SchoolType, Room } from './ContextPicker';
 
 export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'navigation'>) {
@@ -113,6 +114,7 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
             <>
               <SchoolTeam schoolId={school.id} />
               <StudentImport schoolId={school.id} />
+              <TeacherImport schoolId={school.id} />
               <Action icon={Plus} title="Criar turma" onPress={() => start('room')} />
             </>
           )}

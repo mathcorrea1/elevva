@@ -3,7 +3,7 @@ import pytest
 from test_flows import client, headers
 from app.core import auth
 from app.core.config import settings
-from app.features.learners import access, credentials
+from app.features.learners import access, limits
 from app.features.commercial import router as commercial
 
 
@@ -28,7 +28,6 @@ def provider(monkeypatch):
         return 200, {'sent': False}
 
     monkeypatch.setattr(auth, 'identity_internal', call)
-    credentials._failures.clear()
     commercial._requests.clear()
     access._attempts.clear()
     return users
@@ -55,7 +54,7 @@ def test_password_login_is_restricted_recoverable_and_keeps_preferences(client, 
     assert client.get('/learner/me', headers={'Authorization': 'Bearer ' + again}).json()['preferences'] == chosen
     client.cookies.clear()
     # Assisted recovery ends existing sessions and the old password.
-    new = client.post('/students/synthetic-lia/credentials', headers=headers('P')).json()
+    new = client.post('/students/synthetic-lia/credentials/reset', headers=headers('P', 'reset-1')).json()
     assert new['username'] == issued['username'] and new['password'] != issued['password']
     assert client.get('/learner/me', headers=learner).status_code == 401
     assert client.post('/learner/login', json=good).status_code == 401
@@ -69,7 +68,7 @@ def test_password_login_is_restricted_recoverable_and_keeps_preferences(client, 
 def test_failures_lock_one_username_without_locking_the_classroom(client, provider):
     issued = client.post('/students/synthetic-lia/credentials', headers=headers('A')).json()
     wrong = {'username': 'outro.1111', 'password': 'nada-nada'}
-    for _ in range(credentials.FAILURE_LIMIT):
+    for _ in range(limits.USER_LIMIT):
         assert client.post('/learner/login', json=wrong).status_code == 401
     assert client.post('/learner/login', json=wrong).status_code == 429
     good = {'username': issued['username'], 'password': issued['password']}
@@ -122,8 +121,8 @@ def test_import_previews_applies_once_and_never_overwrites(client, provider):
     assert again['summary'] == {'new': 0, 'unchanged': 1, 'conflict': 1, 'error': 0} and again['created'] == []
     ids = [row['id'] for row in done['created']]
     batch = client.post(url + '/credentials', json={'student_ids': ids}, headers=headers('P')).json()
-    assert len(batch['items']) == 2 and not batch['skipped']
-    assert client.post(url + '/credentials', json={'student_ids': ids}, headers=headers('P')).json()['items'] == []
+    assert [i['status'] for i in batch['items']] == ['created', 'created']
+    assert client.post(url + '/credentials', json={'student_ids': ids}, headers=headers('P')).json()['items'][0]['status'] == 'existing'
     assert client.post(url + '/credentials', json={'student_ids': ['synthetic-lia']}, headers=headers('P')).status_code == 404
     assert client.post(url + '/preview', json={'csv': 'nome\nA'}, headers=headers('P')).status_code == 422
 

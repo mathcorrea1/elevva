@@ -1,6 +1,6 @@
 """Institutional metadata permissions do not grant access to any student's records."""
 from fastapi import HTTPException
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, and_
 from app.features import models as m
 
 def schools_query(adult):
@@ -12,8 +12,9 @@ def manager_schools(adult):
     return select(m.School.id).where(or_(m.School.owner_id==adult.id,member))
 
 def rooms_query(adult):
+    removed=select(m.ClassroomStaff.id).where(m.ClassroomStaff.classroom_id==m.Classroom.id,m.ClassroomStaff.adult_id==adult.id,m.ClassroomStaff.active==False).exists()
     staff=select(m.ClassroomStaff.id).where(m.ClassroomStaff.classroom_id==m.Classroom.id,m.ClassroomStaff.adult_id==adult.id,m.ClassroomStaff.active==True).exists()
-    return select(m.Classroom).where(m.Classroom.school_id.in_(schools_query(adult).with_only_columns(m.School.id)),or_(m.Classroom.teacher_id==adult.id,m.Classroom.school_id.in_(manager_schools(adult)),staff))
+    return select(m.Classroom).where(m.Classroom.school_id.in_(schools_query(adult).with_only_columns(m.School.id)),or_(and_(m.Classroom.teacher_id==adult.id,~removed),m.Classroom.school_id.in_(manager_schools(adult)),staff))
 
 def school_access(db,adult,sid,manage=False):
     query=schools_query(adult).where(m.School.id==sid)

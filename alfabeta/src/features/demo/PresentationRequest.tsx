@@ -181,7 +181,8 @@ export function PresentationRequest({ visible, close }: { visible: boolean; clos
             onPress={() => setConsent(!consent)}
           />
           <Copy muted size="caption">
-            Os dados são usados somente para responder ao pedido. Não informe dados de estudantes.
+            Os dados são usados somente para responder ao pedido e apagados após o prazo de guarda
+            (180 dias, por padrão). Não informe dados de estudantes.
           </Copy>
           {!!errors.length && <Notice error text={errors.join(' ')} />}
           {!!failure && <Notice error text={failure} />}

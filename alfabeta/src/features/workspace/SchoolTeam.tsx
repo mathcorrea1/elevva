@@ -29,6 +29,8 @@ export function SchoolTeam({ schoolId }: { schoolId: string }) {
   }>(open ? '/schools/' + schoolId + '/staff?offset=' + offset : null);
   const rooms = useResource<Room[]>(open ? '/classrooms' : null);
   const save = useCommand();
+  const current = data.data?.items.find((m) => m.adult_id === selected?.adult_id);
+  if (selected && current && current !== selected) setSelected(current);
   async function changed() {
     setSelected(null);
     setRevoke(null);
@@ -52,8 +54,8 @@ export function SchoolTeam({ schoolId }: { schoolId: string }) {
       >
         <LoadState resource={data} />
         <Copy muted size="caption">
-          Equipe dá acesso à organização escolar. Cada estudante exige um vínculo próprio,
-          autorizado pelo gestor do cadastro.
+          Equipe dá acesso à organização escolar. O titular da turma acompanha os estudantes
+          importados nela; os demais acessos exigem vínculo próprio.
         </Copy>
         {!!data.data && <Badge text={'Gestão principal: ' + data.data.owner.display_name} />}
         {selected ? (
@@ -65,23 +67,45 @@ export function SchoolTeam({ schoolId }: { schoolId: string }) {
             {rooms.data
               ?.filter((r) => r.school_id === schoolId)
               .map((room) => (
-                <Action
-                  key={room.id}
-                  secondary
-                  title={room.name}
-                  selected={selected.classroom_ids.includes(room.id)}
-                  disabled={save.busy || selected.role === 'manager'}
-                  onPress={() =>
-                    void save.run(
-                      '/classrooms/' + room.id + '/staff',
-                      {
-                        adult_id: selected.adult_id,
-                        active: !selected.classroom_ids.includes(room.id),
-                      },
-                      changed,
-                    )
-                  }
-                />
+                <Card key={room.id}>
+                  <Action
+                    secondary
+                    title={room.name}
+                    selected={selected.classroom_ids.includes(room.id)}
+                    disabled={save.busy || selected.role === 'manager'}
+                    onPress={() =>
+                      void save.run(
+                        '/classrooms/' + room.id + '/staff',
+                        {
+                          adult_id: selected.adult_id,
+                          active: !selected.classroom_ids.includes(room.id),
+                        },
+                        changed,
+                      )
+                    }
+                  />
+                  {room.teacher_id === selected.adult_id &&
+                  selected.classroom_ids.includes(room.id) ? (
+                    <Badge text="Professor titular" />
+                  ) : (
+                    <Action
+                      quiet
+                      title="Definir como titular"
+                      accessibilityLabel={'Definir como titular de ' + room.name}
+                      disabled={save.busy}
+                      onPress={() =>
+                        void save.run(
+                          '/classrooms/' + room.id + '/teacher',
+                          { adult_id: selected.adult_id },
+                          async () => {
+                            await data.reload();
+                            await rooms.reload();
+                          },
+                        )
+                      }
+                    />
+                  )}
+                </Card>
               ))}
             <Action quiet title="Voltar à equipe" onPress={() => setSelected(null)} />
           </>
@@ -182,8 +206,8 @@ export function SchoolTeam({ schoolId }: { schoolId: string }) {
             <ShieldCheck size={24} />
             <Copy>Revogar o acesso institucional de {revoke.display_name}?</Copy>
             <Copy size="caption" muted>
-              As turmas desta escola deixam de aparecer para esta conta. Vínculos individuais
-              concedidos separadamente permanecem até revogação própria.
+              As turmas desta escola e os acessos concedidos pela instituição são encerrados.
+              Convites e cadastros próprios permanecem até revogação específica.
             </Copy>
             <Action
               destructive

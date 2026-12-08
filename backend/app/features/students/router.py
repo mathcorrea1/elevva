@@ -87,7 +87,7 @@ def accept_invite(body: c.AcceptInvite, adult=Depends(identity), db: Session = D
         if g and g.active:
             raise HTTPException(409, 'Esta conta já possui vínculo')
         if g:
-            g.role, g.active, g.can_view_care = inv.role, True, False
+            g.role, g.active, g.can_view_care, g.institution_id = inv.role, True, False, None
         else:
             db.add(m.Grant(student_id=inv.student_id, adult_id=adult.id, role=inv.role))
         inv.accepted_by = adult.id

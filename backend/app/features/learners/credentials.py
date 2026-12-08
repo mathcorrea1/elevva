@@ -1,11 +1,8 @@
 """Student username/password access, provisioned and recovered by a linked adult."""
 import re
-import time
 import unicodedata
-from collections import OrderedDict
 from secrets import randbelow, token_urlsafe
-from threading import Lock
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import Field
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -13,34 +10,18 @@ from app.core import auth
 from app.core.database import session
 from app.features import models as m
 from app.features.contracts import Input
-from app.features.learning import grant
+from app.features.learning import grant, command
+from . import limits
 from .access import digest, new_token, origin_check, remembered_preferences, signed_in
 
 router = APIRouter()
 UNAVAILABLE = 'O acesso com usuário e senha está indisponível neste ambiente.'
 WRONG = 'Usuário ou senha não conferem. Confira o cartão ou peça ajuda a um adulto.'
-# Failures count per username, so a whole classroom behind one address is not locked out together.
-_failures = OrderedDict()
-_lock = Lock()
-FAILURE_LIMIT, FAILURE_WINDOW = 8, 600
-
-
 def provider(path, body):
     try:
         return auth.identity_internal(path, body)
     except auth.IdentityUnavailable:
         raise HTTPException(503, UNAVAILABLE)
-
-
-def blocked(username, record=False):
-    now = time.monotonic()
-    with _lock:
-        while _failures and (next(iter(_failures.values()))[0] < now - FAILURE_WINDOW or len(_failures) >= 4096):
-            _failures.popitem(last=False)
-        start, count = _failures.get(username, (now, 0))
-        if record:
-            _failures[username] = (start, count + 1)
-        return count >= FAILURE_LIMIT
 
 
 def username_for(name):
@@ -58,30 +39,58 @@ def audit(db, adult, student_id, action, resource):
     db.add(m.AuditEvent(student_id=student_id, adult_id=adult.id, action=action, resource_id=resource))
 
 
-def issue_credentials(db, adult, student):
-    """Creates the login or replaces its password. The password is returned once and never stored here."""
-    row = db.scalar(select(m.StudentLogin).where(m.StudentLogin.student_id == student.id))
-    if row:
-        status, data = provider('/internal/students/reset', {'user_id': row.identity_user_id})
-        if status != 200:
-            raise HTTPException(503, UNAVAILABLE)
-        row.active = True
-        end_password_sessions(db, student.id)
-        audit(db, adult, student.id, 'student.password_reset', row.id)
+def card(student, row, password):
+    return {'student_id': student.id, 'name': student.name, 'username': row.username, 'password': password}
+
+
+def login_of(db, student_id):
+    return db.scalar(select(m.StudentLogin).where(m.StudentLogin.student_id == student_id))
+
+
+def create_login(db, adult, student):
+    """First provisioning only. The password is returned once and never stored here."""
+    for _ in range(5):
+        status, data = provider('/internal/students/provision',
+                                {'username': username_for(student.name), 'name': student.name.split()[0]})
+        if status == 200:
+            break
     else:
-        for _ in range(5):
-            status, data = provider('/internal/students/provision',
-                                    {'username': username_for(student.name), 'name': student.name.split()[0]})
-            if status == 200:
-                break
-        else:
-            raise HTTPException(503, UNAVAILABLE)
-        row = m.StudentLogin(student_id=student.id, identity_user_id=data['user_id'],
-                             username=data['username'], created_by=adult.id)
-        db.add(row)
-        db.flush()
-        audit(db, adult, student.id, 'student.login_created', row.id)
-    return {'student_id': student.id, 'name': student.name, 'username': row.username, 'password': data['password']}
+        raise HTTPException(503, UNAVAILABLE)
+    row = m.StudentLogin(student_id=student.id, identity_user_id=data['user_id'],
+                         username=data['username'], created_by=adult.id)
+    db.add(row)
+    db.flush()
+    audit(db, adult, student.id, 'student.login_created', row.id)
+    return card(student, row, data['password'])
+
+
+def reset_login(db, adult, student, row):
+    """Deliberate replacement: the previous password and its sessions stop working."""
+    status, data = provider('/internal/students/reset', {'user_id': row.identity_user_id})
+    if status != 200:
+        raise HTTPException(503, UNAVAILABLE)
+    row.active = True
+    end_password_sessions(db, student.id)
+    audit(db, adult, student.id, 'student.password_reset', row.id)
+    return card(student, row, data['password'])
+
+
+def once(db, adult, key, route, payload, work):
+    """Idempotent command whose stored receipt never contains passwords.
+
+    A replay returns the same receipt with no password and changes nothing.
+    """
+    secrets = {}
+
+    def action():
+        result = work()
+        for item in result['items']:
+            password = item.pop('password', None)
+            if password:
+                secrets[item['student_id']] = password
+        return result
+    receipt = command(db, adult, key, route, payload, action)
+    return [{**item, 'password': secrets.get(item['student_id'])} for item in receipt['items']]
 
 
 @router.get('/students/{sid}/credentials')
@@ -95,7 +104,22 @@ def current(sid: str, adult=Depends(auth.identity), db: Session = Depends(sessio
 def issue(sid: str, response: Response, adult=Depends(auth.identity), db: Session = Depends(session, scope='function')):
     grant(db, adult, sid)
     response.headers['Cache-Control'] = 'no-store'
-    return issue_credentials(db, adult, db.get(m.Student, sid))
+    exists = 'Este estudante já tem acesso. Para trocar a senha, use "Gerar nova senha".'
+    if login_of(db, sid):
+        raise HTTPException(409, exists)
+    return create_login(db, adult, db.get(m.Student, sid))
+
+
+@router.post('/students/{sid}/credentials/reset')
+def reset(sid: str, response: Response, adult=Depends(auth.identity), db: Session = Depends(session, scope='function'),
+          key: str = Header('', alias='Idempotency-Key')):
+    grant(db, adult, sid)
+    response.headers['Cache-Control'] = 'no-store'
+    row = login_of(db, sid)
+    if not row:
+        raise HTTPException(404, 'Este estudante ainda não tem acesso com senha.')
+    return once(db, adult, key, 'credential-reset:' + sid, {},
+                lambda: {'items': [reset_login(db, adult, db.get(m.Student, sid), row)]})[0]
 
 
 @router.post('/students/{sid}/credentials/disable')
@@ -119,10 +143,15 @@ class Login(Input):
 def login(body: Login, request: Request, response: Response, db: Session = Depends(session, scope='function')):
     origin_check(request)
     username = body.username.lower()
-    if blocked(username):
+    address = request.client.host if request.client else 'unknown'
+    if not limits.reserve(db, username, address):
         raise HTTPException(429, 'Muitas tentativas. Peça ajuda a um adulto ou aguarde alguns minutos.',
-                            headers={'Retry-After': '600'})
-    status, data = provider('/internal/students/verify', {'username': username, 'password': body.password})
+                            headers={'Retry-After': str(limits.WINDOW)})
+    try:
+        status, data = provider('/internal/students/verify', {'username': username, 'password': body.password})
+    except HTTPException:
+        limits.refund(db, username, address)
+        raise
     user_id = data.get('user_id') if status == 200 else None
     row = db.scalar(select(m.StudentLogin).where(m.StudentLogin.identity_user_id == user_id,
                     m.StudentLogin.active == True)) if user_id else None
@@ -130,7 +159,6 @@ def login(body: Login, request: Request, response: Response, db: Session = Depen
     links = list(db.scalars(select(m.Grant).where(m.Grant.student_id == row.student_id,
                                                   m.Grant.active == True))) if row else []
     if not links:
-        blocked(username, record=True)
         raise HTTPException(401, WRONG)
     anchor = next((g for g in links if g.adult_id == row.created_by), None) \
         or next((g for g in links if g.role == 'owner'), links[0])
@@ -140,6 +168,5 @@ def login(body: Login, request: Request, response: Response, db: Session = Depen
                            code_expires_at=m.now(), redeemed_at=m.now(), session_hash=digest(token),
                            session_expires_at=expires.isoformat(),
                            preferences=remembered_preferences(db, row.student_id)))
-    with _lock:
-        _failures.pop(username, None)
+    limits.succeeded(db, username, address)
     return signed_in(response, token, db.get(m.Student, row.student_id), expires)

@@ -79,4 +79,5 @@ def ready():
             'ai': 'configured_unverified' if settings().groq_api_key else 'not_configured',
             # Clients hide entry points that an older deployed API does not offer.
             'capabilities': {'student_password_login': len(settings().student_identity_secret) >= 32,
-                             'presentation_requests': True, 'institution_import': True}}
+                             'presentation_requests': True, 'institution_import': True,
+                             'teacher_import': True, 'credential_reset': True}}

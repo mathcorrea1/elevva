@@ -6,7 +6,7 @@ import { useCommand } from '@/shared/data/hooks';
 import { repository } from '@/shared/http/repository';
 import type { Student } from '@/shared/contracts';
 
-type Issued = { username: string; password: string };
+type Issued = { username: string; password: string | null };
 type Current = { username: string | null; active: boolean };
 
 export function PasswordAccess({ student, visible }: { student: Student; visible: boolean }) {
@@ -81,8 +81,11 @@ export function PasswordAccess({ student, visible }: { student: Student; visible
         onPress={() => {
           if (exists && !confirming) return setConfirming(true);
           setMessage('');
-          void command.run<Issued>(path, {}, (value) => {
-            setIssued(value);
+          void command.run<Issued>(exists ? path + '/reset' : path, {}, (value) => {
+            // A repeated request is confirmed without the password, which is never stored.
+            setIssued(value.password ? value : null);
+            if (!value.password)
+              setMessage('A senha já havia sido trocada. Se não a anotou, gere outra.');
             setCurrent({ username: value.username, active: true });
             setConfirming(false);
           });

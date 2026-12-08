@@ -45,6 +45,8 @@ class Grant(Base):
     role: Mapped[str] = mapped_column(String(20))
     active: Mapped[bool] = mapped_column(default=True)
     can_view_care: Mapped[bool] = mapped_column(default=False)
+    # Set only for grants created by a school role; those follow the role and are revoked with it.
+    institution_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
 
 class Invitation(Base):
@@ -489,3 +491,11 @@ class PresentationRequest(Base):
     details: Mapped[dict] = mapped_column(JSON)
     delivery: Mapped[str] = mapped_column(String(20), default='registered')
     created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class LoginAttempt(Base):
+    """Recent failed student sign-ins, shared by every API process and kept across restarts."""
+    __tablename__ = 'login_attempts'
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    started_at: Mapped[str] = mapped_column(String(40))
+    count: Mapped[int] = mapped_column(default=0)

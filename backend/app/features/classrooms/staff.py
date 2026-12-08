@@ -9,6 +9,7 @@ from app.features import models as m
 from app.features.contracts import Input
 from app.features.learning import command
 from .access import school_access, rooms_query
+from .links import reconcile, assign_teacher, active_teacher
 
 router=APIRouter()
 class Staff(Input):
@@ -44,6 +45,7 @@ def change_staff(sid:str,body:Staff,adult=Depends(identity),db:Session=Depends(s
         current.role,current.active=body.role,body.active
         if not body.active:
             for member in db.scalars(select(m.ClassroomStaff).where(m.ClassroomStaff.adult_id==body.adult_id,m.ClassroomStaff.classroom_id.in_(select(m.Classroom.id).where(m.Classroom.school_id==sid)))):member.active=False
+        reconcile(db,school,body.adult_id,adult.id)
         db.flush();return {'adult_id':current.adult_id,'role':current.role,'active':current.active}
     return command(db,adult,key,'school-staff:'+sid,body.model_dump(),action)
 
@@ -51,11 +53,32 @@ def change_staff(sid:str,body:Staff,adult=Depends(identity),db:Session=Depends(s
 def change_classroom_staff(cid:str,body:ClassroomMember,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):
     room=db.get(m.Classroom,cid)
     if not room:raise HTTPException(404)
-    school_access(db,adult,room.school_id,True)
+    school=school_access(db,adult,room.school_id,True)
     membership=db.scalar(select(m.SchoolAccess).where(m.SchoolAccess.school_id==room.school_id,m.SchoolAccess.adult_id==body.adult_id,m.SchoolAccess.active==True))
     if not membership:raise HTTPException(422,'Primeiro associe a conta à equipe da escola.')
     def action():
         row=db.scalar(select(m.ClassroomStaff).where(m.ClassroomStaff.classroom_id==cid,m.ClassroomStaff.adult_id==body.adult_id))
         if not row:row=m.ClassroomStaff(classroom_id=cid,adult_id=body.adult_id);db.add(row)
-        row.active=body.active;db.flush();return {'classroom_id':cid,'adult_id':body.adult_id,'active':row.active}
+        row.active=body.active;db.flush()
+        if not body.active:reconcile(db,school,body.adult_id,adult.id)
+        return {'classroom_id':cid,'adult_id':body.adult_id,'active':row.active}
     return command(db,adult,key,'classroom-staff:'+cid,body.model_dump(),action)
+
+
+class Titular(Input):
+    adult_id:str=Field(min_length=1,max_length=128)
+
+@router.post('/classrooms/{cid}/teacher')
+def change_teacher(cid:str,body:Titular,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):
+    room=db.get(m.Classroom,cid)
+    if not room:raise HTTPException(404)
+    school=school_access(db,adult,room.school_id,True)
+    def action():
+        member=body.adult_id==school.owner_id or db.scalar(select(m.SchoolAccess.id).where(m.SchoolAccess.school_id==school.id,m.SchoolAccess.adult_id==body.adult_id,m.SchoolAccess.active==True))
+        if not member:raise HTTPException(422,'Primeiro associe a conta à equipe da escola.')
+        row=db.scalar(select(m.ClassroomStaff).where(m.ClassroomStaff.classroom_id==cid,m.ClassroomStaff.adult_id==body.adult_id))
+        if not row:row=m.ClassroomStaff(classroom_id=cid,adult_id=body.adult_id);db.add(row)
+        row.active=True
+        count=assign_teacher(db,school,room,body.adult_id,adult.id)
+        return {'classroom_id':cid,'teacher_id':body.adult_id,'students_linked':count}
+    return command(db,adult,key,'classroom-teacher:'+cid,body.model_dump(),action)

@@ -1,0 +1,9 @@
+{
+  "scope": "Disposable in-memory SQLite/FastAPI tests only; no real identity or remote data",
+  "staff_deactivation_status": 200,
+  "import_status": 200,
+  "revoked_teacher_reads_new_student_status": 200,
+  "revoked_teacher_reads_new_report_status": 200,
+  "new_student_existed_before": false,
+  "finding_reproduced": true
+}
