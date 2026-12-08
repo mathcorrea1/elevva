@@ -66,7 +66,7 @@ def throttle(request):
         while _requests and (next(iter(_requests.values()))[0] < now - 3600 or len(_requests) >= 4096):
             _requests.popitem(last=False)
         start, count = _requests.get(address, (now, 0))
-        if count >= 10:
+        if count >= 60:
             raise HTTPException(429, 'Recebemos muitas solicitações deste acesso. Tente novamente mais tarde.')
         _requests[address] = (start, count + 1)
 

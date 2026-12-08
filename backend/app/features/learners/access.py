@@ -22,6 +22,7 @@ from app.features.learning import grant
 router = APIRouter()
 COOKIE = 'eleva_learner'
 _attempts = OrderedDict()
+REDEEM_LIMIT = 120
 _lock = Lock()
 
 
@@ -52,7 +53,8 @@ def throttle(request):
         while _attempts and (next(iter(_attempts.values()))[0] < now - 60 or len(_attempts) >= 4096):
             _attempts.popitem(last=False)
         start, count = _attempts.get(address, (now, 0))
-        if count >= 20:
+        # Behind the gateway a whole school shares one address; codes carry 60 random bits.
+        if count >= REDEEM_LIMIT:
             raise HTTPException(429, 'Aguarde antes de tentar outro código.', headers={'Retry-After': '60'})
         _attempts[address] = (start, count + 1)
 

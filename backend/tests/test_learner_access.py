@@ -71,7 +71,7 @@ def test_adult_revoke_and_cookie_origin_validation(client):
 
 
 def test_invalid_codes_are_throttled(client):
-    for _ in range(20):
+    for _ in range(access.REDEEM_LIMIT):
         assert client.post('/learner/redeem', json={'code': 'AAAAAAAAAAAA'}).status_code == 401
     assert client.post('/learner/redeem', json={'code': 'AAAAAAAAAAAA'}).status_code == 429
 
