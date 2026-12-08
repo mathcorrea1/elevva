@@ -12,6 +12,7 @@ import { Page, Card, Copy, Action } from '@/shared/ui';
 import { MenuRow, SectionTitle } from '@/shared/ui/learning';
 import { ScreenTitle, ShortcutGrid, Metrics } from '@/shared/ui/presentation';
 import { useResource } from '@/shared/data/hooks';
+import { useTheme } from '@/shared/theme/ThemeProvider';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { useWorkspace } from '@/app/Workspace';
 import type { ScreenProps } from '@/app/routes';
@@ -26,6 +27,7 @@ type Context = {
   schools: { id: string; access_role: string; can_manage?: boolean }[];
 };
 export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
+  const { preferences } = useTheme();
   const { value, update, displayName } = useWorkspace();
   const data = useResource<Context>('/teaching/context' + contextQuery(value) + '&limit=3');
   const lessons = useResource<Paged<Lesson>>('/lessons?scope=mine&limit=3');
@@ -37,14 +39,14 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
       />
       <ContextPicker />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <View style={{ flexGrow: 1, flexBasis: 150 }}>
+        <View style={{ flexGrow: 1, flexBasis: 150 * preferences.font_scale }}>
           <Action
             icon={Plus}
             title="Criar aula"
             onPress={() => navigation.navigate('LessonBuilder')}
           />
         </View>
-        <View style={{ flexGrow: 1, flexBasis: 150 }}>
+        <View style={{ flexGrow: 1, flexBasis: 150 * preferences.font_scale }}>
           <Action
             secondary
             icon={Sparkles}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { View, Pressable, FlatList, Platform } from 'react-native';
-import { Plus, MoreHorizontal, ChevronRight, School } from 'lucide-react-native';
+import { View, Pressable, FlatList } from 'react-native';
+import { Plus, MoreHorizontal, School } from 'lucide-react-native';
 import { Copy, Action, Card, Field, Notice } from '@/shared/ui';
 import { Eyebrow } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
@@ -20,7 +20,12 @@ import { CharacteristicsForm, emptyCharacteristics } from './Characteristics';
 import type { Characteristics } from './Characteristics';
 import type { Student } from '@/shared/contracts';
 import type { ScreenProps } from '@/app/routes';
-export function StudentRow({
+export type Tasks = { completed_tasks?: number; pending_tasks?: number };
+function taskSummary({ completed_tasks: done = 0, pending_tasks: open = 0 }: Tasks) {
+  if (!done && !open) return 'Sem tarefas atribuídas';
+  return `${done} ${done === 1 ? 'concluída' : 'concluídas'} · ${open} ${open === 1 ? 'pendente' : 'pendentes'}`;
+}
+function StudentRow({
   student,
   open,
   menu,
@@ -70,15 +75,9 @@ export function StudentRow({
           <Copy muted size="caption">
             {student.next_step === 'assessment'
               ? 'Avaliação inicial pendente'
-              : 'Acompanhamento disponível'}
+              : taskSummary(student as Student & Tasks)}
           </Copy>
         </View>
-        <ChevronRight
-          size={18}
-          color={colors.secondary}
-          accessible={Platform.OS === 'web' ? undefined : false}
-          aria-hidden
-        />
       </Pressable>
       <IconAction label={'Mais ações para ' + student.name} icon={MoreHorizontal} onPress={menu} />
     </View>

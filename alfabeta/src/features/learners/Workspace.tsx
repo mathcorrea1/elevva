@@ -274,8 +274,9 @@ export function LearnerWorkspace({
           },
         }}
         onStateChange={(state) => {
-          let route: any = state;
-          while (route?.routes) route = route.routes[route.index || 0];
+          // Each tab keeps its stack under `state`; the active screen is the innermost one.
+          let route: any = state?.routes[state.index || 0];
+          while (route?.state) route = route.state.routes[route.state.index ?? 0];
           setExecuting(route?.name === 'LessonPlayer' || route?.name === 'Execute');
         }}
       >

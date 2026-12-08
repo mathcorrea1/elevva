@@ -1,4 +1,4 @@
-﻿import React, { useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
@@ -21,6 +21,14 @@ export function TabNavigation({
   const positions = useRef<Record<string, number>>({});
   const refs = useRef<(View | null)[]>([]);
   const [focused, setFocused] = useState<string | null>(null);
+  const current = state.routes[state.index].key;
+  useEffect(() => {
+    if (large && !sidebar)
+      scroll.current?.scrollTo({
+        x: Math.max(0, (positions.current[current] || 0) - width / 3),
+        animated: false,
+      });
+  }, [current, large, sidebar, width]);
   if (
     ['Execute', 'LessonPlayer'].includes(
       getFocusedRouteNameFromRoute(state.routes[state.index]) || '',
@@ -115,12 +123,8 @@ export function TabNavigation({
               positions.current[route.key] = event.nativeEvent.layout.x;
             }}
             onFocus={() => {
+              // No scrolling here: moving the bar while a finger or mouse is down swallows the tap.
               setFocused(route.key);
-              if (large && !sidebar)
-                scroll.current?.scrollTo({
-                  x: Math.max(0, (positions.current[route.key] || 0) - width / 3),
-                  animated: false,
-                });
             }}
             onBlur={() => setFocused(null)}
             {...(Platform.OS === 'web' ? { onKeyDown: (e: any) => keyboard(index, e) } : {})}
