@@ -5,6 +5,7 @@ import { Card, Copy, Field, Action, Notice } from '@/shared/ui';
 import { MenuRow } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { repository, operationId } from '@/shared/http/repository';
+import { useServerInfo } from '@/shared/http/capabilities';
 
 const TEMPLATE =
   'referencia;nome;nascimento;turma\n2026-001;Nome do estudante;10/03/2019;1º ano A\n';
@@ -45,6 +46,7 @@ function pickFile(done: (text: string) => void, fail: (message: string) => void)
 
 export function StudentImport({ schoolId }: { schoolId: string }) {
   const base = '/schools/' + schoolId + '/imports';
+  const server = useServerInfo();
   const [visible, setVisible] = useState(false);
   const [csv, setCsv] = useState('');
   const [preview, setPreview] = useState<Report | null>(null);
@@ -103,6 +105,7 @@ export function StudentImport({ schoolId }: { schoolId: string }) {
   const report = done || preview;
   const problems =
     report?.rows.filter((r) => r.status === 'error' || r.status === 'conflict') || [];
+  if (!server?.capabilities?.institution_import) return null;
   return (
     <>
       <MenuRow

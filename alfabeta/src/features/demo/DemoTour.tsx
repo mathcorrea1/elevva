@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Copy, Card, Action, Notice } from '@/shared/ui';
 import { Badge, Pills, Mascot } from '@/shared/ui/learning';
 import { PresentationRequest } from './PresentationRequest';
+import { useServerInfo } from '@/shared/http/capabilities';
 import { Activity } from '@/features/lessons/Activity';
 import { Reading } from '@/features/accessibility/Reading';
 import { useEntryIntent } from '@/features/onboarding/EntryIntent';
@@ -37,6 +38,8 @@ const question: Question = {
   max_attempts: null,
 };
 export function DemoTour() {
+  const server = useServerInfo();
+  const canRequest = !!server?.capabilities?.presentation_requests;
   const { choose } = useEntryIntent();
   const [tab, setTab] = useState('student');
   const [value, setValue] = useState<ResponseValue>(null);
@@ -52,7 +55,15 @@ export function DemoTour() {
     <View style={{ gap: 16 }}>
       <Badge text="PARA ESCOLAS E SECRETARIAS" />
       <Copy heading>Leve o Elevva para a sua rede.</Copy>
-      <Action title="Solicitar uma apresentação" onPress={() => setImplementation(true)} />
+      {canRequest ? (
+        <Action title="Solicitar uma apresentação" onPress={() => setImplementation(true)} />
+      ) : (
+        <Copy muted>
+          {server
+            ? 'O envio de solicitações ainda não está disponível neste servidor.'
+            : 'Conectando…'}
+        </Copy>
+      )}
       <Copy heading>Ou faça uma visita agora</Copy>
       <Copy muted>Exemplos ilustrativos, sem acessar contas, escolas ou estudantes reais.</Copy>
       <Pills
