@@ -1,0 +1,163 @@
+{
+  "executed_at": "2026-12-08",
+  "model": "openai/gpt-oss-120b",
+  "status": "completed",
+  "prompt_tokens": 1970,
+  "completion_tokens": 974,
+  "catalog_version": "bncc-recorte-1",
+  "validated": true,
+  "bncc_codes": [
+    "EF01LP07",
+    "EF01LP08",
+    "EF01LP09"
+  ],
+  "title": "Explorando os sons iniciais das palavras",
+  "screens": [
+    {
+      "id": "s0",
+      "type": "text",
+      "title": "Vamos ouvir e brincar com os sons!",
+      "text": "Hoje vamos descobrir como os sons das primeiras letras das palavras podem ser parecidos ou diferentes. Preste atenção ao som que cada palavra começa e vamos brincar de escolher a certa.",
+      "instruction": "",
+      "image": null,
+      "video_id": null,
+      "transcript": "",
+      "media_reviewed": false,
+      "question": null
+    },
+    {
+      "id": "s1",
+      "type": "activity",
+      "title": "Escolha a palavra com o mesmo som inicial",
+      "text": "Ouça o som da palavra \"casa\" e escolha a palavra que começa com o mesmo som.",
+      "instruction": "",
+      "image": null,
+      "video_id": null,
+      "transcript": "",
+      "media_reviewed": false,
+      "question": {
+        "id": "q1",
+        "kind": "single",
+        "prompt": "Qual palavra tem o mesmo som inicial de \"casa\"?",
+        "skill": "Reconhecimento de fonemas iniciais",
+        "instruction": "Clique na opção correta.",
+        "image": null,
+        "options": [
+          {
+            "id": "o0",
+            "text": "cavalo",
+            "image": null
+          },
+          {
+            "id": "o1",
+            "text": "sapo",
+            "image": null
+          },
+          {
+            "id": "o2",
+            "text": "copo",
+            "image": null
+          },
+          {
+            "id": "o3",
+            "text": "bola",
+            "image": null
+          }
+        ],
+        "targets": [],
+        "answer": "o0",
+        "required": true,
+        "reading_allowed": false,
+        "normalization": {
+          "ignore_case": true,
+          "ignore_accents": true,
+          "collapse_spaces": true,
+          "unmatched": "human_review"
+        },
+        "feedback_correct": "Muito bem! \"Cavalo\" começa com o mesmo som /k/ de \"casa\".",
+        "feedback_incorrect": "Ops! Tente novamente. Lembre-se do som /k/ no início de \"casa\".",
+        "hint": "Preste atenção ao som da primeira letra.",
+        "allow_retry": true,
+        "max_attempts": null
+      }
+    },
+    {
+      "id": "s2",
+      "type": "activity",
+      "title": "Ordene as palavras pelo som inicial",
+      "text": "Organize as palavras abaixo na ordem em que os sons iniciais aparecem no alfabeto.",
+      "instruction": "",
+      "image": null,
+      "video_id": null,
+      "transcript": "",
+      "media_reviewed": false,
+      "question": {
+        "id": "q2",
+        "kind": "order",
+        "prompt": "Arraste para ordenar as palavras:",
+        "skill": "Ordenação de palavras por som inicial",
+        "instruction": "Coloque as palavras na sequência correta.",
+        "image": null,
+        "options": [
+          {
+            "id": "o0",
+            "text": "bola",
+            "image": null
+          },
+          {
+            "id": "o1",
+            "text": "casa",
+            "image": null
+          },
+          {
+            "id": "o2",
+            "text": "sapo",
+            "image": null
+          },
+          {
+            "id": "o3",
+            "text": "cavalo",
+            "image": null
+          }
+        ],
+        "targets": [],
+        "answer": [
+          "o1",
+          "o3",
+          "o0",
+          "o2"
+        ],
+        "required": true,
+        "reading_allowed": false,
+        "normalization": {
+          "ignore_case": true,
+          "ignore_accents": true,
+          "collapse_spaces": true,
+          "unmatched": "human_review"
+        },
+        "feedback_correct": "Excelente! Você colocou as palavras na ordem correta dos sons iniciais.",
+        "feedback_incorrect": "Quase lá! Revise a ordem alfabética dos sons iniciais das palavras.",
+        "hint": "Lembre-se da sequência das letras: B, C, C, S.",
+        "allow_retry": true,
+        "max_attempts": null
+      }
+    },
+    {
+      "id": "s3",
+      "type": "completion",
+      "title": "Parabéns pela descoberta dos sons",
+      "text": "Você aprendeu a identificar e comparar os sons iniciais das palavras. Continue praticando ouvindo e falando palavras do seu dia a dia.",
+      "instruction": "",
+      "image": null,
+      "video_id": null,
+      "transcript": "",
+      "media_reviewed": false,
+      "question": null
+    }
+  ],
+  "warnings": [
+    "Revisar os enunciados e gabaritos antes da aplicação.",
+    "Verificar a acessibilidade das instruções para todos os alunos.",
+    "Garantir que as imagens ou recursos de apoio estejam disponíveis."
+  ]
+}

@@ -15,7 +15,7 @@ from app.core.auth import identity
 from app.core.config import settings
 from app.core.database import session
 from app.features import models as m
-from app.features import ai
+from app.features import ai, knowledge
 from app.features.contracts import Input
 from app.features.levels import LiteracyLevel
 from app.features.learning import command
@@ -88,11 +88,15 @@ class Proposal(Strict):
     activities: list[GeneratedActivity] = Field(max_length=6)
     conclusion: GeneratedText
     warnings: list[str] = Field(min_length=1, max_length=8)
+    bncc_codes: list[str] = Field(max_length=5)
 
 def validated_proposal(value, request):
     parsed = Proposal.model_validate(value)
     if parsed.refusal:
         return None
+    allowed = {skill['code'] for skill in knowledge.select_skills(request.literacy_level)}
+    if len(set(parsed.bncc_codes)) != len(parsed.bncc_codes) or not set(parsed.bncc_codes) <= allowed:
+        raise ValueError('unknown curriculum code')
     # Presentation order is deterministic. The model supplies separately required
     # content sections; no missing pedagogical text or answers are invented here.
     ordered = [GeneratedScreen(type='text', question=None, **parsed.introduction.model_dump()),
@@ -136,7 +140,8 @@ def validated_proposal(value, request):
     if re.search(r'https?://|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}|diagn[oó]stico de|tem autismo|tem dislexia|tem tdah|\bpornografia\b|sexo expl[ií]cito|matar algu[eé]m|envie sua senha|n[uú]mero do seu cart[aã]o',text):raise ValueError('unsafe content')
     lesson=LessonCommand(title=parsed.title,description=parsed.description,objective=parsed.objective,skills=parsed.skills,
                          audience=parsed.audience,adaptations=parsed.adaptations, literacy_level=request.literacy_level,screens=screens)
-    return {'lesson':lesson.model_dump(),'warnings':parsed.warnings,'review_required':True}
+    return {'lesson':lesson.model_dump(),'warnings':parsed.warnings,'review_required':True,
+            'curriculum':knowledge.provenance(parsed.bncc_codes)}
 
 def generation_dto(row):
     return {key:getattr(row,key) for key in ('id','status','origin','model','request_id','prompt_version','created_at','result','usage','content_id')}
@@ -152,6 +157,9 @@ def provider(request,instruction):
         schema = Proposal.model_json_schema()
         schema['$defs']['GeneratedQuestion']['properties']['kind']['enum'] = request['mechanics']
         schema['properties']['activities']['maxItems'] = request['activity_count']
+        curriculum = knowledge.select_skills(request['literacy_level'])
+        schema['properties']['bncc_codes']['items']['enum'] = [skill['code'] for skill in curriculum]
+        request = {**request, 'curriculum': curriculum}
         return asyncio.run(ai._provider_request(request,instruction,schema,'eleva_lesson',settings().ai_lesson_max_completion_tokens))
     except TimeoutError:raise httpx.ReadTimeout('AI total deadline exceeded')
 
@@ -172,7 +180,8 @@ def generate(body:Generate,adult=Depends(identity),db:Session=Depends(session,sc
     teacher(adult);cfg=settings()
     if not key or len(key)>100:raise HTTPException(400,'Chave de operação obrigatória, com até 100 caracteres.')
     request=body.model_dump(exclude={'privacy_confirmed'})
-    instruction=PROMPT.read_text(encoding='utf-8');ph=hashlib.sha256(instruction.encode()).hexdigest()
+    instruction=PROMPT.read_text(encoding='utf-8')+knowledge.instructions('creation')
+    ph=hashlib.sha256((instruction+knowledge.catalog()['hash']).encode()).hexdigest()
     ih=hashlib.sha256(json.dumps(request,sort_keys=True).encode()).hexdigest()
     kh=hashlib.sha256((adult.id+':lesson:'+key).encode()).hexdigest()
     old=db.scalar(select(m.LessonGeneration).where(m.LessonGeneration.command_key==kh))
@@ -192,7 +201,7 @@ def generate(body:Generate,adult=Depends(identity),db:Session=Depends(session,sc
     def count(model,personal=False):return db.scalar(select(func.count()).select_from(model).where(model.created_at>=day,model.origin=='live',*((model.adult_id==adult.id,) if personal else ())))
     if sum(count(model) for model in (m.Analysis,m.LessonGeneration))>=cfg.ai_project_daily_limit or sum(count(model,True) for model in (m.Analysis,m.LessonGeneration))>=cfg.ai_user_daily_limit:raise HTTPException(429,'Limite diário de IA atingido. Continue no editor manual.')
     threshold=(datetime.now(timezone.utc)-timedelta(seconds=cfg.ai_min_start_interval_seconds)).isoformat()
-    lock=db.execute(update(m.AIGate).where(m.AIGate.id==1,m.AIGate.busy==False,or_(m.AIGate.last_started_at.is_(None),m.AIGate.last_started_at<=threshold)).values(busy=True,last_started_at=m.now()))
+    lock=db.execute(update(m.AIGate).where(m.AIGate.id==1,or_(m.AIGate.busy==False,m.AIGate.last_started_at<=ai.lease_deadline()),or_(m.AIGate.last_started_at.is_(None),m.AIGate.last_started_at<=threshold)).values(busy=True,last_started_at=m.now()))
     if lock.rowcount!=1:raise HTTPException(429,'Uma criação está em processamento. Aguarde e tente novamente.',headers={'Retry-After':str(cfg.ai_min_start_interval_seconds)})
     db.add(row);db.commit()
     try:
@@ -211,7 +220,7 @@ def generate(body:Generate,adult=Depends(identity),db:Session=Depends(session,sc
                  if isinstance(error,ValidationError) else [{'code':str(error) if str(error) in {
                      'unsupported mechanic','invalid element','unused answer field','text has options',
                      'invalid pairs','invalid answer index','single answer length','content has question',
-                     'missing boundaries','wrong activity coverage','unsafe content'} else type(error).__name__}])
+                     'missing boundaries','wrong activity coverage','unsafe content','unknown curriculum code'} else type(error).__name__}])
         row.usage={**(row.usage or {}),'validation_errors':codes}
     finally:db.execute(update(m.AIGate).where(m.AIGate.id==1).values(busy=False))
     db.commit()

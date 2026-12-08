@@ -1,6 +1,7 @@
 import hashlib
 import json
 import asyncio
+import logging
 from pathlib import Path
 from typing import Literal, Annotated
 from datetime import datetime, timezone, timedelta
@@ -16,6 +17,7 @@ from .models import Analysis, Content, Assignment, Student, AIGate, LessonGenera
 from .contracts import Analyze, Review
 from .learning import grant, history, dto
 from .levels import ConfirmedLevel, LiteracyLevel, LABELS
+from . import knowledge
 
 router = APIRouter()
 Identifier = Annotated[str, Field(min_length=1, max_length=100)]
@@ -67,6 +69,11 @@ def validate_result(value, snapshot):
     return parsed.model_dump()
 
 
+def lease_deadline():
+    """A gate older than this cannot belong to a running provider call."""
+    return (datetime.now(timezone.utc) - timedelta(seconds=settings().ai_timeout_seconds * 2)).isoformat()
+
+
 def snapshot_for(db, sid, synthetic):
     events = history(db, sid)[:20]
     instrument = next((e.get('instrument_snapshot') for e in events if e['kind'] == 'assessment' and e.get('instrument_snapshot')), None) if not synthetic else None
@@ -90,9 +97,13 @@ def snapshot_for(db, sid, synthetic):
         # Deliberately do not send free text (may contain names/diagnoses/injection).
     activities = list(db.scalars(select(Content).where(Content.status == ('synthetic' if synthetic else 'published'), Content.kind == 'activity',Content.archived_at.is_(None))))
     references = [{'id': instrument['review_id'] + ':' + str(index), 'title': r['title'], 'text': r['excerpt']} for index, r in enumerate(instrument['references'])] if instrument else []
+    student_level = db.get(Student, sid).confirmed_level
     return {'schema_version': '2', 'evidence': evidence, 'technical_test': synthetic,
+            # Curriculum context is separate from instrument sources and can never justify a level.
+            'curriculum_context': {'version': knowledge.catalog()['version'], 'is_rubric': False,
+                                   'skills': knowledge.select_skills(student_level, 3)},
             'literacy_levels': {key:value for key,value in LABELS.items() if key != 'silabico'},
-            'previous_confirmed_level': db.get(Student, sid).confirmed_level,
+            'previous_confirmed_level': student_level,
             'rubric': {'id': 'synthetic-integration-v1' if synthetic else instrument['id'] if instrument else None,
                        'approved': bool(instrument), 'scope': 'technical_test_only' if synthetic else 'reviewed' if instrument else 'pending_D03',
                        'rules': 'Teste sintético: apenas quando item som-inicial=A e resposta=A sugerir silabico-sem-valor; resposta=B sugerir pre-silabico. Sem correspondência, insuficiência. Não constitui rubrica pedagógica.' if synthetic else instrument['rubric_text'] if instrument else None},
@@ -146,7 +157,7 @@ def analyze(sid: str, body: Analyze, adult=Depends(identity), db: Session = Depe
     if not key:
         raise HTTPException(400, 'Idempotency-Key obrigatório')
     snapshot = snapshot_for(db, sid, body.synthetic_instrument)
-    instruction = PROMPT.read_text(encoding='utf-8')
+    instruction = PROMPT.read_text(encoding='utf-8') + knowledge.instructions('analysis')
     if body.synthetic_instrument:
         instruction += '\nModo técnico sintético isolado: a rubrica NÃO é aprovada. Exclusivamente neste teste, exercite o campo suggestion usando as regras artificiais explícitas do snapshot. Identifique o resultado como teste sem validade pedagógica. Esta exceção nunca autoriza uso com estudantes reais.'
     prompt_hash = hashlib.sha256(instruction.encode()).hexdigest()
@@ -174,7 +185,7 @@ def analyze(sid: str, body: Analyze, adult=Depends(identity), db: Session = Depe
         gate = AIGate(id=1, busy=False)
         db.add(gate)
         db.flush()
-    if gate.busy or (gate.last_started_at and (datetime.now(timezone.utc) - datetime.fromisoformat(gate.last_started_at)).total_seconds() < cfg.ai_min_start_interval_seconds):
+    if (gate.busy and (gate.last_started_at or '') > lease_deadline()) or (gate.last_started_at and (datetime.now(timezone.utc) - datetime.fromisoformat(gate.last_started_at)).total_seconds() < cfg.ai_min_start_interval_seconds):
         raise HTTPException(429, 'Aguarde antes de iniciar outra análise', headers={'Retry-After': str(cfg.ai_min_start_interval_seconds)})
     day = datetime.now(timezone.utc).date().isoformat()
     project_count = db.scalar(select(func.count()).select_from(Analysis).where(Analysis.created_at >= day, Analysis.origin == 'live'))
@@ -201,7 +212,12 @@ def analyze(sid: str, body: Analyze, adult=Depends(identity), db: Session = Depe
         row.status = 'invalid_response'
     except httpx.HTTPError:
         row.status = 'unavailable'
-    gate.busy = False
+    except Exception:
+        # Unexpected failures release the gate and are recorded; the learning data stays untouched.
+        row.status = 'unavailable'
+        logging.getLogger('eleva.ai').exception('analysis failed')
+    finally:
+        gate.busy = False
     db.commit()
     grant(db, adult, sid)
     return dto(row)

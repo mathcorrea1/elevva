@@ -16,7 +16,7 @@ def request():
 def proposal(title='Animais e palavras'):
     return {'refusal':False,'title':title,'description':'Proposta sintética para teste de integração.','objective':'Explorar palavras familiares.',
             'skills':['Reconhecimento de palavras'],'audience':'Grupo de aprendizagem','adaptations':'Instruções curtas.',
-            'warnings':['Revisão pedagógica necessária.'],
+            'warnings':['Revisão pedagógica necessária.'],'bncc_codes':[],
             'introduction':{'title':'Vamos explorar','text':'Observe as palavras com atenção.'},
             'activities':[{'title':'Uma descoberta','text':'','question':{
                     'kind':'single','prompt':'Qual palavra nomeia um animal?','skill':'Reconhecimento de palavras','instruction':'Escolha uma opção.',
