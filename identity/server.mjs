@@ -1,10 +1,14 @@
 import { createServer } from 'node:http';
 import { toNodeHandler } from 'better-auth/node';
-import { auth } from './auth.mjs';
+import { auth, mail } from './auth.mjs';
+import { internalRoutes } from './students.mjs';
 import { mailCapabilities } from './mail-policy.mjs';
 const origins = (process.env.TRUSTED_ORIGINS || '').split(',');
 const handler = toNodeHandler(auth);
+const internal = internalRoutes({auth, mail});
 createServer((req, res) => {
+  // No CORS headers: browsers can never call the server-to-server routes.
+  if (req.url?.startsWith('/internal/')) {internal(req, res); return;}
   if (req.method === 'GET' && req.url?.split('?')[0] === '/api/auth/eleva-capabilities') {
     const origin = req.headers.origin;
     if (origin && origins.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);

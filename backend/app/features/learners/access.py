@@ -74,11 +74,11 @@ def learner(request: Request, db: Session = Depends(session, scope='function')):
     header = request.headers.get('authorization', '')
     token = header[7:] if header.lower().startswith('bearer ') else request.cookies.get(COOKIE, '')
     if not token.startswith('learner.'):
-        raise HTTPException(401, 'Entre com seu código de estudante.')
+        raise HTTPException(401, 'Entre novamente como estudante.')
     row = db.scalar(select(m.LearnerAccess).where(m.LearnerAccess.session_hash == digest(token),
             m.LearnerAccess.revoked == False, m.LearnerAccess.session_expires_at > m.now()))
     if not row:
-        raise HTTPException(401, 'Acesso encerrado. Peça um novo código ao adulto responsável.')
+        raise HTTPException(401, 'Acesso encerrado. Entre novamente ou peça ajuda a um adulto.')
     adult = db.get(m.Adult, row.issuer_id)
     g = db.scalar(select(m.Grant).where(m.Grant.adult_id == row.issuer_id, m.Grant.student_id == row.student_id, m.Grant.active == True))
     if not adult or not g:
@@ -148,19 +148,36 @@ def redeem(body: Redeem, request: Request, response: Response, db: Session = Dep
     if not issuer or not db.scalar(select(m.Grant.id).where(m.Grant.adult_id == row.issuer_id,
             m.Grant.student_id == row.student_id, m.Grant.active == True)):
         raise HTTPException(401, 'Código indisponível. Peça um novo código ao adulto.')
-    token = 'learner.' + secrets.token_urlsafe(32)
-    expires = datetime.now(timezone.utc) + timedelta(hours=settings().learner_session_hours)
+    token, expires = new_token()
     changed = db.execute(update(m.LearnerAccess).where(m.LearnerAccess.id == row.id,
                 m.LearnerAccess.redeemed_at.is_(None), m.LearnerAccess.revoked == False,
                 m.LearnerAccess.code_expires_at > m.now()).values(
-                    redeemed_at=m.now(), session_hash=digest(token), session_expires_at=expires.isoformat()))
+                    redeemed_at=m.now(), session_hash=digest(token), session_expires_at=expires.isoformat(),
+                    preferences=remembered_preferences(db, row.student_id)))
     if changed.rowcount != 1:
         raise HTTPException(401, 'Código indisponível. Peça um novo código ao adulto.')
+    return signed_in(response, token, db.get(m.Student, row.student_id), expires)
+
+
+def new_token():
+    return 'learner.' + secrets.token_urlsafe(32), datetime.now(timezone.utc) + timedelta(hours=settings().learner_session_hours)
+
+
+def remembered_preferences(db, student_id):
+    """Accessibility choices belong to the student, not to one short-lived session."""
+    for value in db.scalars(select(m.LearnerAccess.preferences).where(m.LearnerAccess.student_id == student_id,
+            m.LearnerAccess.redeemed_at.is_not(None)).order_by(m.LearnerAccess.redeemed_at.desc()).limit(10)):
+        if value:
+            return value
+    return {}
+
+
+def signed_in(response, token, student, expires):
     response.set_cookie(COOKIE, token, httponly=True, secure=settings().auth_base_url.startswith('https://'),
                         samesite='lax', max_age=settings().learner_session_hours * 3600,
                         path=(settings().api_root_path or '') + '/')
     response.headers['Cache-Control'] = 'no-store'
-    return {'token': token, 'student': student_projection(db.get(m.Student, row.student_id)), 'expires_at': expires.isoformat()}
+    return {'token': token, 'student': student_projection(student), 'expires_at': expires.isoformat()}
 
 
 @router.get('/learner/me')

@@ -21,6 +21,9 @@ from .lessons.drafts import router as lesson_drafts_router
 from .classrooms.overview import router as institutional_overview_router
 from .learners.access import router as learner_access_router
 from .learners.learning import router as learner_learning_router
+from .learners.credentials import router as learner_credentials_router
+from .classrooms.imports import router as imports_router
+from .commercial.router import router as commercial_router
 
 router = APIRouter()
 router.include_router(identity_router)
@@ -45,3 +48,6 @@ router.include_router(lesson_drafts_router)
 router.include_router(institutional_overview_router)
 router.include_router(learner_access_router)
 router.include_router(learner_learning_router)
+router.include_router(learner_credentials_router)
+router.include_router(imports_router)
+router.include_router(commercial_router)

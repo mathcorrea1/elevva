@@ -40,6 +40,15 @@ def main():
         if env_path.exists():
             (backup / 'backend.env').write_bytes(env_path.read_bytes())
         set_key(str(env_path), 'LEARNER_ACCESS_SECRET', secrets.token_urlsafe(48))
+    identity_path = ROOT / 'identity' / '.env'
+    shared = dotenv_values(env_path).get('STUDENT_IDENTITY_SECRET') or dotenv_values(identity_path).get('STUDENT_IDENTITY_SECRET')
+    if not shared:
+        import secrets
+        shared = secrets.token_urlsafe(48)
+    for path in (env_path, identity_path):
+        if dotenv_values(path).get('STUDENT_IDENTITY_SECRET') != shared:
+            from dotenv import set_key
+            set_key(str(path), 'STUDENT_IDENTITY_SECRET', shared, quote_mode='never')
     command.upgrade(Config('alembic.ini'), 'head')
     print('Bancos locais preservados em backup; migrations locais prontas.')
 

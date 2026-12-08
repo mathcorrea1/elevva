@@ -455,3 +455,37 @@ Index('ix_assessments_student_created',Assessment.student_id,Assessment.created_
 Index('ix_observations_student_created',Observation.student_id,Observation.created_at)
 Index('ix_enrollments_student_classroom',Enrollment.student_id,Enrollment.classroom_id)
 Index('ix_content_shares_recipient_status',ContentShare.recipient_id,ContentShare.status,ContentShare.created_at)
+
+
+class StudentLogin(Base):
+    """Links a student to the identity user holding the password. No password data lives here."""
+    __tablename__ = 'student_logins'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    student_id: Mapped[str] = mapped_column(ForeignKey('students.id'), unique=True)
+    identity_user_id: Mapped[str] = mapped_column(String(128), unique=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey('adults.id'))
+    active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class StudentReference(Base):
+    """The institution's own identifier for a student; the only deduplication key used by imports."""
+    __tablename__ = 'student_references'
+    __table_args__ = (UniqueConstraint('school_id', 'reference'),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    school_id: Mapped[str] = mapped_column(ForeignKey('schools.id'), index=True)
+    student_id: Mapped[str] = mapped_column(ForeignKey('students.id'), index=True)
+    reference: Mapped[str] = mapped_column(String(40))
+    created_by: Mapped[str] = mapped_column(ForeignKey('adults.id'))
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class PresentationRequest(Base):
+    """Commercial contact left by an institution; unrelated to product accounts."""
+    __tablename__ = 'presentation_requests'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    client_key: Mapped[str] = mapped_column(String(64), unique=True)
+    details: Mapped[dict] = mapped_column(JSON)
+    delivery: Mapped[str] = mapped_column(String(20), default='registered')
+    created_at: Mapped[str] = mapped_column(String(40), default=now)

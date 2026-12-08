@@ -11,6 +11,11 @@ from app.features.models import Adult
 # Reuse transport/TLS setup, never identities or responses. Every request is still introspected.
 _identity_transport = httpx.HTTPTransport(retries=0)
 atexit.register(_identity_transport.close)
+STUDENT_DOMAIN = '@alunos.eleva.invalid'
+
+class IdentityUnavailable(Exception):
+    pass
+
 
 class BorrowedIdentityTransport(httpx.BaseTransport):
     def handle_request(self, request):
@@ -24,6 +29,22 @@ def introspect(url, headers):
     # A fresh cookie jar per call prevents any session cookie crossing accounts on a pooled client.
     with httpx.Client(transport=BorrowedIdentityTransport(), timeout=8, trust_env=False) as client:
         return client.get(url,headers=headers,params={'disableCookieCache':'true'})
+
+
+def identity_internal(path, body):
+    """Server-to-server call to the identity service. Returns (status, json)."""
+    config = settings()
+    base = (config.auth_internal_url or config.auth_base_url).rstrip('/')
+    if not base or len(config.student_identity_secret) < 32:
+        raise IdentityUnavailable
+    try:
+        with httpx.Client(transport=BorrowedIdentityTransport(), timeout=10, trust_env=False) as client:
+            response = client.post(base + path, json=body, headers={'x-eleva-internal': config.student_identity_secret})
+        if response.status_code >= 500 or response.status_code == 404:
+            raise IdentityUnavailable
+        return response.status_code, response.json()
+    except (httpx.HTTPError, ValueError):
+        raise IdentityUnavailable
 
 
 def identity(request: Request, db: Session = Depends(session, scope='function')) -> Adult:
@@ -58,6 +79,8 @@ def identity(request: Request, db: Session = Depends(session, scope='function'))
         if not result or not result.get('session') or not result.get('user', {}).get('id'):
             raise HTTPException(401, 'Entre novamente')
         subject = result['user']['id']
+        if str(result['user'].get('email', '')).lower().endswith(STUDENT_DOMAIN):
+            raise HTTPException(403, 'O acesso do estudante não autoriza operações de adulto.')
     except (httpx.HTTPError, ValueError):
         raise HTTPException(503, 'Serviço de identidade indisponível')
     adult = db.get(Adult, subject)

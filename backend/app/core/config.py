@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     ai_lesson_max_completion_tokens: int = Field(default=6000, ge=1000, le=10000)
     pedagogical_reviewer_subjects: str = ''
     learner_access_secret: str = ''
+    # Shared only with the identity service; enables student username/password access.
+    student_identity_secret: str = ''
     learner_code_minutes: int = Field(default=15, ge=1, le=60)
     learner_session_hours: int = Field(default=8, ge=1, le=24)
     demo_synthetic_content: bool = False

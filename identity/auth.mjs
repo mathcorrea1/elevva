@@ -5,6 +5,7 @@ import pg from 'pg';
 import { PostgresDialect } from 'kysely';
 import { createMailer } from './mail.mjs';
 import { mailFlowGuard } from './mail-policy.mjs';
+import { rejectStudentAddresses } from './students.mjs';
 
 if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32) {
   throw new Error('Configure a random BETTER_AUTH_SECRET (32+ chars) in identity/.env; never in the APK.');
@@ -12,7 +13,7 @@ if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 3
 const local = process.env.NODE_ENV === 'development' && !process.env.DATABASE_URL;
 if (!local && !process.env.DATABASE_URL?.startsWith('postgres')) throw new Error('Configure PostgreSQL');
 if (process.env.NODE_ENV === 'production' && !process.env.BETTER_AUTH_URL?.startsWith('https://')) throw new Error('Production identity requires HTTPS');
-const mail = createMailer();
+export const mail = createMailer();
 const schemaName = process.env.DATABASE_SCHEMA || 'eleva_identity';
 if (!/^[a-z][a-z0-9_]{0,62}$/.test(schemaName) || schemaName === 'neon_auth') throw new Error('Invalid identity schema');
 export const identityPool = local ? null : new pg.Pool({connectionString: process.env.DATABASE_URL, max: 5});
@@ -35,6 +36,6 @@ export const auth = betterAuth({
     await mail.sendMail({from: process.env.SMTP_FROM, to: user.email, subject: 'Eleva — confirmar e-mail', text: `Confirme seu e-mail neste link: ${url}`});
   }}} : {}),
   session: {cookieCache: {enabled: false}},
-  hooks: {before: mailFlowGuard()},
+  hooks: {before: rejectStudentAddresses(mailFlowGuard())},
   plugins: [bearer()],
 });
