@@ -1,6 +1,86 @@
 # Relatório de execução — Claude Code, 08/12/2026
 
-Continuidade delegada pela [passagem 32](32-passagem-claude.md), na branch `feat/consolidacao-institucional`. **Nenhum deploy e nenhuma migration remota foram executados.** Este relatório não declara o produto homologado.
+Branch `feat/consolidacao-institucional`. **Nenhum deploy e nenhuma migration remota.** Este relatório não declara o produto homologado.
+
+> **A seção 0 é a continuação pedida na [passagem 35](35-continuacao-claude.md) e prevalece sobre as seções 1–12**, que registram a primeira rodada.
+
+## 0. Continuação
+
+### 0.1 Situação
+
+| Item | Implementado | Testado | Serviço real | Online | Pendente |
+|---|---|---|---|---|---|
+| P0: professor desligado | Sim | Regressão, reprodutor e tela local | — | Não | Deploy |
+| Credenciais: retry e falha parcial | Sim | Falhas injetadas | Biblioteca de identidade em teste | Não | Deploy |
+| Limites de login no banco | Sim | SQLite, um processo | — | Não | PostgreSQL e múltiplos processos reais |
+| Importação de professores | Sim | API e conferência na tela | — | Não | Planilhas reais |
+| Retenção de contatos comerciais | Sim (180 dias) | API | — | Não | Decisão de privacidade |
+| Verificação de gabaritos da IA | Sim | Testes e chamadas reais | Groq | Não | Revisão pedagógica |
+| Seed com histórico no tempo | Sim | Testes e carga local | — | Só local | — |
+| Correções de UX | Sim | Capturas locais | — | Só no APK 1.0.3 | Aparelho |
+| APK 1.0.3 (4) | Build pedida | Exportação e varredura do envio | Expo | Na fila | Baixar, inspecionar, instalar |
+| `main` | Não integrada | — | — | — | Ver 0.7 |
+
+### 0.2 Autorização (P0)
+
+- Vínculos criados pela instituição passam a registrar a origem (`grants.institution_id`). Convites, família e cadastro próprio não têm essa marca e nunca são revogados por esta regra.
+- Desligar da escola, remover da turma ou rebaixar um gestor revoga o que o papel concedia e encerra sessões de estudante emitidas por aquela conta. A propriedade do cadastro passa à gestão principal.
+- A importação confere o titular no momento da gravação. Turma sem titular ativo é avisada na conferência; só a gestão recebe acesso.
+- Novo `POST /classrooms/{id}/teacher` e botão "Definir como titular". Reativar alguém não devolve acesso sozinho.
+- O reprodutor da revisão 34 passou de HTTP 200 para 404 no cadastro e no relatório. Na tela, a professora desligada caiu de 15 para 11 estudantes, mantendo os vínculos próprios.
+- A migration `a27c4e91b5d0` marca os vínculos criados pela importação anterior e fecha os de quem já tinha saído (testado em SQLite com dados montados). A origem anterior é inferida do registro de auditoria.
+
+### 0.3 Credenciais
+
+- Criar e redefinir são operações separadas; repetir a criação devolve 409 sem trocar a senha.
+- Redefinição e recuperação são idempotentes e o recibo guardado não contém senha. A repetição volta sem senha.
+- O lote devolve resultado por estudante. "Gerar senha nova para quem nunca entrou" recupera cartões perdidos sem tocar em quem já usa.
+- Limite: 8 falhas por usuário em 10 minutos, gravado no banco. Acima de 300 tentativas pendentes na mesma origem, cada usuário cai para 3, sem bloquear quem acerta. Atrás do gateway a origem é única para todos, então não há bloqueio por IP.
+- O resgate por código e o formulário comercial ainda limitam em memória.
+
+### 0.4 IA e BNCC
+
+- Duas barreiras novas: regras determinísticas (som/letra inicial, ordem alfabética, sílabas, repetidas, mídia inexistente) e uma segunda leitura do modelo **sem o gabarito**. Dúvidas aparecem para o professor; nada é aprovado nem publicado automaticamente.
+- **O modelo errou gabaritos com frequência.** Nas chamadas reais com dados sintéticos ([1](evidencias/ia-gabaritos-live-2026-12-08.json), [2](evidencias/ia-gabaritos-live-2-2026-12-08.json), [3](evidencias/ia-gabaritos-live-3-2026-12-08.json), [4](evidencias/ia-gabaritos-live-4-2026-12-08.json)): marcou só "cavalo" quando as quatro opções atendiam; montou "lirabo" como se fosse uma palavra; pediu para "escutar" um áudio inexistente. Na prova 3 e 4 as dúvidas foram sinalizadas. Antes disso, a prova 1 passou "borracha" para "apagar o quadro", o que motivou incluir respostas escritas.
+- O pedido de ordenar + escrever foi rejeitado pela validação em várias tentativas. A rejeição é segura, mas custa cota.
+- As verificações não são completas. Uma questão sem dúvida sinalizada **não** está validada.
+- Entradas diferentes geraram aulas, formatos e códigos BNCC diferentes. A análise individual foi chamada ao vivo com instrumento sintético; sem nível confirmado, nenhum item BNCC é anexado a ela.
+- Não existem análise de turma nem sugestão de trilha por IA. D03 e D15 seguem abertas.
+
+### 0.5 Telas
+
+Capturas `final-*.png` em [evidencias](evidencias/): professor (início, construtor, trilhas, estudantes, perfil, configurações, relatórios, filtros, IA), estudante (início, executor, pausa, retomada), gestor (escola, equipe, titular, importações), responsável, escuro + alto contraste + fonte máxima, 320 e 1366 px. Sem rolagem horizontal nos percursos.
+
+Corrigido: botão de Libras cobrindo "Confirmar resposta" no executor do estudante; toque perdido nas abas com fonte grande; início docente sem hero grande; ação redundante nos filtros; linha de estudante agora mostra tarefas. A retomada voltou à mesma tela (4 de 8).
+
+Não revisado visualmente: autoria de trilhas, passos 2 e 3 do construtor, compartilhamento e atribuição, relatórios com turma selecionada, tema escuro no estudante, TalkBack, iOS e aparelho. Esses fluxos têm testes automatizados anteriores. Observado e não alterado: conteúdos antigos do banco local ainda exibem "cenário fictício" no título; a faixa dos atalhos flutuantes ocupa altura útil.
+
+### 0.6 Verificações e APK
+
+- Backend 134, identidade 8, frontend 68 testes; TypeScript e ESLint sem erros; exportações web e Android.
+- PostgreSQL **não executado** (Docker desligado); apenas o SQL foi gerado para o dialeto.
+- APK 1.0.2 (3), pronto e inspecionado estaticamente: `com.elevva`, assinatura v2, nenhum dos 22 valores privados, aponta à API publicada. [Download](https://expo.dev/artifacts/eas/bkh-8Bw-pLteO3GfrMtEGczGvG-OhelpCbwlH0kx20k.apk). **Pede câmera, microfone, armazenamento e sobreposição sem precisar.**
+- APK 1.0.3 (4), fonte `4c4bbd8`, remove essas permissões e traz as correções: [acompanhar e baixar](https://expo.dev/accounts/eleva-student/projects/eleva-student/builds/66cfefa8-bcc9-4014-896d-e0a942eef6b9). Estava na fila; confira antes de distribuir e teste a escolha de imagem no aparelho.
+- Login por senha, importações e pedido de apresentação continuam ocultos no APK até o deploy.
+- Durante o pedido da build, sobrescrevi por engano `alfabeta/eas.json`; restaurei do Git antes de enviar (sem alterações pendentes no arquivo).
+
+### 0.7 Publicação
+
+`origin/main` está 17 commits atrás (mais o commit deste relatório), sem divergência. Não tentei o push de novo: ele foi negado antes pelo controle de permissões. Também **não reconferi o autodeploy** (extensão do Chrome desconectada, sem CLI do Railway). Confirme no painel que web, API, identidade e Libras seguem sem gatilho e então:
+
+```bash
+git switch main
+git merge --ff-only feat/consolidacao-institucional
+git -c credential.https://github.com.username=mathcorrea1 push origin main
+```
+
+Deploy (exige aprovação própria): backup; `alembic upgrade head` (`f10a2b7c9d31` e `a27c4e91b5d0`); `STUDENT_IDENTITY_SECRET` igual na API e identidade; `AUTH_INTERNAL_URL` privado; identidade e API antes do web. Opcionais: `COMMERCIAL_INBOX`, `PRESENTATION_RETENTION_DAYS`.
+
+### 0.8 Abrir localmente e dependências externas
+
+`.\iniciar-eleva.ps1 -Demo` e http://localhost:8081; contas em `identity/ACESSOS-PITCH.local.md`. Se a janela abortar num aviso do Node, defina `NODE_NO_WARNINGS=1`. Minha validação deixou no banco local estudantes importados de teste, senhas de teste e uma conta docente desligada da Escola Horizonte.
+
+Dependem de você ou de terceiros: revisão pedagógica e de Libras; D03 e D15; privacidade e termos; remetente verificado e canal comercial; teste no aparelho.
 
 ## 1. Antes e depois desta sessão
 

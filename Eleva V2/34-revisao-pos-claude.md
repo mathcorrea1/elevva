@@ -53,3 +53,18 @@ A BNCC está integrada ao contexto do backend e houve chamada real de criação,
 7. Acompanhar/inspecionar o APK final e testar no Android real. Se o código mobile mudar, gerar outra build. Só considerar as novidades online após deploy e ensaio integrado.
 
 Dependências do usuário: revisão pedagógica e de Libras; decisões de privacidade/termos para dados reais; remetente verificado e canal comercial; teste no aparelho. Não há necessidade de recontratar stack, treinar IA ou reconstruir o app.
+
+## Resolução — continuação 35 (Claude, 08/12/2026)
+
+O texto acima é preservado como registro do achado. Detalhes e limites na seção 0 do [relatório 33](33-relatorio-execucao-claude.md).
+
+| Achado | Estado | Evidência |
+|---|---|---|
+| P0 professor desligado | Corrigido no código; não implantado | `tests/test_institution_authorization.py`; reprodutor retornou 404/404 |
+| Repetição trocava senha | Corrigido | Criar separado de redefinir; recibo sem senha |
+| Falha parcial no lote | Corrigido | Falha injetada: `created, failed, failed` e recuperação |
+| Limites em memória (login) | Passaram ao banco | Não testado com PostgreSQL nem vários processos |
+| Gabarito ambíguo | Mitigado, não resolvido | Regras e segunda leitura; o modelo continua errando |
+| Início docente e filtros | Ajustados | Capturas `final-*.png` |
+
+A execução do reprodutor gravou o resultado novo em `.eleva-local/claude-review/security-review-result.json`; o recibo `evidencias/revisao-autorizacao-2026-12-08.json` mantém o resultado original. Não houve revisão independente das correções.

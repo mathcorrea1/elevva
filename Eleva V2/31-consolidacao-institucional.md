@@ -55,3 +55,7 @@ Concluído e commitado em `feat/consolidacao-institucional`: incremento de filtr
 - Importação de professores (associa contas existentes) e retenção de 180 dias dos contatos comerciais.
 - Migration nova `a27c4e91b5d0` (testada em SQLite, inclusive backfill; PostgreSQL não executado, daemon Docker desligado).
 - 128 backend, 68 frontend, tsc/eslint ok. Próximo: IA/gabaritos, auditoria visual, APK, publicação.
+
+## Checkpoint — continuação 35, final (08/12)
+
+IA com verificação de gabaritos, auditoria renderizada com correções, seed temporal, APK 1.0.3 (4) pedido. 134/8/68 testes. Pendentes: concluir e inspecionar a build, reconferir autodeploy, publicar `main` (usuário), deploy com aprovação própria. Ver seção 0 do relatório 33.
