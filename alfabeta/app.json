@@ -4,7 +4,7 @@
     "slug": "eleva-student",
     "owner": "eleva-student",
     "scheme": "alfabeta",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "default",
     "icon": "./src/assets/images/icon.png",
     "userInterfaceStyle": "automatic",
@@ -25,7 +25,14 @@
         "backgroundColor": "#fdfcf9"
       },
       "package": "com.elevva",
-      "versionCode": 3
+      "versionCode": 4,
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "extra": {
       "eas": {
