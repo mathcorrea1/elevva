@@ -69,7 +69,7 @@ test('canceling a filtered period leaves context unchanged; removing a school cl
   );
   fireEvent.press(view.getByRole('button', { name: 'Trocar contexto e período' }));
   fireEvent.changeText(view.getByLabelText('Data inicial (DD/MM/AAAA)'), '05122026');
-  fireEvent.press(view.getByRole('button', { name: 'Cancelar alterações' }));
+  fireEvent.press(view.getByRole('button', { name: 'Fechar painel' }));
   expect(mockUpdate).not.toHaveBeenCalled();
   fireEvent.press(view.getByRole('button', { name: 'Remover filtro: São João' }));
   expect(mockUpdate).toHaveBeenCalledWith({ schoolId: '', classroomId: '', studentId: '' });

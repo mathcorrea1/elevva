@@ -71,7 +71,6 @@ export function PeriodFilter({
             setTo('');
           }}
         />
-        <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
       </Sheet>
     </>
   );

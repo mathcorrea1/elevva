@@ -139,9 +139,46 @@ def seed_pitch_data(db, actors, base, rows, reference_day=date(2026, 11, 30)):
                 if not in_progress and attempt_result(task, attempt)['passed'] and not task.completed_at:
                     task.completed_at = attempt.finished_at
     db.flush()
+    _history(db, put, identify, stamp, provisioned['students'], rows, actors)
+    db.flush()
     reports = {key: report(db, sid) for key, sid in provisioned['students'].items()}
     return {'seed': 'pitch-v1', 'reference_day': reference_day.isoformat(), 'students': provisioned['students'],
             'created': {t.name: difference for t in m.Student.metadata.sorted_tables if (difference := db.scalar(select(func.count()).select_from(t)) - before_counts[t.name]) > 0}, 'trails': {k: t.id for k, t in trails.items()},
             'ai_live': False, 'pedagogically_approved': False,
             'reports': {key: {field: reports[key][field] for field in ('completed_tasks', 'assigned_tasks', 'finished_attempts', 'assessments')}
                         for key, sid in provisioned['students'].items()}}
+
+
+def _history(db, put, identify, stamp, students, rows, actors):
+    """Revisits and notes on different days, so periods and charts have something to distinguish.
+
+    Revisits repeat tasks already finished; first submissions, completions and levels are unchanged.
+    """
+    for index, row in enumerate(rows):
+        sid = students[row.student_key]
+        firsts = list(db.scalars(select(m.Attempt).where(
+            m.Attempt.student_id == sid, m.Attempt.status == 'finished',
+            m.Attempt.id.in_([identify(f'attempt:{row.student_key}:{n}:0') for n in range(3)])
+        ).order_by(m.Attempt.finished_at)))
+        for number, first in enumerate(firsts):
+            for turn in range((index + number) % 3):
+                finished = datetime.fromisoformat(first.finished_at) + timedelta(days=3 + index % 4 + turn * 5)
+                if finished > datetime.fromisoformat(stamp(7)):
+                    continue
+                at = finished.isoformat()
+                key = f'history:{row.student_key}:{number}:{turn}'
+                if db.get(m.Attempt, identify(key)):
+                    continue
+                put(m.Attempt, key, assignment_id=first.assignment_id, student_id=sid, adult_id=first.adult_id,
+                    responses=copy.deepcopy(first.responses), drafts={}, supports_used=list(first.supports_used),
+                    interactions=[{**e, 'id': identify(key + ':' + e['item_id']), 'at': at} for e in first.interactions],
+                    cursor=first.cursor, visited=list(first.visited), status='finished', version=first.version,
+                    created_at=(finished - timedelta(minutes=12)).isoformat(), finished_at=at)
+        if firsts:
+            for turn in range(1 + index % 3):
+                put(m.Observation, f'history-note:{row.student_key}:{turn}', student_id=sid,
+                    adult_id=actors[row.teacher_label or row.guardian_label], context='Cenário fictício de acompanhamento',
+                    text=('Participou da atividade com apoio visual.', 'Retomou a tarefa depois de uma pausa.',
+                          'Pediu para ouvir a instrução novamente.')[(index + turn) % 3],
+                    details={'skill': 'Participação · exemplo', 'needs_support': False, 'support': 'Apoio visual'},
+                    created_at=stamp(-24 + (index * 3 + turn * 11) % 30))

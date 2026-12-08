@@ -149,7 +149,6 @@ export function ContextPicker() {
                 setDraft({ schoolId: '', classroomId: '', studentId: '', start: '', end: '' })
               }
             />
-            <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
           </>
         )}
       </Sheet>

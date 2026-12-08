@@ -422,7 +422,6 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
               title="Limpar filtros de acompanhamento"
               onPress={() => setDraft(empty)}
             />
-            <Action quiet title="Cancelar alterações" onPress={() => setOpen(false)} />
           </>
         )}
       </Sheet>

@@ -24,7 +24,7 @@ test('period draft is discarded on cancel and applied only with a valid order', 
   expect(
     view.getByRole('button', { name: 'Aplicar período' }).props.accessibilityState.disabled,
   ).toBe(true);
-  fireEvent.press(view.getByRole('button', { name: 'Cancelar alterações' }));
+  fireEvent.press(view.getByRole('button', { name: 'Fechar painel' }));
   expect(apply).not.toHaveBeenCalled();
   fireEvent.press(view.getByRole('button', { name: 'Filtrar período' }));
   expect(view.getByLabelText('Data inicial (DD/MM/AAAA)').props.value).toBe('01/10/2026');

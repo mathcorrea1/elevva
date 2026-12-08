@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import {
   Sparkles,
   BookOpen,
@@ -9,9 +9,8 @@ import {
   Route,
 } from 'lucide-react-native';
 import { Page, Card, Copy, Action } from '@/shared/ui';
-import { Mascot, MenuRow, SectionTitle, Badge } from '@/shared/ui/learning';
+import { MenuRow, SectionTitle } from '@/shared/ui/learning';
 import { ScreenTitle, ShortcutGrid, Metrics } from '@/shared/ui/presentation';
-import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import { useResource } from '@/shared/data/hooks';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { useWorkspace } from '@/app/Workspace';
@@ -27,57 +26,34 @@ type Context = {
   schools: { id: string; access_role: string; can_manage?: boolean }[];
 };
 export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
-  const { colors, preferences } = useTheme();
   const { value, update, displayName } = useWorkspace();
   const data = useResource<Context>('/teaching/context' + contextQuery(value) + '&limit=3');
   const lessons = useResource<Paged<Lesson>>('/lessons?scope=mine&limit=3');
   return (
     <Page>
-      <Badge text="ESPAÇO DO PROFESSOR" />
       <ScreenTitle
         title={'Olá, ' + (displayName.split(' ')[0] || 'professor') + '.'}
         subtitle="O que vamos ensinar hoje?"
       />
       <ContextPicker />
-      <View style={{ backgroundColor: colors.hero, borderRadius: 28, padding: 24, gap: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1, gap: 8 }}>
-            <Text
-              style={{
-                fontFamily: tokens.fontHeading,
-                color: colors.onHero,
-                fontSize: 25 * preferences.font_scale,
-                lineHeight: 33 * preferences.font_scale,
-              }}
-            >
-              Uma boa aula abre novos caminhos.
-            </Text>
-            <Text
-              style={{
-                fontFamily: tokens.fontFamily,
-                color: colors.heroMuted,
-                fontSize: 14 * preferences.font_scale,
-                lineHeight: 22 * preferences.font_scale,
-              }}
-            >
-              Monte sua próxima aula ou continue uma que já começou.
-            </Text>
-          </View>
-          <Mascot size={84} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexGrow: 1, flexBasis: 150 }}>
+          <Action
+            icon={Plus}
+            title="Criar aula"
+            onPress={() => navigation.navigate('LessonBuilder')}
+          />
         </View>
-        <Action
-          secondary
-          icon={Plus}
-          title="Criar uma aula"
-          onPress={() => navigation.navigate('LessonBuilder')}
-        />
+        <View style={{ flexGrow: 1, flexBasis: 150 }}>
+          <Action
+            secondary
+            icon={Sparkles}
+            title="Criar com IA"
+            accessibilityLabel="Criar aula com IA"
+            onPress={() => navigation.navigate('LessonAI')}
+          />
+        </View>
       </View>
-      <Action
-        secondary
-        icon={Sparkles}
-        title="Criar aula com IA"
-        onPress={() => navigation.navigate('LessonAI')}
-      />
       <ShortcutGrid
         columns={4}
         items={[
@@ -176,19 +152,12 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
         detail="Percursos prontos para organizar as aulas"
         onPress={() => navigation.navigate('Trails')}
       />
-      <Card>
-        <Badge text="MÓDULO OPCIONAL · INTELIGÊNCIA ARTIFICIAL" />
-        <Copy heading>Mais tempo para ensinar.</Copy>
-        <Copy muted>
-          Criação assistida de aulas e análise de evidências, sempre com revisão do professor.
-        </Copy>
-        <Action
-          secondary
-          icon={Sparkles}
-          title="Conhecer os recursos de IA"
-          onPress={() => navigation.navigate('AIHub')}
-        />
-      </Card>
+      <MenuRow
+        icon={Sparkles}
+        title="Recursos de IA"
+        detail="Opcionais, sempre com revisão do professor"
+        onPress={() => navigation.navigate('AIHub')}
+      />
     </Page>
   );
 }
