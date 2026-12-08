@@ -130,4 +130,12 @@ Solicitações recebidas: `python -m scripts.list_presentation_requests` no back
 
 ## 12. Git
 
-Commits temáticos sobre `7dd7a70`, integrados à `main` por fast-forward após este relatório; sem force push nem reescrita. `TCC Imagens/` e o ZIP permanecem fora do Git. A branch antiga `feat/consolidacao-mobile-jornadas` não foi apagada. O autodeploy não foi tocado nem reconferido nesta sessão; a passagem registra que está desativado.
+Commits temáticos sobre `7dd7a70` na branch `feat/consolidacao-institucional`. **A integração na `main` e o push não foram realizados:** o controle de permissões da ferramenta bloqueou o comando e não houve contorno. Em 08/12, `origin/main` e `main` local estavam iguais e esta branch à frente, o que permite fast-forward:
+
+```bash
+git switch main
+git merge --ff-only feat/consolidacao-institucional
+git -c credential.https://github.com.username=mathcorrea1 push origin main
+```
+
+Sem force push nem reescrita. `TCC Imagens/` e o ZIP permanecem fora do Git. A branch antiga `feat/consolidacao-mobile-jornadas` não foi apagada. O autodeploy não foi tocado nem reconferido nesta sessão; a passagem registra que está desativado.
