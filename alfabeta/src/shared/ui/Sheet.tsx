@@ -101,6 +101,8 @@ export function Sheet({
     };
   }, [visible]);
   const desktop = width >= 800;
+  // Long titles with enlarged text break inside words next to the close button, so it moves above them.
+  const stacked = preferences.font_scale > 1.25 && width < 420;
   return (
     <Modal
       transparent
@@ -149,14 +151,14 @@ export function Sheet({
           </View>
           <View
             style={{
-              flexDirection: 'row',
+              flexDirection: stacked ? 'column-reverse' : 'row',
               gap: 12,
-              alignItems: 'center',
+              alignItems: stacked ? 'stretch' : 'center',
               paddingHorizontal: 24,
               paddingBottom: 12,
             }}
           >
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: stacked ? undefined : 1 }}>
               <Copy heading>{title}</Copy>
             </View>
             <Pressable
@@ -168,6 +170,7 @@ export function Sheet({
               style={({ pressed }) => ({
                 minWidth: 48,
                 minHeight: 48,
+                alignSelf: stacked ? 'flex-end' : undefined,
                 borderRadius: 16,
                 alignItems: 'center',
                 justifyContent: 'center',

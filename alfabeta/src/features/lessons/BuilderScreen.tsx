@@ -68,7 +68,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
   const lid = route.params?.lessonId;
   const resource = useResource<Lesson>(lid ? '/lessons/' + lid : null);
   const save = useCommand();
-  const { colors } = useTheme();
+  const { colors, preferences } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [title, setTitle] = useState('');
@@ -197,7 +197,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
           }}
         >
           <IconAction icon={ArrowLeft} label="Voltar" onPress={() => navigation.goBack()} />
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, minWidth: 80 * preferences.font_scale }}>
             <Copy heading>Ateliê</Copy>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

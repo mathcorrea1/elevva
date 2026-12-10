@@ -17,6 +17,12 @@ export function TabNavigation({
     Platform.OS === 'web' && width >= 1000 && preferences.font_scale * fontScale <= 1.25;
   const effectiveScale = preferences.font_scale * fontScale;
   const large = effectiveScale > 1.6 || (width < 480 && effectiveScale > 1.25) || width < 300;
+  // Few destinations that do not fit in one row go to two rows instead of hiding the last one.
+  const grid =
+    large &&
+    !sidebar &&
+    state.routes.length <= 4 &&
+    state.routes.length * Math.max(112, 76 * effectiveScale) > width;
   const scroll = useRef<ScrollView>(null);
   const positions = useRef<Record<string, number>>({});
   const refs = useRef<(View | null)[]>([]);
@@ -75,7 +81,8 @@ export function TabNavigation({
             }
           : {
               flexDirection: 'row',
-              flexWrap: 'nowrap',
+              flexWrap: grid ? 'wrap' : 'nowrap',
+              width: grid ? width : undefined,
               borderTopWidth: 1,
               borderColor: colors.divider,
               backgroundColor: colors.surface,
@@ -155,15 +162,17 @@ export function TabNavigation({
             }}
             style={({ pressed }) => ({
               width: sidebar ? '100%' : undefined,
-              flexBasis: sidebar ? undefined : 0,
+              flexBasis: sidebar ? undefined : grid ? '50%' : 0,
               flexGrow: sidebar ? undefined : 1,
               minWidth: sidebar
                 ? 0
-                : large
-                  ? state.routes.length <= 3
-                    ? Math.floor(width / state.routes.length)
-                    : Math.max(112, 76 * effectiveScale)
-                  : tokens.touchTarget,
+                : grid
+                  ? 0
+                  : large
+                    ? state.routes.length <= 3
+                      ? Math.floor(width / state.routes.length)
+                      : Math.max(112, 76 * effectiveScale)
+                    : tokens.touchTarget,
               minHeight: sidebar ? 60 : 68,
               flexDirection: sidebar ? 'row' : 'column',
               gap: sidebar ? 14 : 4,

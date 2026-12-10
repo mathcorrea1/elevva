@@ -193,11 +193,12 @@ function LearningStack({
           fontSize: 16 * preferences.font_scale,
         },
         headerShadowVisible: false,
-        // Two lines instead of a clipped title with enlarged text on narrow screens.
+        // One line with an ellipsis: the native header has a fixed height and a second line overlaps the content.
         headerTitle: ({ children }) => (
           <Text
             accessibilityRole="header"
-            numberOfLines={2}
+            numberOfLines={1}
+            ellipsizeMode="tail"
             style={{
               flexShrink: 1,
               // Leaves room for the enlarged back button.
