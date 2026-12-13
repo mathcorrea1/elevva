@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-09T23:41:16.991738+00:00",
+  "scope": "Authorized demo, synthetic test trails archived after proof",
+  "checks": {
+    "foreign_teacher_cannot_read_private_draft": true,
+    "inline_draft_can_be_reopened_and_promoted": true,
+    "library_reuse_keeps_reference_without_copying": true
+  },
+  "test_trails_archived": 2,
+  "passed": true
+}
