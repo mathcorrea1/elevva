@@ -1,0 +1,56 @@
+{
+  "scope": "Completed EAS APK, static signature/manifest/known-secret inspection; not a device acceptance test",
+  "build_id": "a06a3a06-cb8d-4245-81c0-d304a25c1a7d",
+  "source_commit": "d0646a7e1442104560d76c2109693da06d936106",
+  "completed_at": "2026-12-13T22:03:49.958Z",
+  "artifact_url": "https://expo.dev/artifacts/eas/jKGR07rdWmqkIjXU3ofSk7C503npVvI3ja1FSr9xACg.apk",
+  "local_file": "APK/Elevva-1.0.4-apresentacao.apk",
+  "artifact": {
+    "sha256": "d72be9213ace8e304959649b922618477d5233bc99d886a7ba6d7e93f5a3a6f9",
+    "size_bytes": 98653766,
+    "zip_crc_passed": true,
+    "v2_rsa_sha256_signature_and_content_digest_passed": true,
+    "verification_method": "Read-only Python/cryptography AOSP v2 diagnostic; Android apksigner/device not run",
+    "certificates": [
+      {
+        "subject": "CN=,OU=,O=,L=,ST=,C=",
+        "sha256": "0c50351c8791dfbbc1f3ca861efcdd0e62211917eaa3b91eb527a30d0f003a31"
+      }
+    ],
+    "native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "hermes_bundle_present": true,
+    "public_api_url_in_bundle": true,
+    "public_auth_url_in_bundle": true,
+    "private_file_entries": [],
+    "installed_on_device": false,
+    "native_acceptance_completed": false,
+    "package": "com.elevva",
+    "version_name": "1.0.4",
+    "version_code": 5,
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "debuggable": false,
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.VIBRATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT",
+      "com.elevva.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "signer_matches_previous_apk": true,
+    "forbidden_permissions_absent": true,
+    "private_values_checked": 18,
+    "private_values_matches": []
+  }
+}

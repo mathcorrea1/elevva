@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-13T21:48:44.353728+00:00",
+  "scope": "Existing verified owner; explicit grants restricted to seeded fictitious schools/students",
+  "account": "Matheus Correa",
+  "schools": 3,
+  "students": 22,
+  "available_journeys": [
+    "guardian",
+    "teacher",
+    "manager"
+  ],
+  "default_journey": "manager",
+  "lesson": "Pequenas descobertas",
+  "student_case": "alice",
+  "password_changed": false,
+  "identity_unchanged": true,
+  "new_superuser_bypass": false,
+  "pedagogical_approval_fabricated": false
+}
