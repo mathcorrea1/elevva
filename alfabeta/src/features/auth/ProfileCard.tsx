@@ -1,25 +1,101 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Copy, Field, Action, Notice } from '@/shared/ui';
+import { View } from 'react-native';
+import { Camera, Trash2 } from 'lucide-react-native';
+import { Copy, Field, Action, Notice } from '@/shared/ui';
 import { useResource, useCommand } from '@/features/learning/hooks';
-export function ProfileCard({ changed }: { changed?: () => Promise<void> }) {
-  const result = useResource<{
-    id: string;
-    display_name: string;
-    profession: 'teacher' | 'guardian';
-  }>('/me');
+import { pickImage } from '@/features/trails/pickImage';
+import { Avatar } from './Avatar';
+
+const MAX_PHOTO = 2 * 1024 * 1024;
+type Me = {
+  id: string;
+  display_name: string;
+  profession: 'teacher' | 'guardian';
+  avatar_uri?: string | null;
+};
+
+/** Name and photo, the same for guardians, teachers and managers. */
+export function ProfileCard({
+  changed,
+  photoChanged,
+}: {
+  changed?: () => Promise<void>;
+  photoChanged?: () => Promise<void>;
+}) {
+  const result = useResource<Me>('/me');
   const save = useCommand();
+  const photo = useCommand();
   const [name, setName] = useState('');
+  const [pickError, setPickError] = useState('');
   useEffect(() => {
-    if (result.data) {
-      setName(result.data.display_name);
-    }
+    if (result.data) setName(result.data.display_name);
   }, [result.data]);
+  async function choose() {
+    setPickError('');
+    try {
+      const picked = await pickImage();
+      if (!picked) return;
+      if (picked.fileSize > MAX_PHOTO) {
+        setPickError('Escolha uma imagem de até 2 MB.');
+        return;
+      }
+      await photo.run(
+        '/me/avatar',
+        { image_base64: picked.base64 },
+        async () => {
+          await result.reload();
+          await photoChanged?.();
+        },
+        'PUT',
+      );
+    } catch (e) {
+      setPickError((e as Error).message);
+    }
+  }
+  const hasPhoto = !!result.data?.avatar_uri;
   return (
-    <Card>
-      <Copy heading>Minha conta adulta</Copy>
-      <Field label="Seu nome no Eleva" value={name} onChangeText={setName} maxLength={100} />
+    <View style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Avatar
+          name={name || result.data?.display_name || 'E'}
+          uri={result.data?.avatar_uri}
+          size={72}
+        />
+        <View style={{ flex: 1, gap: 8 }}>
+          <Action
+            secondary
+            icon={Camera}
+            title={hasPhoto ? 'Trocar foto' : 'Adicionar foto'}
+            disabled={photo.busy || !result.data}
+            onPress={() => void choose()}
+          />
+        </View>
+      </View>
+      {hasPhoto && (
+        <Action
+          quiet
+          destructive
+          icon={Trash2}
+          title="Remover foto"
+          disabled={photo.busy}
+          onPress={() =>
+            void photo.run(
+              '/me/avatar',
+              { image_base64: null },
+              async () => {
+                await result.reload();
+                await photoChanged?.();
+              },
+              'PUT',
+            )
+          }
+        />
+      )}
+      {!!pickError && <Notice error text={pickError} />}
+      {!!photo.error && <Notice error text={photo.error} />}
+      <Field label="Nome" value={name} onChangeText={setName} maxLength={100} />
       <Action
-        title="Salvar perfil"
+        title={save.busy ? 'Salvando…' : 'Salvar'}
         disabled={save.busy || !name.trim() || !result.data}
         onPress={() =>
           void save.run(
@@ -30,8 +106,10 @@ export function ProfileCard({ changed }: { changed?: () => Promise<void> }) {
           )
         }
       />
-      {!!save.message && <Notice text={save.message} />}
       {!!save.error && <Notice error text={save.error} />}
-    </Card>
+      {!save.error && !!save.message && save.message !== 'Salvo.' && (
+        <Copy muted>{save.message}</Copy>
+      )}
+    </View>
   );
 }

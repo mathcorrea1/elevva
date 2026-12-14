@@ -69,6 +69,8 @@ export type Lesson = {
   permissions: { edit: boolean; copy: boolean; redistribute: boolean };
   body: LessonBody;
   share_id?: string;
+  /** Set when the author archived the lesson; nothing else about it is removed. */
+  archived_at?: string | null;
 };
 export type Feedback = { correct: boolean | null; needs_review: boolean; feedback: string };
 export type LessonAttempt = {

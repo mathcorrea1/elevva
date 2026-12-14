@@ -9,9 +9,11 @@ import {
   BookOpen,
   Sparkles,
   SlidersHorizontal,
+  Archive,
+  ArchiveRestore,
 } from 'lucide-react-native';
 import { Action, Card, Copy, Field, Notice } from '@/shared/ui';
-import { Eyebrow, Badge, Pills, Disclosure } from '@/shared/ui/learning';
+import { Badge, Pills, Disclosure } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { useCommand } from '@/shared/data/hooks';
@@ -29,6 +31,8 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
   const { colors } = useTheme();
   const save = useCommand();
   const [scope, setScope] = useState('mine');
+  const [status, setStatus] = useState('');
+  const [confirmArchive, setConfirmArchive] = useState(false);
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('');
   const [filters, setFilters] = useState(false);
@@ -38,7 +42,8 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
       scope +
       '&q=' +
       encodeURIComponent(query) +
-      (level ? '&level=' + level : ''),
+      (level ? '&level=' + level : '') +
+      (scope === 'mine' && status ? '&status=' + status : ''),
   );
   const [selected, setSelected] = useState<Lesson | null>(null);
   const [assign, setAssign] = useState<Lesson | null>(null);
@@ -65,7 +70,6 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
         // An element (not a component) keeps the search field mounted, so it never loses focus.
         ListHeaderComponent={
           <View style={{ paddingTop: 20, gap: 14, marginBottom: 4 }}>
-            <Eyebrow>SEU ATELIÊ DE DESCOBERTAS</Eyebrow>
             <View
               style={{
                 flexDirection: 'row',
@@ -78,11 +82,20 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
               <Copy heading headingLevel={1} size="display">
                 Aulas
               </Copy>
-              <Action
-                icon={Plus}
-                title="Nova aula"
-                onPress={() => navigation.navigate('LessonBuilder')}
-              />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <Action
+                  secondary
+                  icon={Sparkles}
+                  title="Com IA"
+                  accessibilityLabel="Criar aula com IA"
+                  onPress={() => navigation.navigate('LessonAI')}
+                />
+                <Action
+                  icon={Plus}
+                  title="Nova aula"
+                  onPress={() => navigation.navigate('LessonBuilder')}
+                />
+              </View>
             </View>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}>
@@ -104,14 +117,25 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
               options={[
                 { value: 'mine', label: 'Minhas' },
                 { value: 'shared', label: 'Equipe' },
-                { value: 'received', label: 'Convites' },
+                { value: 'received', label: 'Recebidas' },
                 { value: 'public', label: 'Explorar' },
               ]}
               onChange={setScope}
             />
+            {scope === 'mine' && (
+              <Pills
+                value={status}
+                options={[
+                  { value: '', label: 'Todas' },
+                  { value: 'available', label: 'Disponíveis' },
+                  { value: 'draft', label: 'Rascunhos' },
+                  { value: 'archived', label: 'Arquivadas' },
+                ]}
+                onChange={setStatus}
+              />
+            )}
             <Copy muted size="caption">
-              {plural(lessons.total, 'aula', 'aulas')} neste filtro · versões preservadas e
-              reutilizáveis
+              {plural(lessons.total, 'aula', 'aulas')}
             </Copy>
             <SaveState command={save} />
           </View>
@@ -142,12 +166,12 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 <Badge
                   text={
                     scope === 'received'
-                      ? 'CONVITE DE CONTEÚDO'
-                      : l.status === 'synthetic'
-                        ? 'DEMONSTRAÇÃO TÉCNICA'
+                      ? 'RECEBIDA'
+                      : l.archived_at
+                        ? 'ARQUIVADA'
                         : l.status === 'draft'
                           ? 'RASCUNHO'
-                          : 'PUBLICADA'
+                          : 'DISPONÍVEL'
                   }
                 />
               </View>
@@ -170,6 +194,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 onPress={() => {
                   setSelected(l);
                   setSharing(false);
+                  setConfirmArchive(false);
                 }}
               />
             )}
@@ -181,8 +206,13 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
           ) : (
             <Notice
               text={
-                lessons.error ||
-                'Nenhuma aula neste filtro. Crie uma aula ou aceite um convite de outro professor.'
+                lessons.error || (scope === 'mine' && status === 'archived')
+                  ? 'Nenhuma aula arquivada.'
+                  : scope === 'mine' && status === 'draft'
+                    ? 'Nenhum rascunho. Comece uma nova aula.'
+                    : scope === 'received'
+                      ? 'Nenhuma aula recebida no momento.'
+                      : 'Nenhuma aula neste filtro. Crie uma aula ou receba uma de outro professor.'
               }
               error={!!lessons.error}
             />
@@ -223,7 +253,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 setSelected(null);
               }}
             />
-            {selected.status !== 'draft' && (
+            {selected.status !== 'draft' && !selected.archived_at && (
               <Action
                 title="Disponibilizar para estudantes e turmas"
                 onPress={() => {
@@ -232,7 +262,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 }}
               />
             )}
-            {selected.permissions?.edit && (
+            {selected.permissions?.edit && !selected.archived_at && (
               <Action
                 secondary
                 icon={Pencil}
@@ -262,14 +292,16 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 }
               />
             )}
-            {selected.permissions?.redistribute && selected.status !== 'draft' && (
-              <Action
-                secondary
-                icon={Share2}
-                title="Compartilhar com outro professor"
-                onPress={() => setSharing(!sharing)}
-              />
-            )}
+            {selected.permissions?.redistribute &&
+              selected.status !== 'draft' &&
+              !selected.archived_at && (
+                <Action
+                  secondary
+                  icon={Share2}
+                  title="Compartilhar com outro professor"
+                  onPress={() => setSharing(!sharing)}
+                />
+              )}
             {sharing && (
               <>
                 <Field
@@ -281,7 +313,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 />
                 <Copy muted>
                   O professor encontra esse código no próprio Perfil. Ele precisará aceitar a aula
-                  na aba Convites.
+                  na aba Recebidas.
                 </Copy>
                 <Action
                   secondary
@@ -314,6 +346,58 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                     )
                   }
                 />
+              </>
+            )}
+            {scope === 'mine' && selected.permissions?.edit && (
+              <>
+                {selected.archived_at ? (
+                  <Action
+                    secondary
+                    icon={ArchiveRestore}
+                    title="Restaurar aula"
+                    disabled={save.busy}
+                    onPress={() =>
+                      void save.run(
+                        '/lessons/' + selected.id + '/restore',
+                        { version: selected.version },
+                        async () => {
+                          setSelected(null);
+                          await lessons.reload();
+                        },
+                      )
+                    }
+                  />
+                ) : confirmArchive ? (
+                  <>
+                    <Notice text="A aula sai da lista principal e não poderá receber novas atribuições. Tentativas, relatórios e atribuições anteriores continuam salvos. Você pode restaurá-la quando quiser." />
+                    <Action
+                      secondary
+                      destructive
+                      icon={Archive}
+                      title="Confirmar arquivamento"
+                      disabled={save.busy}
+                      onPress={() =>
+                        void save.run(
+                          '/lessons/' + selected.id + '/archive',
+                          { version: selected.version },
+                          async () => {
+                            setConfirmArchive(false);
+                            setSelected(null);
+                            await lessons.reload();
+                          },
+                        )
+                      }
+                    />
+                    <Action quiet title="Cancelar" onPress={() => setConfirmArchive(false)} />
+                  </>
+                ) : (
+                  <Action
+                    secondary
+                    icon={Archive}
+                    title="Arquivar aula"
+                    onPress={() => setConfirmArchive(true)}
+                  />
+                )}
               </>
             )}
             <SaveState command={save} />

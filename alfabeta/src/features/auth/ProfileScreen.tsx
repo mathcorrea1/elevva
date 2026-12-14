@@ -8,24 +8,27 @@ import {
   BookOpen,
   LogOut,
   Fingerprint,
-  School,
-  Sparkles,
   Users,
 } from 'lucide-react-native';
 import { useResource } from '@/shared/data/hooks';
 import { useWorkspace } from '@/app/Workspace';
 import { Page, Card, Copy, Action, Notice } from '@/shared/ui';
 import { MenuRow, Badge } from '@/shared/ui/learning';
-import { ScreenTitle, ShortcutGrid } from '@/shared/ui/presentation';
+import { ScreenTitle } from '@/shared/ui/presentation';
 import { Sheet } from '@/shared/ui/Sheet';
-import { Initial } from '@/features/workspace/Dashboards';
+import { Avatar } from './Avatar';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { ProfileCard } from './ProfileCard';
 import type { ScreenProps } from '@/app/routes';
 import { journeyLabels } from '@/features/onboarding/journeys';
 export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
   const { logout, journey, changeJourney, profileChanged } = useWorkspace();
-  const data = useResource<{ id: string; display_name: string; profession: string }>('/me');
+  const data = useResource<{
+    id: string;
+    display_name: string;
+    profession: string;
+    avatar_uri?: string | null;
+  }>('/me');
   const [edit, setEdit] = useState(false);
   const [help, setHelp] = useState(false);
   const [invites, setInvites] = useState(false);
@@ -47,58 +50,30 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
   }
   return (
     <Page>
-      <ScreenTitle title="Seu perfil" subtitle="Sua conta e o seu jeito de aprender juntos." />
+      <ScreenTitle title="Perfil" />
       <LoadState resource={data} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <Initial name={data.data?.display_name || 'E'} size={64} />
+          <Avatar name={data.data?.display_name || 'E'} uri={data.data?.avatar_uri} size={72} />
           <View style={{ flex: 1, gap: 8 }}>
-            <Copy heading>{data.data?.display_name || 'Sua conta'}</Copy>
+            <Copy heading>{data.data?.display_name || ' '}</Copy>
             <Badge text={journeyLabels[journey]} />
           </View>
         </View>
-        <Action secondary icon={Pencil} title="Editar meu nome" onPress={() => setEdit(true)} />
+        <Action secondary icon={Pencil} title="Editar perfil" onPress={() => setEdit(true)} />
       </Card>
       <MenuRow
-        icon={Users}
-        title="Trocar espaço de uso"
-        detail="Responsável, professor ou gestão autorizada"
-        onPress={changeJourney}
+        icon={Settings}
+        title="Configurações"
+        detail="Aparência, leitura e acessibilidade"
+        onPress={() => navigation.navigate('Settings')}
       />
-      <ShortcutGrid
-        items={[
-          {
-            icon: Settings,
-            title: 'Configurações',
-            detail: 'Aparência, leitura e acessibilidade',
-            onPress: () => navigation.navigate('Settings'),
-          },
-          {
-            icon: Fingerprint,
-            title: 'Convites',
-            detail: 'Seu identificador para vínculos',
-            onPress: () => setInvites(true),
-          },
-        ]}
+      <MenuRow
+        icon={Fingerprint}
+        title="Meu identificador"
+        detail="Para receber aulas e vínculos"
+        onPress={() => setInvites(true)}
       />
-      {(journey === 'teacher' || journey === 'manager') && (
-        <>
-          <MenuRow
-            icon={School}
-            title="Escolas e turmas"
-            detail="Contextos, equipe e matrículas"
-            onPress={() => goTo(navigation, 'Schools')}
-          />
-          {journey === 'teacher' && (
-            <MenuRow
-              icon={BookOpen}
-              title="Minha biblioteca de aulas"
-              detail="Autoria e conteúdo compartilhado"
-              onPress={() => goTo(navigation, 'LessonLibrary')}
-            />
-          )}
-        </>
-      )}
       <MenuRow
         icon={BookOpen}
         title="Orientações pedagógicas"
@@ -106,15 +81,15 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
         onPress={() => navigation.navigate('Library')}
       />
       <MenuRow
-        icon={Sparkles}
-        title="Recursos de IA"
-        detail="Módulo opcional para a escola"
-        onPress={() => navigation.navigate('AIHub')}
+        icon={Users}
+        title="Trocar de espaço"
+        detail="Responsável, professor ou gestor"
+        onPress={changeJourney}
       />
       <MenuRow
         icon={CircleHelp}
-        title="Ajuda e sobre o Eleva"
-        detail="Como aproveitar os próximos passos"
+        title="Ajuda"
+        detail="Como usar o Eleva"
         onPress={() => setHelp(true)}
       />
       <Action
@@ -131,12 +106,13 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
             await data.reload();
             setEdit(false);
           }}
+          photoChanged={data.reload}
         />
       </Sheet>
-      <Sheet visible={invites} title="Seu identificador" close={() => setInvites(false)}>
+      <Sheet visible={invites} title="Meu identificador" close={() => setInvites(false)}>
         <Copy>
-          Compartilhe com o adulto que vai enviar seu convite. Receber um convite não dá acesso até
-          você aceitá-lo.
+          Passe este identificador a quem vai enviar uma aula ou um vínculo. Nada é liberado até
+          você aceitar.
         </Copy>
         <Card>
           <Copy>{data.data?.id || 'Carregando…'}</Copy>
@@ -149,25 +125,24 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
         />
         {!!shareStatus && <Notice text={shareStatus} />}
         <Action
-          title="Aceitar um convite"
+          title="Aceitar convite"
           onPress={() => {
             setInvites(false);
             goTo(navigation, 'Children', { invite: Date.now() });
           }}
         />
       </Sheet>
-      <Sheet visible={help} title="Cada estudante, seu ritmo" close={() => setHelp(false)}>
+      <Sheet visible={help} title="Como usar o Eleva" close={() => setHelp(false)}>
         <Copy>
-          Em Estudantes, adicione um cadastro ou aceite um convite. Na jornada, registre o ponto de
-          partida, abra aulas e acompanhe os resultados.
+          Em Estudantes, adicione um cadastro ou aceite um convite. Na jornada de cada estudante,
+          registre o ponto de partida, abra aulas e acompanhe os resultados.
         </Copy>
         <Copy>
-          Professores criam aulas e organizam escolas e turmas. Cada estudante precisa de vínculo
-          autorizado; compartilhar uma aula não compartilha dados pessoais.
+          Professores criam e compartilham aulas. Compartilhar uma aula não compartilha dados
+          pessoais de estudantes.
         </Copy>
         <Copy>
-          Configurações reúne aparência, tamanho do texto, leitura e apoio em Libras. Adaptações não
-          exigem diagnóstico.
+          Em Configurações você ajusta aparência, tamanho do texto, leitura e apoio em Libras.
         </Copy>
         <Action
           secondary
