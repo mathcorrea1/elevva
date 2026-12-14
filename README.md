@@ -2,6 +2,8 @@
 
 ## Estado atual — 14/12/2026
 
+**Web 1.0.7 publicada:** [revisão de UX dos perfis](Eleva%20V2/59-integracao-ux-percursos.md) · [galeria das telas](Eleva%20V2/evidencias/ux-percursos-galeria.html). **148 testes frontend em 53 suítes**, tipos/lint e exports web/Android JS aprovados. Fonte `7109f52`, Railway web `SUCCESS`, login docente e acompanhamento conferidos online. API/banco preservados. O APK baixado continua sendo 1.0.6; próximo build preparado como 1.0.7 (8), ainda não solicitado.
+
 **Publicado: 1.0.6 (7), API/web/Libras no Railway e APK obtido pelo usuário.** Migration aditiva e 44 verificações remotas aprovadas, com deploy automático desligado. [Publicação](Eleva%20V2/54-publicacao-106.md) · [APK 1.0.6](https://expo.dev/artifacts/eas/_lyFGKksEbIJ2QLifu7KZ1YD28RN5ShDVM7Lx9darSk.apk). A rodada complementar de [UX dos perfis](Eleva%20V2/56-ux-percursos-apresentacao.md) responde aos problemas relatados após esse APK; suas novas telas não devem ser confundidas com o pacote 1.0.6. [Validação da base: 296 testes](Eleva%20V2/53-validacao-estabilizacao-20261214.md) · [Prompt dos slides](Eleva%20V2/55-prompt-slides-20min.md).
 
 App mobile/web React Native/Expo/TypeScript, API FastAPI, identidade Better Auth, PostgreSQL Neon e IA Groq no backend. [Abrir online](https://web-production-56933b0d.up.railway.app/). O computador local serve apenas ao desenvolvimento.

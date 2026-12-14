@@ -29,4 +29,8 @@ Sete capturas em `TCC Imagens/2026-12-14-percursos/` e galeria no repositório: 
 
 ## Entrega
 
-Versão preparada 1.0.7, Android code 8, mesmo pacote/processo de assinatura. Publicação web segue a autorização anterior de publicar na main, mantendo autodeploy desligado. Resultado do Railway será registrado após confirmação. Nenhum novo APK solicitado nesta rodada de revisão visual.
+**Web 1.0.7 publicada e verificada**, fonte `7109f52cf6a0ecece79179a35d4f5aa3f6628dce`, deployment Railway `0b4d63cc-e021-45cf-a7ba-f289a4e4804a` em `SUCCESS`. Main enviada ao GitHub, autodeploy desligado. API e identidade preservadas, sem migration. [Recibo](evidencias/ux-percursos-publicacao.json).
+
+Prova posterior à publicação: saúde da API, HTML e novo bundle HTTP 200; login web real com conta docente sintética, início com próximo passo, cinco destinos, lista de alunos e acompanhamento da Heloísa com as três seções inteiras em 390 px. [Captura online](evidencias/ux-percursos-online-professor-390.png). As provas dos três perfis/contraste/fonte descritas acima foram locais, não nativas.
+
+Android preparado para próximo build: versão 1.0.7/code 8, mesmo pacote/processo de assinatura. Nenhum novo APK solicitado nesta rodada de revisão visual; o APK 1.0.6 (7) continua inalterado. Publicar web não atualiza um APK já instalado.

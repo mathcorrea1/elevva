@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "source": "7109f52cf6a0ecece79179a35d4f5aa3f6628dce",
+  "railway_web_deployment": "0b4d63cc-e021-45cf-a7ba-f289a4e4804a",
+  "railway_status": "SUCCESS",
+  "core_health": 200,
+  "html": 200,
+  "bundle": 200,
+  "new_ui_present": true,
+  "asset": "/_expo/static/js/web/AppEntry-37d060626d435fc518b16c638bf64abc.js",
+  "automatic_deploy": "disabled",
+  "database_migration": false,
+  "new_apk": false,
+  "authenticated_browser": "real Better Auth teacher synthetic account; new home and 5 tabs observed"
+}
