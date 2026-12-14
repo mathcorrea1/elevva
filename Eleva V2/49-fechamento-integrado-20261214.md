@@ -1,0 +1,100 @@
+# Fechamento integrado para o Xiaomi e apresentação — 14/12/2026
+
+**Candidato em integração, não declaração de publicação ou aceite físico.** Pedido integral do responsável: auditoria, simplificação e finalização; apresentação em 16/12. A stack permanece React Native/Expo/TypeScript, FastAPI, Better Auth, Neon e Groq. “Flutter release” no pedido foi interpretado como APK release do projeto existente, sem mudança de framework.
+
+## Trabalho efetivamente realizado
+
+Claude Code foi executado no terminal visível, em sessão própria, sobre a mesma branch `feat/fechamento-tcc-20261214`. Cuidou do frontend e registrou parecer em [46](46-auditoria-claude-20261214.md); Codex implementou backend, seed e integração e respondeu em [47](47-contratos-fechamento-20261214.md). Os contrapontos tiveram efeitos reais: seletor de foto Android já existente reaproveitado, vínculos UC011 mantidos, erro de mensagem vazia corrigido e papel de diálogo web explicitado. O relatório frontend final é o [48](48-entrega-claude-20261214.md), quando concluído. Não houve simulação de delegação nem uso de modelo diferente apresentado como Claude.
+
+### Produto e contratos
+
+| Área | Alteração | Preservação / evidência |
+|---|---|---|
+| Entrada | Formulário compacto, Estudante/Escola inline, usuário/senha sem fallback de código | `EntryScreen` e testes; recuperação e perfil responsável preservados |
+| Institucional | Solicitação abre diretamente o formulário existente | `DemoTour` removido depois de retirar sua rota/consumidor; boas-vindas continuam nas Configurações, sem obrigar tour antes do login |
+| Navegação | Destinos abrem a aba proprietária, evitando outra cópia sob Início | `app/go.ts`; Codex percorreu Início → Estudantes com aba correta |
+| Gestor | Instituição selecionada, seções, quatro contagens e acesso aos relatórios | Mesmo endpoint `/institutional/overview`, com grants e eventos; nenhuma nova fórmula |
+| Professor | Biblioteca por disponibilidade, rascunho e arquivo; restauração | Novos filtros/comandos com versão e Idempotency-Key; compartilhamento permanece por snapshot |
+| Estudante | Aulas/trilhas e continuidade primeiro; leitura em ícone com rótulo | Cinco mecânicas existentes, tentativas, rascunhos e alternativas de toque/teclado preservadas |
+| Perfil | Nome, foto adulta, configurações, identificador, troca de espaço e saída consistentes | Thumbnail JPEG sanitizada de até 256×256, entrada até 2 MB, EXIF/original descartados; `/me` autenticado |
+| Estados e acesso | Loading visual, contraste/fonte/temas preservados, diálogos nomeados | Falha de rede da biblioteca não vira estado vazio; modal isola foco; aceite nativo separado |
+| Android | Recursos nativos de launcher/splash sincronizados com o Lumi | Plugins Expo instalados, cinco densidades, sem prebuild completo; candidato 1.0.5 (6) |
+
+O arquivo não apaga aulas nem resultados. Atribuições e compartilhamentos aceitos conservam sua revisão. Novas atribuições de aula arquivada são recusadas; restauração conserva a regra anterior de voltar conteúdo publicado a rascunho. Um bug na rota genérica antiga foi corrigido: avançar versão de uma aula agora captura a revisão correspondente, sem deixar a aula inacessível.
+
+### Dados de apresentação
+
+`scripts.seed_final_library` usa somente estudantes dos recibos sintéticos conhecidos e as concessões ativas. Prepara seis aulas completas por autor, sem replicar conteúdo para cada estudante:
+
+1. As letras ao nosso redor — escolha única e múltipla.
+2. Uma palavra de cada vez — ordenação de sílabas.
+3. Palavras que se encontram — associação e escolha.
+4. Descobertas na escrita — texto e escolha.
+5. Um passeio pelo jardim — escolha e múltipla seleção.
+6. Novas combinações — ordenação e escolha.
+
+Cada aula tem ilustração integrada, introdução, duas atividades e conclusão. Os históricos usam respostas, interações e tentativas persistidas, com situações de início, apoio, continuidade e conclusão. Não são novos critérios pedagógicos nem perfis que rotulam estudantes: são cenários técnicos sintéticos para demonstrar relatórios calculados dos registros. Não se inventa percentual de alfabetização ou nível confirmado. Reexecução preserva edições, tentativas humanas e revogações. Nomes naturais removem apenas sufixos antigos nos fixtures identificados; não percorrem dados de outras pessoas indiscriminadamente.
+
+Aplicado somente no SQLite local nesta preparação. O modo remoto exige alvo exato, flag de demonstração, autorização e backup. A conta pessoal de Matheus, seus registros anteriores e a aula “Pequenas descobertas” não foram redefinidos. Credenciais ficam em `identity/*.local.md`, fora do Git/APK/prints.
+
+O CLI também oferece `--archive-old-examples`: somente exemplos sintéticos originais v1, sem edições, conhecidos nos recibos. Preserva snapshots, atribuições e relatórios e não confunde arquivo com exclusão. Exemplos alterados pelo operador ficam intocados; o histórico pode conservar seus rótulos técnicos antigos. Isso evita "limpar" evidências reescrevendo o passado.
+
+### IA e BNCC
+
+O código já lia os Markdown da [base pedagógica](../backend/ia/pedagogia/README.md); o guia foi atualizado para explicar o percurso efetivo. Recorte de vinte habilidades/objetivos, com fontes e páginas; seleção de até cinco na criação e até três na análise, conforme contexto. A BNCC não é uma rubrica de nível. O servidor valida o schema, códigos, mecânicas, referências e estados; geração, revisão e confirmação permanecem separadas.
+
+**Duas chamadas reais nesta rodada:** criação Groq `openai/gpt-oss-120b`, ambas `completed/live`, salvas sem publicar. A primeira gerou duas questões de palavras com EF01LP05/EF01LP09; a checagem apontou ambiguidade nos dois gabaritos, visível para revisão na interface. [Recibo com o achado](evidencias/fechamento-20261214-ia-criacao-live.json). A segunda usou o objetivo de reconhecer a letra A entre A/B/C, com EF01LP04: duas atividades e segunda leitura concluída sem dúvidas detectadas. [Segundo recibo](evidencias/fechamento-20261214-ia-criacao-letras-live.json). Entradas inteiramente sintéticas, operadas por adulto. Isso comprova integração/contratos, não qualidade pedagógica pelo simples sucesso da API. A avaliação global do aplicativo foi informada pelo responsável; não foi convertida em parecer específico fabricado para cada proposta nova.
+
+## Relação com o TCC
+
+Os IDs/prioridades originais permanecem nos [quadros originais](03-rastreabilidade.md), [adendo de implementação](12-rastreabilidade-implementacao.md) e [conferência do documento atualizado](39-alinhamento-tcc-app.md). A simplificação visual não retirou avaliação, observação acompanhada, trilhas, orientações, autoria, compartilhamento, turmas, relatórios ou feedback.
+
+| Requisito afetado nesta revisão | Resultado e limite |
+|---|---|
+| RF001/RF002, F01 | Login real mantido; senha do aluno estabilizada. Cadastro/e-mail geral continua sujeito ao remetente verificado, sem anunciar entrega para qualquer endereço com o remetente de teste. |
+| RF003/RF004, F02/F04 | Cadastro e vínculos não foram substituídos por matrícula/profissão; executor e observação continuam registros distintos. |
+| RF005/RF006, F03/F06 | Coleta, contexto, sugestão e revisão preservados. Nenhuma rubrica ou corte de classificação criado pela repaginação. |
+| RF007, F08 | Relatórios dos eventos preservados; gestor mostra contagens autorizadas. |
+| RF008 **Desejável**, F01 | Foto adulta deixou de ser temporária: contrato, persistência, sanitização e testes. Mantida prioridade original desejável. |
+| RF009/RF010, F07/F11 | Orientações e acompanhamento opcional preservados; não viraram cobrança/fórum/push. |
+| RNF001/006/008, F10 | Simplificação, fontes, temas, foco, modal e ícone; testes no navegador e exportações não equivalem a conformidade WCAG ou aceite Android/iOS. |
+| RNF002/003/005/007 | Isolamento, autoria, snapshot e idempotência mantidos e testados. Nova migration é apenas thumbnail opcional em `adults`; relacionamentos N:M e DER principal não foram reconstruídos. |
+
+## Repositório e segurança
+
+Não se apagaram os anexos do TCC, prints anteriores, testes ou histórico. Código legado sem importação pela composição atual foi identificado como candidato a limpeza posterior, sem remoção arriscada na véspera. `App.tsx` importa `ElevaRoot`; a apresentação antiga continua fora da composição integrada. Arquivos temporários, bancos, credenciais e APKs seguem ignorados. `.easignore` permite apenas o projeto mobile e exclui backend, envs e arquivos privados. A varredura de 1.062 arquivos então rastreados não encontrou os 21 valores privados conhecidos; é um teste limitado, não uma auditoria universal de segurança.
+
+`README.md` e o início de `DESENVOLVIMENTO.md` agora distinguem estado atual de registros históricos. A flag YouTube no Docker/EAS/exemplos passou a usar o nome realmente consumido pelo componente: `EXPO_PUBLIC_YOUTUBE_EMBEDS_ENABLED`. Permanece desabilitada por padrão, com alternativa textual.
+
+## Publicação e aceite
+
+Nenhuma alteração online foi executada nesta rodada. Antes de publicar: backup dos dois schemas autorizados, migration aditiva `b3c8d2e6a914` sobre `a27c4e91b5d0`, API antes da web, seed aditivo protegido e smoke por perfil. Deploy automático permanece desligado. Não iniciar API nova contra schema anterior. Nenhuma contratação, plano pago, novo serviço ou reset foi autorizado implicitamente.
+
+O APK 1.0.4 é a versão anterior. O novo candidato 1.0.5 (6) só deve ser construído após integrar a última correção e suas verificações; o resultado/arquivo/assinatura devem ser registrados aqui quando existirem. Não apresentar metadados preparados como APK pronto. Backup somente leitura do Neon em 14/12: dois schemas, 252.018 bytes, SHA-256 `635f23ba43597cc9b892744205e73b3556e6d394404dfe8de081dc4cfdf363ae`, índice do arquivo verificado. Banco continua em `a27c4e91b5d0`; não foi restaurado como teste nem migrado. Web, API, identidade e Libras responderam 200 na [verificação de saúde](evidencias/fechamento-20261214-saude-online-anterior.json), que não testa os novos recursos ainda não publicados.
+
+## Verificações concluídas antes do pacote final
+
+- Backend: **146 testes aprovados**, inclusive sanitização/isolamento/retry da foto, arquivo/restauração das duas rotas, preservação de versões compartilhadas e seed aditivo/históricos/escopo. Um aviso de deprecação FastAPI/Starlette no adaptador de teste; sem atualização de stack para silenciá-lo. Após a última mudança pequena na normalização de títulos, os cinco testes afetados passaram novamente.
+- Cadeia Alembic completa e detecção de diferenças: aprovadas em novo SQLite local. Banco local de desenvolvimento atualizado para `b3c8d2e6a914`. Não é prova de aplicação PostgreSQL remota desta migration.
+- Identidade: **8 testes aprovados**, incluindo sessão bearer nativa, isolamento de logout, senha estudantil e falhas do transporte de e-mail.
+- Frontend final Claude, commit `69dc7be`: **80 testes / 35 suítes**, TypeScript, ESLint e export web aprovados. O nome digitado agora sobrevive à troca de foto; alertas da IA ficam resumidos por questão, com todos os detalhes expansíveis. O papel de diálogo não foi duplicado, conforme a revisão cruzada.
+- Codex percorreu a navegação professor → aba Estudantes, arquivo/restauração na biblioteca pela API local real, gestor por escola e Configurações 320×640 escuro/alto contraste/texto máximo, sem overflow horizontal nesses casos. Dialog final estabilizado: nome, foco inicial, doze Tabs contidos, Escape e devolução ao botão de origem; não houve necessidade de aninhar outro `role=dialog`.
+- Duas chamadas reais Groq e seus limites de qualidade estão registradas acima, separadamente dos testes com provedor controlado.
+
+As capturas estão em [galeria navegável](evidencias/fechamento-20261214-galeria.html). Doze principais foram copiadas para `TCC Imagens/2026-12-14/` sem substituir os arquivos anteriores. Capturas preservadas de antes/depois têm finalidade de auditoria; o rótulo de cada imagem identifica seu contexto, não uma validação Android.
+
+### Checklist objetivo no Xiaomi
+
+- Abrir pela primeira vez diretamente no login; boas-vindas continuam em Configurações. Alternar Estudante/Escola rapidamente sem campo de código aparecer.
+- Ver Entrar e Solicitar uma apresentação em tamanho de fonte padrão; com teclado/fonte maior, rolar sem cortes.
+- Entrar como Matheus na aba Escola; Perfil → Trocar de espaço → Professor. Criar/abrir aula, consultar BNCC e disponibilizar somente após revisar.
+- Testar arquivo/restauração e compartilhamento com outro professor; conferir que não libera os dados do estudante.
+- Abrir um estudante, aula, responder, sair/reabrir e continuar. Relatório deve mostrar os mesmos registros.
+- Testar foto com cancelamento/arquivo grande; nome e foto devem continuar depois de reabrir.
+- Alternar claro/escuro/sistema, alto contraste e fonte; Ouvir/Parar/Repetir; TalkBack; diálogos sobre a navbar e controles longe da barra de status.
+- Desligar internet e tentar carregar/salvar: mensagem compreensível, sem sucesso inventado ou JSON bruto. IA indisponível não bloqueia o núcleo.
+- Libras: verificar carregamento e cobertura efetiva; não afirmar tradução universal nativa ou existência de vídeos revisados ausentes.
+
+### Sequência breve para a banca
+
+Em aproximadamente sete minutos de app dentro dos vinte totais: login/institucional (30 s) → gestor/contagens e relatório (60 s) → trocar para professor e abrir biblioteca/criar aula (90 s) → IA e referência BNCC, usando proposta salva se a rede falhar (60 s) → compartilhamento por identificador (30 s) → aluno/retomada de uma atividade (90 s) → configuração de fonte/contraste e apoio de leitura/Libras com cobertura real (60 s). Preservar a senha fora da projeção. O [roteiro de vinte minutos](44-roteiro-apresentacao-20-minutos.md) continua base dos slides, com os rótulos novos acima.

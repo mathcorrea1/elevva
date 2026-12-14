@@ -47,5 +47,31 @@
     ]
   },
   "activity_count": 2,
-  "review_required": true
+  "review_required": true,
+  "answer_review": {
+    "second_reading": "done",
+    "doubts": [
+      {
+        "question_id": "q1",
+        "title": "Escolha a palavra que começa com o mesmo som de \"casa\"",
+        "message": "Pelo critério de \"casa\", atendem: cavalo, copo, coração. O gabarito marca outro conjunto."
+      },
+      {
+        "question_id": "q2",
+        "title": "Qual palavra começa com o mesmo som de \"cavalo\"?",
+        "message": "Pelo critério de \"cavalo\", atendem: casa, copo, coração. O gabarito marca outro conjunto."
+      },
+      {
+        "question_id": "q1",
+        "title": "Escolha a palavra que começa com o mesmo som de \"casa\"",
+        "message": "A segunda leitura considerou o enunciado ambíguo."
+      },
+      {
+        "question_id": "q2",
+        "title": "Qual palavra começa com o mesmo som de \"cavalo\"?",
+        "message": "A segunda leitura considerou o enunciado ambíguo."
+      }
+    ]
+  },
+  "quality_observation": "Provider call and schema succeeded, but answer checks flagged ambiguous items. Requires teacher editing; not an approved classroom lesson."
 }

@@ -57,3 +57,9 @@ Thumbs.db
 /alfabeta/tmpcheck2/
 /alfabeta/package/
 /alfabeta/expo-template-bare-minimum-*.tgz
+
+# Anexos e exportações pessoais preservados na máquina; não fazem parte do build.
+# As fontes de referência do TCC já versionadas continuam em alfabeta/Eleva-para-Codex/.
+/TCC-Eleva-md.zip
+/TCC-Eleva-md/
+/TCC Imagens/

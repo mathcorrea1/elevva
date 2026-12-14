@@ -25,6 +25,8 @@ Depois do seed local `-Demo`, a partir de `backend/`:
 
 O primeiro comando apenas confere o alvo e o escopo. O segundo acrescenta seis aulas completas por professor P/Q, com ilustração, dois exercícios e conclusão, nas cinco mecânicas suportadas. Atividades e relatórios usam respostas/tentativas persistidas. Não cria nota global nem nível confirmado. Repetição preserva edições e revogações; cada execução gera recibo privado. Os 22 estudantes elegíveis vêm dos recibos sintéticos existentes, nunca de uma seleção indiscriminada do banco.
 
+Opcional: `--archive-old-examples` arquiva somente exemplos sintéticos v1 inalterados, identificados nos recibos antigos. Não apaga snapshots ou atribuições nem arquiva conteúdo editado pelo professor. O relatório de execução registra quais IDs foram afetados; não presumir que arquivos históricos perderam seus rótulos originais.
+
 Modo remoto é opt-in: `--remote-demo --expected-host <host> --expected-database <database>`; `--apply` grava. Exige ambiente `demo`, flag sintética, schema `eleva` e recibos privados. `--include-presentation-owner` usa o autor da aula pessoal já autorizada, sem alterar identidade/senha. **Backup e autorização antes de aplicar online.** Nunca colocar seed no startup/deploy.
 
 ### Verificar

@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-14T13:53:29.892847+00:00",
+  "scope": "read-only health; not a deployment or authenticated flow",
+  "results": [
+    {
+      "service": "web",
+      "status": 200
+    },
+    {
+      "service": "api",
+      "status": 200
+    },
+    {
+      "service": "identity",
+      "status": 200
+    },
+    {
+      "service": "libras",
+      "status": 200
+    }
+  ],
+  "remote_migration_applied": false
+}

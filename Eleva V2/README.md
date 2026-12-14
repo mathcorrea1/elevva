@@ -1,5 +1,9 @@
 # Eleva V2 — documentação e implementação
 
+**Estado atual — 14/12/2026:** [fechamento integrado](49-fechamento-integrado-20261214.md), [auditoria Claude](46-auditoria-claude-20261214.md) e [contratos/verificações Codex](47-contratos-fechamento-20261214.md). A revisão está em branch de fechamento, com candidato 1.0.5 (6) preparado; publicação/APK novo só podem ser considerados entregues quando seus recibos existirem. Último APK anterior: 1.0.4 (5), já testado pelo usuário no Xiaomi. Login novo é Estudante/Escola, somente por senha; gestor usa Escola e autorização institucional. [Guia atualizado](../DESENVOLVIMENTO.md).
+
+Os estados datados abaixo são históricos; não substituem o fechamento acima.
+
 **Estado vigente — 07/12/2026:** [prontidão para apresentação](30-prontidao-apresentacao.md), [recibo](evidencias/prontidao-2026-12-07.json). Abas Estudante/Professor, gestão pela entrada docente, 174 testes e nova prova Groq live. Matriz dos 10 RF, 8 RNF e 14 UC; pendências explícitas de e-mail/pedagogia/Libras/aceite nativo. APK 1.0.1 gerado e inspecionado: [baixar](https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk); instalação/aceite no aparelho ainda pendentes. Atualiza os estados históricos abaixo.
 
 **Revisão local de jornadas:** [consolidação do produto](29-consolidacao-produto.md), com roteiro, imagens, seed, verificações e limites. Acrescenta acesso restrito do estudante, gestão própria e visita pública; preserva requisitos e prioridades. Novo deploy/APK e aceites externos ainda pendentes. Este registro supera os estados históricos abaixo onde houver divergência.

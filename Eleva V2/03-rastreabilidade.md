@@ -1,5 +1,7 @@
 # Matriz de rastreabilidade
 
+**14/12/2026:** [adendo do fechamento integrado](49-fechamento-integrado-20261214.md#relação-com-o-tcc) registra os requisitos afetados nesta rodada, sem mudar IDs/prioridades. Os quadros abaixo são a auditoria histórica inicial; as situações atuais devem ser lidas nos adendos citados, distinguindo código, teste e integração real.
+
 **Estado da implementação:** os quadros abaixo preservam a auditoria anterior às mudanças. O [adendo de implementação](12-rastreabilidade-implementacao.md) atualiza os mesmos IDs/prioridades. Código novo, teste local e integração com serviço real são estados distintos; nenhum deles presume aprovação pedagógica.
 
 Fonte primária: [texto do TCC](../alfabeta/Eleva-para-Codex/Eleva-TCC.md). Páginas **físicas**. O = Obrigatório; D = Desejável; NI = prioridade não informada no original. Não foram criadas prioridades originais para UC ou imagens. Fxx/Ax identifica critério na FRD; Txx identifica tela no catálogo UX. Evidências E01–E19 estão detalhadas na [auditoria](02-auditoria.md).

@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-14T13:45:50.271772+00:00",
+  "environment": "local development identity/API, live Groq",
+  "synthetic_input": true,
+  "http_status": 200,
+  "automatic_publication": false,
+  "id": "da417587-6a46-415c-b817-d8ec26630d54",
+  "status": "completed",
+  "origin": "live",
+  "model": "openai/gpt-oss-120b",
+  "request_id": "req_01m9tctrt1e9rsnbxnk1ftvb07",
+  "prompt_version": "eeb362cb3256895da6883c3e56a8b5c084683ec371d480fe228efad8194add48",
+  "usage": {
+    "queue_time": 0.249475358,
+    "prompt_tokens": 2235,
+    "prompt_time": 0.092486236,
+    "completion_tokens": 918,
+    "completion_time": 1.941355562,
+    "total_tokens": 3153,
+    "total_time": 2.033841798,
+    "completion_tokens_details": {
+      "reasoning_tokens": 175
+    },
+    "reported_model": "openai/gpt-oss-120b",
+    "completion_id": "chatcmpl-9f8d44aa-46ed-48e6-bf1d-8ad591bdf82c",
+    "rate_limits": {
+      "x-ratelimit-remaining-requests": "98",
+      "x-ratelimit-remaining-tokens": "5519"
+    }
+  },
+  "created_at": "2026-12-14T13:45:46.553812+00:00",
+  "curriculum": {
+    "version": "bncc-recorte-1",
+    "hash": "45abce95235e81558641381d70cf8b8ab3c3cab685da07a139796f7cbd235772",
+    "reviewed": false,
+    "skills": [
+      {
+        "code": "EF01LP04",
+        "stage": "1º ano",
+        "text": "Distinguir as letras do alfabeto de outros sinais gráficos."
+      }
+    ]
+  },
+  "activity_count": 2,
+  "review_required": true,
+  "answer_review": {
+    "second_reading": "done",
+    "doubts": []
+  }
+}

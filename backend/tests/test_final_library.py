@@ -6,7 +6,7 @@ from app.main import app
 from app.features import models as m
 from app.features.learning import report
 from scripts.final_library import seed_final_library, templates
-from scripts.seed_final_library import known_students
+from scripts.seed_final_library import known_students, natural_seed_names, archive_old_examples
 import pytest
 
 
@@ -61,3 +61,37 @@ def test_known_students_never_selects_arbitrary_database_records():
     assert known_students({'base': {'students': {'a': 'one'}}, 'pitch': {'students': {'b': 'two'}}}) == ['one', 'two']
     with pytest.raises(ValueError):
         known_students({'unrelated': {'students': ['private-person']}})
+
+
+def test_label_cleanup_is_bounded_to_known_synthetic_fixtures(client):
+    for db in app.dependency_overrides[session]():
+        own = db.get(m.Student, 'synthetic-lia')
+        other = db.get(m.Student, 'synthetic-caio')
+        own.name = 'Lia · fictícia'
+        other.name = 'Nome que deve permanecer · fictício'
+        db.flush()
+        assert natural_seed_names(db, {}, ['synthetic-lia'], []) == 1
+        assert own.name == 'Lia'
+        assert other.name.endswith(' · fictício')
+
+
+def test_old_example_cleanup_preserves_edited_content_and_snapshots(client):
+    from test_lesson_screens import create
+    first = create(client)
+    from test_lesson_screens import lesson
+    body = lesson();body['title'] = 'Oficina de palavras · cenário fictício'
+    second = client.post('/lessons', json=body, headers=headers('P', 'second-draft')).json()
+    second = client.post('/lessons/' + second['id'] + '/publish?synthetic=true', json={'version': 1}, headers=headers('P', 'second-publish')).json()
+    for db in app.dependency_overrides[session]():
+        # Unchanged fixture is archived through lifecycle; another operator title is preserved.
+        prior = db.get(m.ContentRevision, second['revision_id'])
+        saved = prior.snapshot.copy()
+        db.get(m.Content, first['id']).title = 'Conteúdo editado pelo professor · cenário fictício'
+        db.get(m.Content, second['id']).title = 'Oficina de palavras'
+        db.flush()
+        result = archive_old_examples(db, {'base': {'lessons': [first['id'], second['id']]}}, ['test-P'])
+        assert result == [second['id']]
+        assert prior.snapshot == saved
+        assert db.get(m.Content, first['id']).archived_at is None
+        assert db.get(m.Content, second['id']).version == 2
+        assert archive_old_examples(db, {'base': {'lessons': [second['id']]}}, ['test-P']) == []
