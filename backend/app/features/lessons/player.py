@@ -8,14 +8,16 @@ from app.features.learning import grant, command, check_version, dto
 from app.features.activities.journey import attempt_result
 from .contracts import Progress, AnswerDraft, HumanJudgement
 from .grading import safe_item, result_for
+from app.features.display import assignment_title, content_metadata
 
 router = APIRouter()
 
 
 def payload(db, attempt, include_content=True):
     assignment = db.get(m.Assignment, attempt.assignment_id)
+    presented = content_metadata(assignment.snapshot, assignment.revision.publication_status if assignment.revision else None)
     screens = []
-    for source in assignment.snapshot.get('screens', []):
+    for source in presented.get('screens', []):
         screen = {k: v for k, v in source.items() if k != 'question'}
         if source.get('question'): screen['item_id'] = source['question']['id']
         screens.append(screen)
@@ -26,10 +28,10 @@ def payload(db, attempt, include_content=True):
         if key:item[key]=sorted(item[key],key=lambda o:hashlib.sha256((attempt.id+item['id']+o['id']).encode()).hexdigest())
     result={**dto(attempt,() if include_content else ('interactions',)),
             'interaction_counts':{i['id']:sum(e.get('kind')=='answer' and e.get('item_id')==i['id'] for e in attempt.interactions) for i in assignment.snapshot['items']},
-            'lesson_title': assignment.snapshot['title'], 'result': attempt_result(assignment, attempt),
+            'lesson_title': assignment_title(assignment), 'result': attempt_result(assignment, attempt),
             'item_results': {i['id']: result_for(i, attempt.responses[i['id']], attempt.interactions)
                              for i in assignment.snapshot['items'] if i['id'] in attempt.responses}}
-    if include_content:result.update({'items':items,'screens':screens,'instructions':assignment.snapshot.get('instructions','')})
+    if include_content:result.update({'items':items,'screens':screens,'instructions':presented.get('instructions','')})
     return result
 
 
@@ -115,7 +117,7 @@ def assigned_lessons(sid: str, offset: int = Query(0, ge=0), limit: int = Query(
     rows = list(db.scalars(query.order_by(m.Assignment.position.desc()).offset(offset).limit(limit)))
     from app.features.activities.journey import journey
     states={t['id']:t for s in journey(db,sid)['stages'] for t in s['tasks']}
-    return {'items': [{'id': r.id, 'title': r.snapshot['title'], 'completed_at': r.completed_at,
+    return {'items': [{'id': r.id, 'title': assignment_title(r), 'completed_at': r.completed_at,
         'cover': r.snapshot.get('cover'), 'runner': 'screens','locked':states[r.id]['locked'],'state':states[r.id]['state'],'block_reason':states[r.id]['block_reason'],
         'latest_result':states[r.id]['latest_result'],
         'version': r.content_version, 'stage_id': r.stage_id} for r in rows], 'total': total,

@@ -7,6 +7,7 @@ from app.core.database import session
 from app.core.config import settings
 from app.features import models as m
 from app.features.learning import grant, command
+from app.features.display import assignment_title, content_title, content_metadata
 
 router = APIRouter()
 
@@ -24,17 +25,18 @@ def journey(db, sid, enrollment_id=None):
         if enrollment_id is not None and scope != (None if enrollment_id=='legacy' else enrollment_id):
             continue
         enrollment = db.get(m.TrailEnrollment,scope) if scope and not scope.startswith('lesson:') else None
+        publication_status = row.revision.publication_status if row.revision else enrollment.snapshot.get('status') if enrollment else None
         sequential = not enrollment or enrollment.snapshot.get('availability','sequential')=='sequential'
         blocked = not assessed or blocked_lessons.get(stage.id if stage else row.id,False) or (blocked_scopes.get(scope,False) if sequential else False)
         key = stage.id if stage else 'legacy:' + row.id
-        group = groups.setdefault(key, {'id': key, 'title': stage.title if stage else row.snapshot['title'],
-                                       'description': stage.description if stage else 'Uma atividade para seguir aprendendo.',
-                                       'enrollment_id':scope,'lesson':stage.lesson_snapshot if stage else {},'tasks': []})
+        group = groups.setdefault(key, {'id': key, 'title': content_title(stage.title, publication_status) if stage else assignment_title(row),
+                                       'description': content_metadata({'description':stage.description},publication_status)['description'] if stage else 'Uma atividade para seguir aprendendo.',
+                                       'enrollment_id':scope,'lesson':content_metadata(stage.lesson_snapshot,publication_status) if stage else {},'tasks': []})
         attempts=list(db.scalars(select(m.Attempt).where(m.Attempt.assignment_id==row.id).order_by(m.Attempt.created_at)))
         delivered=[a for a in attempts if a.status=='finished']
         latest=delivered[-1] if delivered else None
         state = 'completed' if row.completed_at else 'locked' if blocked else 'in_progress' if row.id in started else 'available'
-        group['tasks'].append({'id': row.id, 'title': row.snapshot['title'], 'locked': state == 'locked',
+        group['tasks'].append({'id': row.id, 'title': content_title(row.snapshot['title'],publication_status), 'locked': state == 'locked',
                                'completed_at': row.completed_at, 'state': state,
                                'instructions': row.snapshot.get('instructions', ''),
                                'item_count': len(row.snapshot.get('items', [])),

@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from app.features.models import Grant, Command, Student, Assessment, Observation, Attempt, Assignment, LevelConfirmation
+from app.features.display import assignment_title
 
 
 def dto(row, exclude=()):
@@ -91,7 +92,7 @@ def report(db, student_id, start=None, end=None):
                 first_event=next((e for e in attempt.get('interactions',[]) if e.get('kind')=='answer' and e.get('item_id')==item['id']),None)
                 supports=sorted(first_event.get('supports_used',attempt.get('supports_used',[])) if first_event else attempt.get('supports_used',[]))
                 key=assignment.content_id+':'+str(assignment.content_version)+':'+json.dumps(supports)
-                group=groups.setdefault(key,{'content_id':assignment.content_id,'version':assignment.content_version,'title':assignment.snapshot['title'],
+                group=groups.setdefault(key,{'content_id':assignment.content_id,'version':assignment.content_version,'title':assignment_title(assignment),
                     'supports_used':supports,'attempt_policy':'first_confirmation_in_first_submission' if item.get('kind') else 'first_submission_per_assignment','responses':0,'correct':0})
                 _,outcome=comparison_result(item,attempt)
                 group.setdefault('pending_review',0)

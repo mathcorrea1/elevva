@@ -4,6 +4,7 @@ from app.features import models as m
 from app.core.config import settings
 from app.features.learning import grant
 from .contracts import LessonCommand
+from app.features.display import content_title, content_metadata
 
 def revision_for(db,content):
     return db.scalar(select(m.ContentRevision).where(m.ContentRevision.content_id==content.id,m.ContentRevision.version==content.version))
@@ -42,9 +43,9 @@ def body_for(command:LessonCommand):
 
 def dto_lesson(db,row,adult,revision=None,summary=False):
     revision,share=lesson_access(db,adult,row,revision)
-    body=revision.snapshot['body']
+    body=content_metadata(revision.snapshot['body'],revision.publication_status)
     author=db.get(m.Adult,row.author_id)
-    result={'id':row.id,'title':revision.snapshot['title'],'version':revision.version,'revision_id':revision.id,'status':revision.publication_status,'author_id':row.author_id,'author_name':author.display_name if author else 'Autor indisponível',
+    result={'id':row.id,'title':content_title(revision.snapshot['title'],revision.publication_status),'version':revision.version,'revision_id':revision.id,'status':revision.publication_status,'author_id':row.author_id,'author_name':author.display_name if author else 'Autor indisponível',
         'origin_content_id':row.origin_content_id,'origin_version':row.origin_version,'archived_at':row.archived_at,
         'description':body.get('description',''),'cover':body.get('cover'),'screen_count':len(body.get('screens',[])),'activity_kinds':body.get('activity_kinds',[]),
         'permissions':{'edit':row.author_id==adult.id,'copy':row.author_id==adult.id or not share or share.can_copy,'redistribute':(row.author_id==adult.id or not share or share.can_redistribute) and (not row.origin_content_id or row.body.get('origin_license',{}).get('redistribute',False))}}

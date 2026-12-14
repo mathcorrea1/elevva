@@ -11,6 +11,7 @@ from app.features.activities.journey import journey
 from .contracts import TrailCommand,TrailEdit,Enroll,BulkTrail
 from .service import visible,build,snapshot,enroll,catalog_query,editable_lessons
 from app.features.levels import LiteracyLevel
+from app.features.display import content_metadata
 router=APIRouter()
 
 @router.post('/trails/{tid}/assign')
@@ -28,7 +29,7 @@ def assign_trail(tid:str,body:BulkTrail,adult=Depends(identity),db:Session=Depen
 
 @router.get('/trails')
 def catalog(adult=Depends(identity),db:Session=Depends(session,scope='function')):
-    return [{**snapshot(t),'author_id':t.author_id,'archived_at':t.archived_at} for t in db.scalars(catalog_query(db,adult).order_by(m.TrailDefinition.created_at))]
+    return [content_metadata({**snapshot(t),'author_id':t.author_id,'archived_at':t.archived_at},t.status) for t in db.scalars(catalog_query(db,adult).order_by(m.TrailDefinition.created_at))]
 
 @router.get('/trails-page')
 def catalog_page(q:str=Query('',max_length=120),offset:int=Query(0,ge=0),limit:int=Query(12,ge=1,le=50),level:LiteracyLevel|None=None,adult=Depends(identity),db:Session=Depends(session,scope='function')):
@@ -37,7 +38,7 @@ def catalog_page(q:str=Query('',max_length=120),offset:int=Query(0,ge=0),limit:i
     if level:query=query.where(m.TrailDefinition.body['literacy_level'].as_string()==level)
     total=db.scalar(select(func.count()).select_from(query.subquery()))
     rows=db.scalars(query.order_by(m.TrailDefinition.created_at,m.TrailDefinition.id).offset(offset).limit(limit))
-    return {'items':[{'id':t.id,'title':t.title,'description':t.description,'version':t.version,'status':t.status,'author_id':t.author_id,'cover':t.body.get('cover'),'scenario':t.body.get('scenario','garden'),'lesson_count':len(t.body['lessons'])} for t in rows],
+    return {'items':[content_metadata({'id':t.id,'title':t.title,'description':t.description,'version':t.version,'status':t.status,'author_id':t.author_id,'cover':t.body.get('cover'),'scenario':t.body.get('scenario','garden'),'lesson_count':len(t.body['lessons'])},t.status) for t in rows],
             'total':total,'offset':offset,'next_offset':offset+limit if offset+limit<total else None}
 
 @router.post('/trails')
@@ -79,8 +80,8 @@ def student_trails(sid:str,adult=Depends(identity),db:Session=Depends(session,sc
     result=[]
     for row in db.scalars(select(m.TrailEnrollment).where(m.TrailEnrollment.student_id==sid).order_by(m.TrailEnrollment.created_at)):
         path=journey(db,sid,row.id)
-        result.append({'id':row.id,'trail_id':row.trail_id,'version':row.trail_version,'title':row.snapshot['title'],'description':row.snapshot['description'],'cover':row.snapshot.get('cover'),'status':row.snapshot['status'],
-            'completed_lessons':sum(s['state']=='completed' for s in path['stages']),'total_lessons':len(path['stages']),'completed_tasks':path['completed_tasks'],'total_tasks':path['total_tasks']})
+        result.append(content_metadata({'id':row.id,'trail_id':row.trail_id,'version':row.trail_version,'title':row.snapshot['title'],'description':row.snapshot['description'],'cover':row.snapshot.get('cover'),'status':row.snapshot['status'],
+            'completed_lessons':sum(s['state']=='completed' for s in path['stages']),'total_lessons':len(path['stages']),'completed_tasks':path['completed_tasks'],'total_tasks':path['total_tasks']},row.snapshot['status']))
     return result
 
 @router.post('/students/{sid}/trails')
@@ -97,4 +98,4 @@ def add(sid:str,body:Enroll,adult=Depends(identity),db:Session=Depends(session,s
 def map_detail(sid:str,eid:str,adult=Depends(identity),db:Session=Depends(session,scope='function')):
     grant(db,adult,sid);row=db.get(m.TrailEnrollment,eid)
     if not row or row.student_id!=sid:raise HTTPException(404)
-    return {**row.snapshot,'enrollment_id':row.id,'journey':journey(db,sid,eid)}
+    return {**content_metadata(row.snapshot,row.snapshot['status']),'enrollment_id':row.id,'journey':journey(db,sid,eid)}

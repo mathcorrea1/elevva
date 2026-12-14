@@ -7,6 +7,7 @@ from app.core.database import session
 from app.core.config import settings
 from app.features import models as m
 from app.features.learning import command,check_version,dto,grant
+from app.features.display import content_title, assignment_title
 from app.features.contracts import Version
 from app.features.catalog.router import capture_revision
 from .contracts import LessonCommand,LessonEdit,Share,BulkAssign
@@ -38,7 +39,7 @@ def library(scope:str='mine',q:str=Query('',max_length=120),offset:int=Query(0,g
             row=db.get(m.Content,share.content_id);revision=db.get(m.ContentRevision,share.revision_id)
             if scope=='received':
                 author=db.get(m.Adult,row.author_id)
-                items.append({'id':row.id,'title':revision.snapshot['title'],'version':revision.version,'revision_id':revision.id,'share_id':share.id,'author_id':row.author_id,'author_name':author.display_name if author else 'Autor indisponível','description':'Convite de conteúdo. Aceitar não compartilha estudantes ou relatórios.'})
+                items.append({'id':row.id,'title':content_title(revision.snapshot['title'],revision.publication_status),'version':revision.version,'revision_id':revision.id,'share_id':share.id,'author_id':row.author_id,'author_name':author.display_name if author else 'Autor indisponível','description':'Convite de conteúdo. Aceitar não compartilha estudantes ou relatórios.'})
             else:items.append({**dto_lesson(db,row,adult,revision,True),'share_id':share.id})
         return {'items':items,'total':total,'offset':offset,'next_offset':offset+limit if offset+limit<total else None}
     if scope=='mine':query=query.where(m.Content.author_id==adult.id)
@@ -190,5 +191,5 @@ def distribute(lid:str,body:BulkAssign,adult=Depends(identity),db:Session=Depend
         ids=recipients(db,adult,body.student_ids,body.classroom_ids,body.school_ids)
         batch=m.LessonAssignmentBatch(adult_id=adult.id,revision_id=revision.id);db.add(batch);db.flush()
         tasks=[assign_revision(db,adult,sid,revision,batch.id) for sid in sorted(ids)]
-        return {'batch_id':batch.id,'assigned':len(tasks),'tasks':[{'id':t.id,'student_id':t.student_id,'title':t.snapshot['title'],'locked':False,'completed_at':None,'runner':'screens'} for t in tasks]}
+        return {'batch_id':batch.id,'assigned':len(tasks),'tasks':[{'id':t.id,'student_id':t.student_id,'title':assignment_title(t),'locked':False,'completed_at':None,'runner':'screens'} for t in tasks]}
     return command(db,adult,key,'assign-lesson:'+lid,body.model_dump(),action)
