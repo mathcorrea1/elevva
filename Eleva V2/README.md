@@ -1,6 +1,6 @@
 # Eleva V2 — documentação e implementação
 
-**Estado atual — 14/12/2026:** [fechamento integrado](49-fechamento-integrado-20261214.md), [auditoria Claude](46-auditoria-claude-20261214.md) e [contratos/verificações Codex](47-contratos-fechamento-20261214.md). A revisão está em branch de fechamento, com candidato 1.0.5 (6) preparado; publicação/APK novo só podem ser considerados entregues quando seus recibos existirem. Último APK anterior: 1.0.4 (5), já testado pelo usuário no Xiaomi. Login novo é Estudante/Escola, somente por senha; gestor usa Escola e autorização institucional. [Guia atualizado](../DESENVOLVIMENTO.md).
+**Estado atual — 14/12/2026:** [fechamento integrado](49-fechamento-integrado-20261214.md), [auditoria Claude](46-auditoria-claude-20261214.md) e [entrega frontend](48-entrega-claude-20261214.md). Web/API publicadas na Railway após autorização; APK **1.0.5 (6) concluído e inspecionado**, [recibo](evidencias/apk-expo-2026-12-14.json) e [download](https://expo.dev/artifacts/eas/vdvAsvpWkv73CUuRArqaxqdHNopDlqIR_fVIJv6tSDA.apk). **241 testes aprovados** e percurso real na nuvem. Novo aceite no Xiaomi ainda necessário; teste anterior do usuário foi na 1.0.4. Entrada Estudante/Escola por senha, gestão com autorização institucional, seis aulas por autor e dados sintéticos coerentes. [Guia atualizado](../DESENVOLVIMENTO.md).
 
 Os estados datados abaixo são históricos; não substituem o fechamento acima.
 

@@ -2,6 +2,8 @@
 
 ## Guia atual — 14/12/2026
 
+Web/API finais publicadas; APK **1.0.5 (6)** concluído e inspecionado, cópia em `APK/Elevva-1.0.5-apresentacao.apk`. [Download](https://expo.dev/artifacts/eas/vdvAsvpWkv73CUuRArqaxqdHNopDlqIR_fVIJv6tSDA.apk), [recibo](Eleva%20V2/evidencias/apk-expo-2026-12-14.json) e [roteiro/checklist](Eleva%20V2/49-fechamento-integrado-20261214.md). Ainda requer novo teste físico no Xiaomi. Migração remota está em `b3c8d2e6a914`; seed remoto aditivo aplicado/repetido sem duplicação, após autorização. Auto deploy permanece desligado.
+
 **Usar este bloco para o estado atual.** As entregas e instruções datadas abaixo são referências históricas; seus APKs, contagens e pendências não representam a revisão de fechamento.
 
 Na raiz do projeto, iniciar ambiente de desenvolvimento e dados sintéticos:
