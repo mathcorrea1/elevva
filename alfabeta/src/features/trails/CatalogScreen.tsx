@@ -1,4 +1,5 @@
 import { plural } from '@/shared/ui/plural';
+import { goTo } from '@/app/go';
 import { useState, useRef } from 'react';
 import { View, Pressable } from 'react-native';
 import {
@@ -118,7 +119,7 @@ export function CatalogScreen({
               icon={BookOpen}
               title="Aulas"
               accessibilityLabel="Minhas aulas"
-              onPress={() => navigation.navigate('LessonLibrary')}
+              onPress={() => goTo(navigation, 'LessonLibrary')}
             />
           </View>
           <View style={{ flex: 1, minWidth: 140 }}>

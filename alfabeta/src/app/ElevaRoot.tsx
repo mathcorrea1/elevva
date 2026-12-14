@@ -50,7 +50,6 @@ import {
 import { JourneyPicker } from '@/features/onboarding/JourneyPicker';
 import { EntryIntentProvider, useEntryIntent } from '@/features/onboarding/EntryIntent';
 import { LearnerEntry } from '@/features/learners/EntryScreen';
-import { DemoTour } from '@/features/demo/DemoTour';
 import { LearnerWorkspace } from '@/features/learners/Workspace';
 import {
   learnerSession,
@@ -520,8 +519,6 @@ function Root() {
         <PublicEntry busy={busy || learnerEntering}>
           {intent === 'student' ? (
             <LearnerEntry onBusyChange={setLearnerEntering} />
-          ) : intent === 'demo' ? (
-            <DemoTour />
           ) : (
             <Card>
               <Copy heading>

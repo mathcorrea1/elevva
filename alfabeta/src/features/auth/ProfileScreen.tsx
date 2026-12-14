@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { goTo } from '@/app/go';
 import { View, Share, Platform } from 'react-native';
 import {
   Settings,
@@ -86,14 +87,14 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
             icon={School}
             title="Escolas e turmas"
             detail="Contextos, equipe e matrículas"
-            onPress={() => navigation.navigate('Schools')}
+            onPress={() => goTo(navigation, 'Schools')}
           />
           {journey === 'teacher' && (
             <MenuRow
               icon={BookOpen}
               title="Minha biblioteca de aulas"
               detail="Autoria e conteúdo compartilhado"
-              onPress={() => navigation.navigate('LessonLibrary')}
+              onPress={() => goTo(navigation, 'LessonLibrary')}
             />
           )}
         </>
@@ -151,7 +152,7 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
           title="Aceitar um convite"
           onPress={() => {
             setInvites(false);
-            navigation.navigate('Children');
+            goTo(navigation, 'Children', { invite: Date.now() });
           }}
         />
       </Sheet>

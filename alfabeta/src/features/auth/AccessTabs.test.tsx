@@ -8,8 +8,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async (key: string) => (key === 'eleva.entry-intent.v1' ? 'teacher' : null)),
   setItem: jest.fn(async () => undefined),
 }));
+jest.mock('@/shared/http/repository', () => ({ repository: {}, operationId: () => 'id' }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual('react-native').View,
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
 function Content() {
@@ -44,7 +46,7 @@ test('fresh entry defaults to student even with a legacy teacher preference; tab
   expect(view.getByText('Current entry: student')).toBeTruthy();
 });
 
-test('secondary family and public demo entries remain available without a modal', async () => {
+test('family and school entries stay inline; the presentation request opens the form directly', async () => {
   const view = setup();
   await act(async () => {
     await Promise.resolve();
@@ -53,8 +55,12 @@ test('secondary family and public demo entries remain available without a modal'
   expect(view.getByText('Current entry: guardian')).toBeTruthy();
   fireEvent.press(view.getByRole('button', { name: 'Acesso da escola' }));
   expect(view.getByText('Current entry: teacher')).toBeTruthy();
-  fireEvent.press(view.getByRole('button', { name: 'Para escolas e secretarias' }));
-  expect(view.getByText('Current entry: demo')).toBeTruthy();
+  expect(view.queryByText('Enviar solicitação')).toBeNull();
+  fireEvent.press(view.getByRole('button', { name: 'Solicitar uma apresentação' }));
+  // No intermediate screen: the entry does not change and the request form is what appears.
+  expect(view.getByText('Current entry: teacher')).toBeTruthy();
+  expect(view.getByText('Enviar solicitação')).toBeTruthy();
+  expect(view.queryByText(/dados fictícios|demonstração/i)).toBeNull();
 });
 
 test('in-flight authentication disables changing the entry', async () => {

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { School, Users, ChartColumn } from 'lucide-react-native';
-import { Page, Card, Copy, Action } from '@/shared/ui';
-import { Badge, MenuRow, SectionTitle } from '@/shared/ui/learning';
+import { School, Users, ChartColumn, Repeat } from 'lucide-react-native';
+import { Page, Card, Copy, Action, Field } from '@/shared/ui';
+import { MenuRow, SectionTitle } from '@/shared/ui/learning';
 import { ScreenTitle, Metrics, ShortcutGrid } from '@/shared/ui/presentation';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { useResource } from '@/shared/data/hooks';
 import { useWorkspace } from '@/app/Workspace';
+import { goTo } from '@/app/go';
 import type { ScreenProps } from '@/app/routes';
 
 type Overview = {
@@ -24,45 +25,68 @@ type Overview = {
 export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
   const { value, update } = useWorkspace();
   const [offset, setOffset] = useState(0);
+  const [search, setSearch] = useState('');
   const data = useResource<Overview>(
     '/institutional/overview?offset=' +
       offset +
       (value.schoolId ? '&school_id=' + encodeURIComponent(value.schoolId) : ''),
   );
   const summary = data.data?.summary;
+  const choosing = !value.schoolId;
+  const schools = (data.data?.schools || []).filter((s) =>
+    s.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const showSearch = offset > 0 || (data.data?.schools.length || 0) > 5;
   return (
     <Page>
-      <Badge text="ESPAÇO DA GESTÃO ESCOLAR" />
       <ScreenTitle
-        title="Sua escola, mais perto."
-        subtitle={data.data?.school?.name || 'Escolha uma instituição para acompanhar.'}
+        title={choosing ? 'Escolha a instituição' : data.data?.school?.name || 'Instituição'}
+        subtitle={
+          choosing ? 'Selecione para consultar os indicadores.' : 'Visão geral da instituição'
+        }
+        action={
+          choosing ? undefined : (
+            <Action
+              secondary
+              icon={Repeat}
+              title="Trocar"
+              accessibilityLabel="Trocar instituição"
+              onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
+            />
+          )
+        }
       />
       <LoadState resource={data} />
-      {value.schoolId ? (
-        <Action
-          quiet
-          title="Trocar instituição"
-          onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
-        />
-      ) : (
+      {choosing && (
         <>
-          {data.data?.schools.map((s) => (
+          {showSearch && (
+            <Field
+              label="Buscar instituição"
+              value={search}
+              onChangeText={setSearch}
+              maxLength={80}
+            />
+          )}
+          {schools.map((s) => (
             <MenuRow
               key={s.id}
               icon={School}
               title={s.name}
-              detail="Gestão autorizada"
+              detail="Ver indicadores"
               onPress={() => update({ schoolId: s.id, classroomId: '', studentId: '' })}
             />
           ))}
+          {!!search && !!data.data && schools.length === 0 && (
+            <Copy muted>Nenhuma instituição encontrada nesta página.</Copy>
+          )}
           {data.data?.schools.length === 0 && (
             <Card>
-              <Copy heading>Seu vínculo precisa estar ativo</Copy>
+              <Copy heading>Seu acesso ainda não está liberado</Copy>
               <Copy muted>
-                Peça à instituição uma concessão de gestão. Escolher este espaço não libera dados
-                escolares.
+                Peça à instituição para ativar sua função de gestão. Enquanto isso, nenhuma
+                informação escolar é exibida.
               </Copy>
-              <Action title="Abrir meu perfil" onPress={() => navigation.navigate('Profile')} />
+              <Action title="Abrir meu perfil" onPress={() => goTo(navigation, 'Profile')} />
             </Card>
           )}
           {data.data?.pagination.next_offset !== null &&
@@ -73,49 +97,57 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
                 onPress={() => setOffset(data.data!.pagination.next_offset!)}
               />
             )}
-          {offset > 0 && (
-            <Action quiet title="Primeiras instituições" onPress={() => setOffset(0)} />
-          )}
+          {offset > 0 && <Action quiet title="Voltar às primeiras" onPress={() => setOffset(0)} />}
         </>
       )}
-      {summary && (
+      {!choosing && summary && (
         <>
+          <SectionTitle title="Indicadores" detail="Contagens registradas na instituição." />
           <Metrics
             items={[
               { value: summary.classrooms, label: 'Turmas' },
-              { value: summary.team_members, label: 'Pessoas na equipe' },
-              { value: summary.students, label: 'Estudantes com vínculo' },
+              { value: summary.team_members, label: 'Equipe' },
+              { value: summary.students, label: 'Estudantes' },
               { value: summary.completed_tasks, label: 'Tarefas concluídas' },
             ]}
           />
+          <Action
+            icon={ChartColumn}
+            title="Abrir relatórios"
+            onPress={() => goTo(navigation, 'Reports')}
+          />
+          {summary.pending_followups > 0 && (
+            <>
+              <SectionTitle title="Para acompanhar" />
+              <MenuRow
+                icon={Users}
+                title={
+                  summary.pending_followups +
+                  (summary.pending_followups === 1
+                    ? ' acompanhamento em aberto'
+                    : ' acompanhamentos em aberto')
+                }
+                detail="Registrados por professores e responsáveis"
+                onPress={() => goTo(navigation, 'Children')}
+              />
+            </>
+          )}
+          <SectionTitle title="Gerenciar" />
           <ShortcutGrid
             items={[
               {
                 icon: Users,
-                title: 'Estudantes da escola',
-                detail: 'Todos os cadastros autorizados desta instituição',
-                onPress: () => navigation.navigate('Children'),
+                title: 'Estudantes',
+                detail: 'Cadastros da instituição',
+                onPress: () => goTo(navigation, 'Children'),
               },
               {
                 icon: School,
-                title: 'Professores e turmas',
-                detail: 'Organização institucional',
-                onPress: () => navigation.navigate('Schools'),
-              },
-              {
-                icon: ChartColumn,
-                title: 'Relatórios',
-                detail: 'Evidências e evolução',
-                onPress: () => navigation.navigate('Reports'),
+                title: 'Escolas e turmas',
+                detail: 'Turmas, equipe e matrículas',
+                onPress: () => goTo(navigation, 'Schools'),
               },
             ]}
-          />
-          <SectionTitle title="Acompanhamento registrado" />
-          <MenuRow
-            icon={Users}
-            title={summary.pending_followups + ' acompanhamentos em aberto'}
-            detail="Sinalizações registradas por adultos, sem classificação automática"
-            onPress={() => navigation.navigate('Children')}
           />
           <Copy muted size="caption">
             {data.data?.note}

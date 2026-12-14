@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { goTo } from '@/app/go';
 import { View, Pressable, FlatList } from 'react-native';
 import { Plus, MoreHorizontal, School } from 'lucide-react-native';
 import { Copy, Action, Card, Field, Notice } from '@/shared/ui';
@@ -83,7 +84,7 @@ function StudentRow({
     </View>
   );
 }
-export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
+export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>) {
   const { colors } = useTheme();
   const { profession, journey, update, value: context } = useWorkspace();
   const save = useCommand();
@@ -113,6 +114,21 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
   const [editing, setEditing] = useState(false);
   const [accepting, setAccepting] = useState(false);
   const [token, setToken] = useState('');
+  const requestedAdd = route.params?.add;
+  const requestedInvite = route.params?.invite;
+  useEffect(() => {
+    if (!requestedAdd) return;
+    setStep(0);
+    setRegistrationRoom(context.classroomId);
+    setChoosingRoom(false);
+    setAdding(true);
+    navigation.setParams({ add: undefined });
+  }, [requestedAdd]);
+  useEffect(() => {
+    if (!requestedInvite) return;
+    setAccepting(true);
+    navigation.setParams({ invite: undefined });
+  }, [requestedInvite, navigation]);
   function open(s: Student) {
     update({ studentId: s.id });
     navigation.navigate('Student', { student: s });
@@ -160,7 +176,7 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
                 <IconAction
                   label="Escolas e turmas"
                   icon={School}
-                  onPress={() => navigation.navigate('Schools')}
+                  onPress={() => goTo(navigation, 'Schools')}
                 />
               )}
               <Action
@@ -399,7 +415,7 @@ export function ManagementScreen({ navigation }: ScreenProps<'Children'>) {
                     onPress={() => {
                       const id = selected.id;
                       setSelected(null);
-                      navigation.navigate('LessonLibrary', { studentId: id });
+                      goTo(navigation, 'LessonLibrary', { studentId: id });
                     }}
                   />
                 )}

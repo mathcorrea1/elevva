@@ -1,4 +1,4 @@
-import { type PropsWithChildren } from 'react';
+import { useState, type PropsWithChildren } from 'react';
 import {
   ScrollView,
   View,
@@ -14,13 +14,16 @@ import { useEntryIntent } from '@/features/onboarding/EntryIntent';
 import { AccessTabs } from './AccessTabs';
 import { Mascot } from '@/shared/ui/learning';
 import { useServerInfo } from '@/shared/http/capabilities';
+import { PresentationRequest } from '@/features/demo/PresentationRequest';
 
 export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy?: boolean }>) {
   const { colors, preferences } = useTheme();
   const { intent, choose } = useEntryIntent();
   const { width, fontScale } = useWindowDimensions();
   const server = useServerInfo();
-  const demonstration = ['development', 'demo'].includes(server?.environment || '');
+  // Only an API that explicitly lacks the feature hides it; a slow answer never changes the screen.
+  const canRequest = server?.capabilities?.presentation_requests !== false;
+  const [requesting, setRequesting] = useState(false);
   const wide = width >= 900 && fontScale * preferences.font_scale <= 1.3;
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -30,25 +33,27 @@ export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, padding: wide ? 40 : 24, justifyContent: 'center' }}
+          contentContainerStyle={{ flexGrow: 1, padding: wide ? 40 : 20, justifyContent: 'center' }}
         >
-          <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: wide ? 32 : 20 }}>
-            <Text
-              accessibilityRole="header"
-              aria-level={1}
-              style={{
-                fontFamily: tokens.fontDisplay,
-                color: colors.primary,
-                fontSize: 32 * preferences.font_scale,
-                letterSpacing: -1.4,
-              }}
-            >
-              eleva.
-            </Text>
+          <View style={{ width: '100%', maxWidth: 1040, alignSelf: 'center', gap: wide ? 32 : 14 }}>
+            {wide && (
+              <Text
+                accessibilityRole="header"
+                aria-level={1}
+                style={{
+                  fontFamily: tokens.fontDisplay,
+                  color: colors.primary,
+                  fontSize: 32 * preferences.font_scale,
+                  letterSpacing: -1.4,
+                }}
+              >
+                eleva.
+              </Text>
+            )}
             <View
               style={{
                 flexDirection: wide ? 'row' : 'column',
-                gap: wide ? 56 : 20,
+                gap: wide ? 56 : 14,
                 alignItems: 'stretch',
               }}
             >
@@ -88,9 +93,21 @@ export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy
                 </View>
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <Mascot size={62} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Copy heading>Cada descoberta conta.</Copy>
+                  <Mascot size={56} />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      accessibilityRole="header"
+                      aria-level={1}
+                      style={{
+                        fontFamily: tokens.fontDisplay,
+                        color: colors.primary,
+                        fontSize: 30 * preferences.font_scale,
+                        lineHeight: 36 * preferences.font_scale,
+                        letterSpacing: -1.2,
+                      }}
+                    >
+                      eleva.
+                    </Text>
                     <Copy muted size="caption">
                       Alfabetização para redes e escolas.
                     </Copy>
@@ -133,23 +150,19 @@ export function PublicEntry({ children, busy = false }: PropsWithChildren<{ busy
                     disabled={busy}
                     onPress={() => choose(intent === 'guardian' ? 'teacher' : 'guardian')}
                   />
-                  <Action
-                    quiet
-                    title="Para escolas e secretarias"
-                    disabled={busy}
-                    onPress={() => choose('demo')}
-                  />
+                  {canRequest && (
+                    <Action
+                      quiet
+                      title="Solicitar uma apresentação"
+                      disabled={busy}
+                      onPress={() => setRequesting(true)}
+                    />
+                  )}
                 </View>
-                {demonstration && (
-                  <View style={{ alignItems: 'center' }}>
-                    <Copy muted size="caption">
-                      Ambiente de demonstração · dados fictícios
-                    </Copy>
-                  </View>
-                )}
               </View>
             </View>
           </View>
+          <PresentationRequest visible={requesting} close={() => setRequesting(false)} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

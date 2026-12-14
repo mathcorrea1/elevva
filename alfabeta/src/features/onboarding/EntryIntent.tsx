@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type PropsWithChildren } from 'react';
 
-export type EntryIntent = 'student' | 'teacher' | 'manager' | 'guardian' | 'demo';
+export type EntryIntent = 'student' | 'teacher' | 'manager' | 'guardian';
 const Context = createContext<{ intent: EntryIntent; choose: (value: EntryIntent) => void }>({
   intent: 'student',
   choose: () => {},

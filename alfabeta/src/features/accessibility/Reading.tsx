@@ -1,7 +1,10 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import * as Speech from 'expo-speech';
 import { NavigationContext } from '@react-navigation/native';
-import { Action, Stack, Notice } from '@/shared/ui';
+import { View } from 'react-native';
+import { Volume2, Square, RotateCcw } from 'lucide-react-native';
+import { Stack, Notice } from '@/shared/ui';
+import { IconAction } from '@/shared/ui/IconAction';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 export function Reading({
   text,
@@ -82,19 +85,21 @@ export function Reading({
   }
   return (
     <Stack>
-      <Action
-        secondary
-        title={playing ? 'Parar leitura' : read ? 'Repetir instrução' : 'Ouvir instrução'}
-        onPress={() => {
-          if (!playing) {
-            void speak();
-            return;
-          }
-          playback.current++;
-          void Speech.stop();
-          setPlaying(false);
-        }}
-      />
+      <View style={{ alignSelf: 'flex-start' }}>
+        <IconAction
+          icon={playing ? Square : read ? RotateCcw : Volume2}
+          label={playing ? 'Parar leitura' : read ? 'Repetir instrução' : 'Ouvir instrução'}
+          onPress={() => {
+            if (!playing) {
+              void speak();
+              return;
+            }
+            playback.current++;
+            void Speech.stop();
+            setPlaying(false);
+          }}
+        />
+      </View>
       {error ? <Notice text={error} /> : null}
     </Stack>
   );

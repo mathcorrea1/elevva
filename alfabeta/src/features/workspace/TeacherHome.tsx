@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { goTo } from '@/app/go';
 import {
   Sparkles,
   BookOpen,
@@ -63,25 +64,25 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
             title: 'Minhas aulas',
             detail: 'Criar, compartilhar e atribuir',
             icon: BookOpen,
-            onPress: () => navigation.navigate('LessonLibrary'),
+            onPress: () => goTo(navigation, 'LessonLibrary'),
           },
           {
             title: 'Estudantes',
             detail: 'Jornadas e próximos passos',
             icon: Users,
-            onPress: () => navigation.navigate('Children'),
+            onPress: () => goTo(navigation, 'Children'),
           },
           {
             title: 'Escolas e turmas',
             detail: 'Seus grupos e sua equipe',
             icon: School,
-            onPress: () => navigation.navigate('Schools'),
+            onPress: () => goTo(navigation, 'Schools'),
           },
           {
             title: 'Relatórios',
             detail: 'Registros que fazem sentido',
             icon: FileChartColumn,
-            onPress: () => navigation.navigate('Reports'),
+            onPress: () => goTo(navigation, 'Reports'),
           },
         ]}
       />
@@ -123,7 +124,7 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
           <Action
             secondary
             title="Adicionar estudante"
-            onPress={() => navigation.navigate('Children')}
+            onPress={() => goTo(navigation, 'Children', { add: Date.now() })}
           />
         </Card>
       )}
@@ -152,7 +153,7 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
         icon={Route}
         title="Explorar trilhas"
         detail="Percursos prontos para organizar as aulas"
-        onPress={() => navigation.navigate('Trails')}
+        onPress={() => goTo(navigation, 'Trails')}
       />
       <MenuRow
         icon={Sparkles}

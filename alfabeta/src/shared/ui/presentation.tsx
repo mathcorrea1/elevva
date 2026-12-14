@@ -119,6 +119,12 @@ export function ShortcutGrid({ items, columns = 2 }: { items: Shortcut[]; column
 }
 export function Metrics({ items }: { items: { label: string; value: number | string }[] }) {
   const { colors, preferences } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  // Equal cells: four indicators never become "3 + 1", and a label wraps only at word breaks.
+  const columns =
+    items.length <= 2 || (width >= 700 && fontScale * preferences.font_scale <= 1.3)
+      ? items.length
+      : 2;
   return (
     <View
       style={{
@@ -128,15 +134,26 @@ export function Metrics({ items }: { items: { label: string; value: number | str
         borderWidth: 1,
         borderColor: colors.divider,
         backgroundColor: colors.surface,
+        overflow: 'hidden',
       }}
     >
       {items.map((item) => (
-        <View key={item.label} style={{ flex: 1, minWidth: 90, padding: 14, gap: 3 }}>
+        <View
+          key={item.label}
+          style={{
+            flexBasis: `${100 / columns}%`,
+            flexGrow: 1,
+            minWidth: 0,
+            padding: 16,
+            gap: 3,
+          }}
+        >
           <Text
             style={{
               color: colors.primary,
               fontFamily: tokens.fontHeading,
               fontSize: 25 * preferences.font_scale,
+              lineHeight: 32 * preferences.font_scale,
             }}
           >
             {item.value}

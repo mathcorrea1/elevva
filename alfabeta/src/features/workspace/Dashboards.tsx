@@ -1,4 +1,5 @@
 import { View, Text } from 'react-native';
+import { goTo } from '@/app/go';
 import { BookOpen, Users, Route, Plus, ChartColumn } from 'lucide-react-native';
 import { Page, Card, Copy, Action } from '@/shared/ui';
 import { Mascot, MenuRow, SectionTitle, Badge } from '@/shared/ui/learning';
@@ -94,7 +95,7 @@ function GuardianHome({ navigation }: ScreenProps<'Home'>) {
             secondary
             icon={Route}
             title="Explorar trilhas"
-            onPress={() => navigation.navigate('Trails')}
+            onPress={() => goTo(navigation, 'Trails')}
           />
         </View>
       )}
@@ -125,7 +126,7 @@ function GuardianHome({ navigation }: ScreenProps<'Home'>) {
           <Action
             icon={Plus}
             title="Adicionar estudante"
-            onPress={() => navigation.navigate('Children')}
+            onPress={() => goTo(navigation, 'Children', { add: Date.now() })}
           />
         </Card>
       )}
@@ -133,14 +134,14 @@ function GuardianHome({ navigation }: ScreenProps<'Home'>) {
         <Action
           secondary
           title="Ver todos os estudantes"
-          onPress={() => navigation.navigate('Children')}
+          onPress={() => goTo(navigation, 'Children')}
         />
       )}
       <MenuRow
         icon={ChartColumn}
         title="Acompanhar os resultados"
         detail="Histórico e relatórios dos estudantes vinculados"
-        onPress={() => navigation.navigate('Reports')}
+        onPress={() => goTo(navigation, 'Reports')}
       />
       <MenuRow
         icon={BookOpen}

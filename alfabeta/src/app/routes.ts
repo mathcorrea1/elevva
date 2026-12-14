@@ -2,7 +2,8 @@ import type { Student, Assignment } from '@/shared/contracts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 export type Routes = {
   Home: undefined;
-  Children: undefined;
+  /** `add` / `invite` open the matching form once; the value only needs to change per request. */
+  Children: { add?: number; invite?: number } | undefined;
   Schools: undefined;
   Trails: undefined;
   Reports: undefined;

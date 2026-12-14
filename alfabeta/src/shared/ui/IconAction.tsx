@@ -7,11 +7,14 @@ export function IconAction({
   icon: Icon,
   onPress,
   disabled = false,
+  bare = false,
 }: {
   label: string;
   icon: LucideIcon;
   onPress: () => void;
   disabled?: boolean;
+  /** No frame: for controls that live inside a field (e.g. show password). Target stays 48 px. */
+  bare?: boolean;
 }) {
   const { colors } = useTheme();
   const [focus, setFocus] = useState(false);
@@ -28,11 +31,11 @@ export function IconAction({
         minWidth: 48,
         minHeight: 48,
         borderWidth: 2,
-        borderColor: focus ? colors.focus : colors.border,
+        borderColor: focus ? colors.focus : bare ? 'transparent' : colors.border,
         borderRadius: 14,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: pressed ? colors.primarySoft : colors.surface,
+        backgroundColor: pressed ? colors.primarySoft : bare ? 'transparent' : colors.surface,
         opacity: disabled ? 0.5 : 1,
       })}
     >

@@ -7,10 +7,12 @@ export function PasswordField({
   value,
   onChangeText,
   registering = false,
+  onSubmit,
 }: {
   value: string;
   onChangeText: (value: string) => void;
   registering?: boolean;
+  onSubmit?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
   return (
@@ -22,10 +24,12 @@ export function PasswordField({
         secureTextEntry={!visible}
         autoCapitalize="none"
         autoComplete={registering ? 'new-password' : 'current-password'}
-        style={{ paddingRight: 62 }}
+        onSubmitEditing={onSubmit}
+        style={{ paddingRight: 56 }}
       />
-      <View style={{ position: 'absolute', right: 6, bottom: 3 }}>
+      <View style={{ position: 'absolute', right: 4, bottom: 3 }}>
         <IconAction
+          bare
           label={visible ? 'Ocultar senha' : 'Mostrar senha'}
           icon={visible ? EyeOff : Eye}
           onPress={() => setVisible((v) => !v)}

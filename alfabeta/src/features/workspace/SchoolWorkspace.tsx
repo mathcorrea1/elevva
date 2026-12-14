@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { View } from 'react-native';
-import { Plus, School, Users, FileChartColumn, UserPlus } from 'lucide-react-native';
+import { goTo } from '@/app/go';
+import { Plus, School, Users, FileChartColumn, UserPlus, Repeat } from 'lucide-react-native';
 import { Page, Card, Copy, Action, Field } from '@/shared/ui';
 import { ScreenTitle, ShortcutGrid } from '@/shared/ui/presentation';
-import { MenuRow, Pills, Badge } from '@/shared/ui/learning';
+import { MenuRow, Pills, SectionTitle } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { LoadState, SaveState } from '@/shared/ui/ResourceState';
 import { useResource, useCommand } from '@/shared/data/hooks';
@@ -24,6 +24,7 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
   const [schoolId, setSchoolId] = useState('');
   const [name, setName] = useState('');
   const [search, setSearch] = useState('');
+  const [roomSearch, setRoomSearch] = useState('');
   const query = useDebounced(search);
   const students = usePaged<Student>(
     form === 'enroll' ? '/students-page?q=' + encodeURIComponent(query) : null,
@@ -46,15 +47,25 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
     <Page>
       <ScreenTitle
         title="Escolas e turmas"
-        subtitle="Cada grupo, um novo universo."
+        subtitle={school ? school.name : 'Escolha uma escola para ver as turmas.'}
         action={
-          <Action
-            secondary
-            icon={Plus}
-            title="Escola"
-            accessibilityLabel="Adicionar escola"
-            onPress={() => start('school')}
-          />
+          school ? (
+            <Action
+              secondary
+              icon={Repeat}
+              title="Trocar"
+              accessibilityLabel="Trocar escola"
+              onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
+            />
+          ) : (
+            <Action
+              secondary
+              icon={Plus}
+              title="Escola"
+              accessibilityLabel="Adicionar escola"
+              onPress={() => start('school')}
+            />
+          )
         }
       />
       <LoadState resource={schools} />
@@ -86,41 +97,38 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
         </>
       ) : (
         <>
-          <View style={{ gap: 10 }}>
-            <Badge text={school.name} />
-            <Action
-              quiet
-              title="Trocar escola"
-              onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
-            />
-          </View>
           <ShortcutGrid
             items={[
               {
                 icon: Users,
                 title: 'Estudantes',
                 detail: 'Cadastros e jornadas autorizadas',
-                onPress: () => navigation.navigate('Children'),
+                onPress: () => goTo(navigation, 'Children'),
               },
               {
                 icon: FileChartColumn,
                 title: 'Relatórios',
                 detail: 'Panorama deste contexto',
-                onPress: () => navigation.navigate('Reports'),
+                onPress: () => goTo(navigation, 'Reports'),
               },
             ]}
           />
-          {school.can_manage && (
-            <>
-              <SchoolTeam schoolId={school.id} />
-              <StudentImport schoolId={school.id} />
-              <TeacherImport schoolId={school.id} />
-              <Action icon={Plus} title="Criar turma" onPress={() => start('room')} />
-            </>
+          <SectionTitle title="Turmas" />
+          {(rooms.data?.filter((r) => r.school_id === school.id).length || 0) > 6 && (
+            <Field
+              label="Buscar turma"
+              value={roomSearch}
+              onChangeText={setRoomSearch}
+              maxLength={80}
+            />
           )}
           <LoadState resource={rooms} />
           {rooms.data
-            ?.filter((r) => r.school_id === school.id)
+            ?.filter(
+              (r) =>
+                r.school_id === school.id &&
+                r.name.toLowerCase().includes(roomSearch.trim().toLowerCase()),
+            )
             .map((room) => (
               <MenuRow
                 key={room.id}
@@ -137,6 +145,15 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
           {rooms.data?.filter((r) => r.school_id === school.id).length === 0 && (
             <Copy muted>Ainda não há turmas disponíveis nesta escola.</Copy>
           )}
+          {school.can_manage && (
+            <>
+              <Action secondary icon={Plus} title="Criar turma" onPress={() => start('room')} />
+              <SectionTitle title="Equipe e cadastros" />
+              <SchoolTeam schoolId={school.id} />
+              <StudentImport schoolId={school.id} />
+              <TeacherImport schoolId={school.id} />
+            </>
+          )}
         </>
       )}
       <Sheet
@@ -152,7 +169,7 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
             if (!selected) return;
             update({ schoolId: selected.school_id, classroomId: selected.id, studentId: '' });
             setSelected(null);
-            navigation.navigate('Children');
+            goTo(navigation, 'Children');
           }}
         />
         <MenuRow
@@ -240,7 +257,7 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
                   update({ schoolId: selected.school_id, classroomId: selected.id, studentId: '' });
                   setForm(null);
                   setSelected(null);
-                  navigation.navigate('Children');
+                  goTo(navigation, 'Children');
                 },
               );
             }}

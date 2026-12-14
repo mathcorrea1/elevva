@@ -1,4 +1,5 @@
 import { Page, Card, Copy, Action, Notice } from '@/shared/ui';
+import { goTo } from '@/app/go';
 import { Eyebrow, Badge } from '@/shared/ui/learning';
 import { usePaged } from '@/shared/data/paged';
 import { Illustration } from '@/features/trails/Illustration';
@@ -28,7 +29,7 @@ export function AssignedScreen({ route, navigation }: ScreenProps<'AssignedLesso
         <Action
           secondary
           title="Atribuir aula da biblioteca"
-          onPress={() => navigation.navigate('LessonLibrary', { studentId: student.id })}
+          onPress={() => goTo(navigation, 'LessonLibrary', { studentId: student.id })}
         />
       )}
       {data.loading && <Copy>Buscando aulas salvas…</Copy>}

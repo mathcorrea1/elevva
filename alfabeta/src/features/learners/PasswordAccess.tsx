@@ -42,7 +42,7 @@ export function PasswordAccess({ student, visible }: { student: Student; visible
       setMessage('Não foi possível compartilhar. Anote os dados exibidos.');
     }
   }
-  // An API without this feature answers with an error; the temporary code remains available.
+  // An API without this feature answers with an error; nothing is offered then.
   if (!current) return null;
   const exists = !!current.username;
   return (
