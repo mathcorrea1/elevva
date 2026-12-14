@@ -39,7 +39,7 @@ export function AnalysisScreen({ route }: Props<'Analysis'>) {
       </Copy>
       <Copy>{student.name}</Copy>
       <Badge text="REVISÃO HUMANA SEMPRE" />
-      <Notice text="Sugestões precisam de revisão adulta. Esta versão utiliza somente perfis fictícios." />
+      <Notice text="Sugestões precisam de revisão de um adulto." />
       <Disclosure title="Como funciona a análise">
         <Copy>
           A análise usa os registros autorizados e pode errar. Não faz diagnóstico nem confirma

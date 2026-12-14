@@ -270,11 +270,24 @@ export function Notice({ text, error = false }: { text: string; error?: boolean 
   );
 }
 export function Loading() {
-  const { colors } = useTheme();
+  const { colors, reducedMotion } = useTheme();
   return (
-    <View accessibilityLabel="Carregando" style={{ padding: 20 }}>
-      <ActivityIndicator color={colors.primary} />
-      <Copy>Carregando…</Copy>
+    <View
+      accessibilityLabel="Carregando"
+      accessibilityLiveRegion="polite"
+      style={{
+        flexGrow: 1,
+        minHeight: 160,
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+      }}
+    >
+      {reducedMotion ? (
+        <Copy muted>Carregando…</Copy>
+      ) : (
+        <ActivityIndicator size="large" color={colors.primary} />
+      )}
     </View>
   );
 }

@@ -266,9 +266,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
               Versão {saved.version} salva ·{' '}
               {saved.status === 'draft'
                 ? 'rascunho'
-                : saved.status === 'synthetic'
-                  ? 'demonstração técnica'
-                  : 'publicada'}
+                : 'disponível'}
             </Copy>
           </View>
         )}
@@ -537,7 +535,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
               {body.screens.length} telas ·{' '}
               {body.screens.filter((s) => s.type === 'activity').length} atividades
             </Copy>
-            <Notice text="Rascunho e demonstração técnica não equivalem a aprovação pedagógica. Publicação real exige revisão designada desta versão (D03)." />
+            <Notice text="Revise antes de disponibilizar à turma. Disponibilizar não substitui a revisão pedagógica da escola." />
             <Copy>Visibilidade após publicação revisada</Copy>
             <Pills
               value={body.visibility}
@@ -559,7 +557,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
               }
             />
             <Action
-              title="Disponibilizar demonstração sintética"
+              title="Disponibilizar à turma"
               disabled={!saved || modified || save.busy}
               onPress={() =>
                 void save.run<Lesson>(

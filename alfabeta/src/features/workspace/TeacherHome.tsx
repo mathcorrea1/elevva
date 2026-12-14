@@ -136,11 +136,7 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
           icon={BookOpen}
           title={lesson.title}
           detail={
-            (lesson.status === 'draft'
-              ? 'Rascunho'
-              : lesson.status === 'synthetic'
-                ? 'Demonstração'
-                : 'Publicada') +
+            (lesson.status === 'draft' ? 'Rascunho' : 'Disponível') +
             ' · ' +
             lesson.screen_count +
             ' telas'

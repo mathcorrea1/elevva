@@ -194,7 +194,7 @@ export function AuthorScreen({ route, navigation }: ScreenProps<'TrailAuthor'>) 
       )}
       {canEdit && (
         <>
-          <Notice text="Nome, ordem, habilidades e critérios são escolhas do autor. Demonstrações não equivalem a currículo ou instrumento validado." />
+          <Notice text="Nome, ordem, habilidades e critérios são escolhas do autor. A trilha não substitui currículo nem instrumento validado." />
           <Card>
             <Field label="Nome da trilha" value={title} onChangeText={setTitle} maxLength={120} />
             <Copy>Nível do público-alvo</Copy>
@@ -255,7 +255,7 @@ export function AuthorScreen({ route, navigation }: ScreenProps<'TrailAuthor'>) 
               {status === 'synthetic' &&
                 l.mode === 'reuse' &&
                 catalog.data?.some((c) => l.content_ids.includes(c.id) && c.status === 'draft') && (
-                  <Notice text="Esta aula usa atividade em rascunho, que a demonstração não aceita. Se as questões são desta trilha, configure a aula e escolha “Criar/copiar questões”: será criada uma cópia." />
+                  <Notice text="Esta aula usa atividade em rascunho, que ainda não pode ser disponibilizada. Se as questões são desta trilha, configure a aula e escolha “Criar/copiar questões”: será criada uma cópia." />
                 )}
               <Action
                 secondary
@@ -304,13 +304,13 @@ export function AuthorScreen({ route, navigation }: ScreenProps<'TrailAuthor'>) 
               value={status}
               options={[
                 { value: 'draft', label: 'Rascunho para revisão' },
-                { value: 'synthetic', label: 'Demonstração sintética' },
+                { value: 'synthetic', label: 'Disponível à turma' },
                 { value: 'published', label: 'Publicar conteúdos revisados' },
               ]}
               onChange={setStatus}
             />
             <Copy muted>
-              Conteúdo de demonstração fica separado do conteúdo revisado. Publicação exige
+              Conteúdo disponibilizado sem revisão formal fica separado do conteúdo revisado. A publicação revisada exige
               atividades publicadas e revisadas. Critério adicional de acertos precisa de validação
               pedagógica.
             </Copy>

@@ -1,40 +1,23 @@
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Copy } from './index';
-/** Static placeholders avoid flashing/motion and keep a meaningful loading announcement. */
+/**
+ * Loading state for a screen or list: one centered indicator, announced to assistive tech.
+ * With reduced motion the spinner is replaced by a still word, so nothing spins or flashes.
+ */
 export function Skeleton() {
-  const { colors } = useTheme();
+  const { colors, reducedMotion } = useTheme();
   return (
     <View
       accessibilityLiveRegion="polite"
-      accessibilityLabel="Carregando registros"
-      style={{ gap: 12, paddingVertical: 12 }}
+      accessibilityLabel="Carregando"
+      style={{ alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 40 }}
     >
-      <Copy muted>Carregando registros…</Copy>
-      <View
-        accessible={false}
-        aria-hidden={true}
-        style={{
-          gap: 10,
-          borderRadius: 20,
-          padding: 20,
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.divider,
-        }}
-      >
-        {[75, 100, 50].map((width, i) => (
-          <View
-            key={i}
-            style={{
-              height: i === 0 ? 24 : 14,
-              width: `${width}%`,
-              borderRadius: 7,
-              backgroundColor: colors.divider,
-            }}
-          />
-        ))}
-      </View>
+      {reducedMotion ? (
+        <Copy muted>Carregando…</Copy>
+      ) : (
+        <ActivityIndicator size="large" color={colors.primary} />
+      )}
     </View>
   );
 }

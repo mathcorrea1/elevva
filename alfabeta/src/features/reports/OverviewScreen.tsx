@@ -166,9 +166,9 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
       <LoadState resource={data} />
       {teacher && !value.schoolId && (
         <Card>
-          <Copy heading>Qual contexto vamos acompanhar?</Copy>
+          <Copy heading>Escolha uma escola</Copy>
           <Copy muted>
-            Selecione sua escola e, se desejar, uma turma para reunir os registros autorizados.
+            Selecione a escola e, se quiser, uma turma para ver os relatórios.
           </Copy>
         </Card>
       )}

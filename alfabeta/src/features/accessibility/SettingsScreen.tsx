@@ -155,7 +155,7 @@ export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'l
             <Copy>
               Uma aplicação para aprender e acompanhar, com respeito ao ritmo de cada estudante.
             </Copy>
-            <Notice text="Demonstração com dados fictícios. Conteúdo pedagógico e vídeos de Libras precisam de revisão humana antes do uso real." />
+            <Notice text="Conteúdos pedagógicos e vídeos de Libras passam por revisão humana antes do uso real." />
             <EnvironmentStatus />
           </Sheet>
         </>

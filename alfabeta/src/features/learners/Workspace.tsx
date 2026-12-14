@@ -51,16 +51,18 @@ function LearnerHome({ navigation }: ScreenProps<'Home'>) {
       {data.data && (
         <>
           <Card>
-            <View style={{ alignItems: 'center' }}>
-              <Mascot size={120} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Mascot size={84} />
+              <View style={{ flex: 1 }}>
+                <Copy heading>
+                  {next
+                    ? 'Vamos continuar?'
+                    : data.data.total_tasks
+                      ? 'Você fez novas descobertas!'
+                      : 'Seu caminho está começando.'}
+                </Copy>
+              </View>
             </View>
-            <Copy heading>
-              {next
-                ? 'Vamos continuar?'
-                : data.data.total_tasks
-                  ? 'Você fez novas descobertas!'
-                  : 'Seu caminho está começando.'}
-            </Copy>
             {next ? (
               <>
                 <Copy>{next.title}</Copy>
@@ -96,7 +98,7 @@ function LearnerHome({ navigation }: ScreenProps<'Home'>) {
           <MenuRow
             icon={BookOpen}
             title="Minhas aulas"
-            detail="Aulas que prepararam para você"
+            detail="Aulas preparadas para você"
             onPress={() => navigation.navigate('AssignedLessons', { student })}
           />
           <MenuRow
@@ -150,21 +152,35 @@ function LearnerProfile({ navigation, exit }: ScreenProps<'Profile'> & { exit: (
   const [confirm, setConfirm] = useState(false);
   return (
     <Page>
-      <ScreenTitle title="Meu espaço" subtitle={'Do seu jeito, ' + student.name + '.'} />
-      <Mascot size={130} />
+      <ScreenTitle title="Perfil" />
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Mascot size={72} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Copy heading>{student.name}</Copy>
+            <Badge text="Estudante" />
+          </View>
+        </View>
+      </Card>
       <MenuRow
         icon={Settings}
-        title="Leitura e aparência"
+        title="Configurações"
         detail="Texto, cores, áudio e Libras"
         onPress={() => navigation.navigate('Settings')}
       />
-      <Action quiet icon={LogOut} title="Sair deste acesso" onPress={() => setConfirm(true)} />
-      <Sheet visible={confirm} title="Até a próxima?" close={() => setConfirm(false)}>
+      <Action
+        secondary
+        destructive
+        icon={LogOut}
+        title="Sair da conta"
+        onPress={() => setConfirm(true)}
+      />
+      <Sheet visible={confirm} title="Sair do Eleva?" close={() => setConfirm(false)}>
         <Copy>
-          Suas respostas salvas continuam aqui. Para voltar, peça um novo código ao adulto.
+          Suas respostas salvas continuam aqui. Para voltar, entre com seu usuário e senha.
         </Copy>
         <Action title="Continuar aprendendo" onPress={() => setConfirm(false)} />
-        <Action secondary title="Sair" onPress={exit} />
+        <Action secondary destructive icon={LogOut} title="Sair da conta" onPress={exit} />
       </Sheet>
     </Page>
   );

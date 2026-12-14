@@ -175,11 +175,7 @@ export function CatalogScreen({
               >
                 <Badge
                   text={
-                    trail.status === 'synthetic'
-                      ? 'DEMONSTRAÇÃO'
-                      : trail.status === 'draft'
-                        ? 'RASCUNHO'
-                        : 'PUBLICADA'
+                    trail.status === 'draft' ? 'RASCUNHO' : 'DISPONÍVEL'
                   }
                 />
                 {profession === 'teacher' && (

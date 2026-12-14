@@ -31,7 +31,7 @@ export function LevelConfirmation({
       />
       {open && (
         <>
-          <Notice text="Este registro é responsabilidade do docente autorizado. Não é uma conclusão da IA nem validação de uma rubrica. Use apenas demonstrações fictícias até revisão pedagógica e liberação de dados reais." />
+          <Notice text="Este registro é responsabilidade do docente autorizado. Não é uma conclusão da IA nem validação de uma rubrica." />
           {literacyOptions.map(({ value: id, label }) => (
             <Action
               key={id}
