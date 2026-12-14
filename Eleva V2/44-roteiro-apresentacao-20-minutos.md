@@ -1,5 +1,7 @@
 # Roteiro de apresentação — 20 minutos
 
+> Nova estabilização: [versão 1.0.6 e roteiro resumido](53-validacao-estabilizacao-20261214.md). O usuário encontrou falhas na 1.0.5; não usar a indicação histórica abaixo como aceite final. Após nova publicação, conferir o número do APK e testar os percursos no aparelho. As ações atuais são **Trocar espaço** e **Configurações e acessibilidade**; o dock global foi retirado.
+
 Atualização de 14/12: [revisão publicada, capturas e aceite Android](49-fechamento-integrado-20261214.md). Usar o APK **1.0.5 (6)** após conferir o recibo da build; 1.0.4 é anterior aos ajustes do Xiaomi. Na interface atual, o comando chama-se **Trocar de espaço**. Estudante usa as abas **Aprender / Trilhas / Meu espaço**; o cabeçalho da última é Perfil. Para abrir a aula reservada, use **Aprender → Minhas aulas → Pequenas descobertas**, pois outras aulas em andamento podem aparecer no botão Continuar. Propostas de IA da própria conta estão em **Aulas → Com IA → Propostas anteriores**, como alternativa à geração ao vivo.
 
 Plano: **10 minutos de slides, 7 minutos de aplicativo e 3 minutos de resultados/fechamento**. Se a banca reservar perguntas dentro dos 20 minutos, corte os slides para 8 e reserve 2 para perguntas.

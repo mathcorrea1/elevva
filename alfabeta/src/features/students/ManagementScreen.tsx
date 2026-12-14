@@ -206,7 +206,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
               <Action
                 secondary
                 quiet
-                title="Recebi um convite"
+                title="Vincular estudante por código"
                 onPress={() => setAccepting(true)}
               />
             </View>
@@ -435,11 +435,15 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
       </Sheet>
       <Sheet
         visible={accepting}
-        title="Aceitar convite de acompanhamento"
+        title="Vincular estudante por código"
         close={() => setAccepting(false)}
       >
+        <Copy muted>
+          Informe o código de vínculo gerado pelo responsável ou gestor do cadastro do estudante.
+          Aulas compartilhadas entre professores são aceitas em Aulas → Recebidas.
+        </Copy>
         <Field
-          label="Código do convite"
+          label="Código do convite de vínculo"
           value={token}
           onChangeText={setToken}
           autoCapitalize="none"

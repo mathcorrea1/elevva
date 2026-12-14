@@ -140,6 +140,8 @@ export function Metrics({ items }: { items: { label: string; value: number | str
       {items.map((item) => (
         <View
           key={item.label}
+          accessible
+          accessibilityLabel={`${item.label}: ${item.value}`}
           style={{
             flexBasis: `${100 / columns}%`,
             flexGrow: 1,

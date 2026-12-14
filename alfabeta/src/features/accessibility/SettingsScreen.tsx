@@ -1,32 +1,30 @@
 import { useState } from 'react';
-import { Page, Card, Copy, Action, Field, Notice } from '@/shared/ui';
+import { Page, Card, Copy, Action, Notice } from '@/shared/ui';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { useCommand, useResource } from '@/shared/data/hooks';
+import { useCommand } from '@/shared/data/hooks';
+import { useWorkspace } from '@/app/Workspace';
 import { Reading } from './Reading';
 import { Libras } from './Libras';
 import { EnvironmentStatus } from './EnvironmentStatus';
-import { FollowupCard } from '@/features/feedback/FollowupCard';
 import { SaveState } from '@/shared/ui/ResourceState';
-import { Pills, MenuRow } from '@/shared/ui/learning';
+import { Pills, MenuRow, SegmentedTabs } from '@/shared/ui/learning';
 import { ScreenTitle } from '@/shared/ui/presentation';
 import { Sheet } from '@/shared/ui/Sheet';
-import { MessageSquare, Info, Play } from 'lucide-react-native';
+import { Info, Play } from 'lucide-react-native';
 import { replayOnboarding } from '@/features/onboarding/OnboardingGate';
+
 export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'learner' }) {
   const { preferences, update } = useTheme();
-  const save = useCommand();
+  const { journey } = useWorkspace();
   const appearanceSave = useCommand();
   const [section, setSection] = useState('appearance');
-  const [panel, setPanel] = useState<'feedback' | 'about' | null>(null);
-  const [feedback, setFeedback] = useState('');
-  const sent = useResource<{ id: string; created_at: string }[]>(
-    panel === 'feedback' ? '/feedback' : null,
-  );
+  const [about, setAbout] = useState(false);
+
   return (
     <Page>
       <ScreenTitle
-        title="Do seu jeito"
-        subtitle="Ajustes que acompanham você."
+        title="Configurações"
+        subtitle="Acessibilidade, aparência, leitura em voz alta e Libras."
         action={
           <Action
             title={appearanceSave.busy ? 'Salvando…' : 'Salvar'}
@@ -38,7 +36,8 @@ export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'l
         }
       />
       <SaveState command={appearanceSave} />
-      <Pills
+      <SegmentedTabs
+        label="Categorias de configurações"
         value={section}
         onChange={setSection}
         options={[
@@ -50,7 +49,7 @@ export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'l
       {section === 'appearance' && (
         <>
           <Card>
-            <Copy heading>Aparência</Copy>
+            <Copy heading>Tema e contraste</Copy>
             <Pills
               options={[
                 { value: 'system', label: 'Sistema' },
@@ -66,10 +65,13 @@ export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'l
               selected={preferences.contrast}
               onPress={() => update({ contrast: !preferences.contrast })}
             />
+            <Copy muted size="caption">
+              O alto contraste funciona de forma independente nos modos claro e escuro.
+            </Copy>
           </Card>
           <Card>
-            <Copy heading>Tamanho do texto</Copy>
-            <Copy muted>Ampliação adicional ao tamanho escolhido no aparelho.</Copy>
+            <Copy heading>Texto e movimento</Copy>
+            <Copy muted>Ampliação adicional ao tamanho de fonte configurado no aparelho.</Copy>
             <Pills
               options={[
                 { value: '1', label: 'Padrão' },
@@ -89,73 +91,58 @@ export function SettingsScreen({ audience = 'adult' }: { audience?: 'adult' | 'l
             />
           </Card>
           <Copy muted size="caption">
-            {'As mudanças já estão aplicadas neste aparelho. Salvar também guarda as preferências na ' +
-              (audience === 'learner' ? 'sessão deste acesso de estudante.' : 'sua conta.')}
+            {'As mudanças entram em vigor na hora neste aparelho. Toque em Salvar para manter estas preferências na ' +
+              (audience === 'learner' ? 'sessão deste estudante.' : 'sua conta.')}
           </Copy>
         </>
       )}
       {section === 'reading' && (
-        <Card>
-          <Copy heading>Leitura em voz alta</Copy>
-          <Copy muted>
-            Ouça as instruções quando esse apoio estiver disponível para a atividade.
-          </Copy>
-          <Action
-            secondary
-            title={'Controles de leitura: ' + (preferences.read_enabled ? 'visíveis' : 'ocultos')}
-            selected={preferences.read_enabled}
-            onPress={() => update({ read_enabled: !preferences.read_enabled })}
-          />
-          <Copy>Escolha uma resposta e confirme. Você pode ouvir a instrução novamente.</Copy>
-          <Reading text="Escolha uma resposta e confirme. Você pode ouvir a instrução novamente." />
-        </Card>
+        <>
+          <Card>
+            <Copy heading>Ouvir instruções (síntese de voz)</Copy>
+            <Copy muted>
+              Exibe o botão Ouvir/Parar/Repetir com a voz em português do aparelho quando a
+              atividade permite apoio de leitura.
+            </Copy>
+            <Action
+              secondary
+              title={'Botão de leitura nas atividades: ' + (preferences.read_enabled ? 'visível' : 'oculto')}
+              selected={preferences.read_enabled}
+              onPress={() => update({ read_enabled: !preferences.read_enabled })}
+            />
+            <Copy>Exemplo: Escolha uma resposta e confirme. Você pode ouvir novamente.</Copy>
+            <Reading text="Escolha uma resposta e confirme. Você pode ouvir novamente." />
+          </Card>
+          <Card>
+            <Copy heading>Leitor de tela do aparelho</Copy>
+            <Copy muted>
+              A leitura de instruções acima é diferente do leitor de tela do sistema (TalkBack no
+              Android e VoiceOver no iOS). O Eleva mantém rótulos, ordem de foco e botões nativos
+              para funcionar com o leitor ativado no seu aparelho.
+            </Copy>
+          </Card>
+        </>
       )}
       {section === 'libras' && <Libras />}
       {audience === 'adult' && (
         <>
-          <MenuRow icon={Play} title="Rever boas-vindas" onPress={replayOnboarding} />
           <MenuRow
-            icon={MessageSquare}
-            title="Enviar uma sugestão"
-            detail="Ajude a melhorar o Eleva"
-            onPress={() => setPanel('feedback')}
+            icon={Play}
+            title="Ver guia rápido do aplicativo"
+            detail="Apresentação curta e opcional do seu perfil"
+            onPress={() => replayOnboarding(journey)}
           />
-          <MenuRow icon={Info} title="Sobre esta versão" onPress={() => setPanel('about')} />
-          <Sheet
-            visible={panel === 'feedback'}
-            title="Sua experiência importa"
-            close={() => setPanel(null)}
-          >
-            <Field
-              label="Como podemos melhorar? Não inclua dados de estudantes."
-              value={feedback}
-              onChangeText={setFeedback}
-              multiline
-              maxLength={2000}
-            />
-            <Action
-              title={save.busy ? 'Salvando…' : 'Enviar sugestão'}
-              disabled={feedback.trim().length < 10 || save.busy}
-              onPress={() =>
-                void save.run('/feedback', { text: feedback }, async () => {
-                  setFeedback('');
-                  await sent.reload();
-                })
-              }
-            />
-            {!!sent.data?.[0] && (
-              <Copy muted>
-                Último envio: {new Date(sent.data[0].created_at).toLocaleString('pt-BR')}.
-              </Copy>
-            )}
-            <SaveState command={save} />
-            <FollowupCard />
-          </Sheet>
-          <Sheet visible={panel === 'about'} title="Sobre o Eleva" close={() => setPanel(null)}>
+          <MenuRow
+            icon={Info}
+            title="Sobre esta versão"
+            detail="Status de recursos e revisão pedagógica"
+            onPress={() => setAbout(true)}
+          />
+          <Sheet visible={about} title="Sobre o Eleva" close={() => setAbout(false)}>
             <Copy>
               Uma aplicação para aprender e acompanhar, com respeito ao ritmo de cada estudante.
             </Copy>
-            <Notice text="Conteúdos pedagógicos e vídeos de Libras passam por revisão humana antes do uso real." />
+            <Notice text="Conteúdos pedagógicos e vídeos essenciais de Libras passam por revisão humana antes do uso real." />
             <EnvironmentStatus />
           </Sheet>
         </>

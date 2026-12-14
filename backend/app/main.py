@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from fastapi.responses import JSONResponse
@@ -36,6 +37,8 @@ app = FastAPI(title='Eleva API', version='0.2.0', root_path=settings().api_root_
 app.add_middleware(CORSMiddleware, allow_origins=settings().cors_origins.split(','),
                    allow_credentials=True, allow_methods=['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
                    allow_headers=['Authorization', 'Content-Type', 'Idempotency-Key'])
+# Report payloads are repetitive JSON; compression is the cheapest saving on mobile networks.
+app.add_middleware(GZipMiddleware, minimum_size=1500)
 app.include_router(router)
 app.include_router(ai_router)
 app.include_router(generation_router)

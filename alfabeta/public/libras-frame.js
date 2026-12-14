@@ -19,7 +19,7 @@
       value.consent !== true ||
       !text.trim() ||
       text.length > 1800 ||
-      /https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/i.test(text)
+      /https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b|\b\d{10,11}\b/i.test(text)
     ) {
       status('Revise o trecho. Não inclua contato, documentos ou links.');
       return;
@@ -40,7 +40,10 @@
         ? '#F2F7FF'
         : '#142239';
     document.body.style.fontSize = 16 * Math.min(1.5, Math.max(1, Number(value.scale) || 1)) + 'px';
-    if (loaded) return;
+    if (loaded) {
+      status('Trecho atualizado. Use Traduzir trecho para reproduzir no avatar.');
+      return;
+    }
     loaded = true;
     status('Carregando VLibras. O player pode levar alguns instantes.');
     const script = document.createElement('script');

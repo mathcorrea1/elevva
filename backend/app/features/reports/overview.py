@@ -7,22 +7,22 @@ from app.core.auth import identity
 from app.core.database import session
 from app.features import models as m
 from app.features.learning import grant,report
+from app.features.records import Records,open_reviews,open_flags,grants_for
 from app.features.activities.journey import journey,attempt_result
 from app.features.classrooms.router import period
 from .cohort import visible_query,filtered_query,aggregates,filter_options
 router=APIRouter()
 
-def evidence_rows(db,sid,start=None,end=None,selected=None):
-    selected=selected if selected is not None else report(db,sid,start,end)
+def evidence_rows(db,sid,start=None,end=None,selected=None,records=None):
+    records=records or Records(db,[sid])
+    selected=selected if selected is not None else report(db,sid,start,end,records)
     attempts=[e for e in selected['events'] if e['kind']=='attempt' and e['status']=='finished']
     # First submitted attempt PER assignment, chosen over full history before applying period.
-    first={}
-    for a in db.scalars(select(m.Attempt).where(m.Attempt.student_id==sid,m.Attempt.status=='finished').order_by(m.Attempt.finished_at,m.Attempt.id)):
-        first.setdefault(a.assignment_id,a.id)
+    first=records.first_attempts(sid)
     rows=[]
     for attempt in attempts:
         if first[attempt['assignment_id']]!=attempt['id']:continue
-        assignment=db.get(m.Assignment,attempt['assignment_id'])
+        assignment=records.assignment[attempt['assignment_id']]
         for item in assignment.snapshot.get('items',[]):
             if item['id'] not in attempt['responses']:continue
             from app.features.lessons.grading import comparison_result,response_label
@@ -62,16 +62,17 @@ def overview(school_id:str|None=None,classroom_id:str|None=None,start:date|None=
     skills,supports=filter_options(db,base,start,end)
     options={'students':[{'id':s.id,'name':s.name} for s in visible], 'skills':skills,'supports':supports}
     students=[];all_rows=[];observed=[]
+    ids=[s.id for s in visible]
+    records=Records(db,ids);waiting=open_reviews(db,ids);marked=open_flags(db,ids);roles=grants_for(db,adult,ids)
     for s in visible:
         if student_id and s.id!=student_id:continue
-        assessments=list(db.scalars(select(m.Assessment).where(m.Assessment.student_id==s.id).order_by(m.Assessment.created_at.desc())))
+        assessments=sorted(records.events['assessment'][s.id],key=lambda a:a.created_at,reverse=True)
         category=s.confirmed_level or ('unconfirmed' if assessments else 'unassessed')
         if level and category!=level:continue
         if support and support not in s.supports:continue
-        r=report(db,s.id,start,end);rows=evidence_rows(db,s.id,start,end,r)
+        r=report(db,s.id,start,end,records);rows=evidence_rows(db,s.id,start,end,r,records)
         rows=[e for e in rows if not skill or e['skill']==skill];all_rows+=rows
-        reviews=list(db.scalars(select(m.Analysis).where(m.Analysis.student_id==s.id,m.Analysis.status=='completed',m.Analysis.review.is_(None))))
-        flags=list(db.scalars(select(m.AttentionFlag).where(m.AttentionFlag.student_id==s.id,m.AttentionFlag.resolved_at.is_(None))))
+        reviews=waiting[s.id];flags=marked[s.id]
         reasons=[]
         if not assessments:reasons.append({'kind':'assessment','reason':'Avaliação inicial ainda não registrada','evidence_ids':[],'action':'Assessment'})
         for f in flags:reasons.append({'kind':'manual','reason':f.reason,'evidence_ids':[f.id],'action':'Student'})
@@ -79,7 +80,7 @@ def overview(school_id:str|None=None,classroom_id:str|None=None,start:date|None=
         for e in r['events']:
             if e['kind']=='observation' and e.get('details',{}).get('needs_support'):
                 observed.append({'student_id':s.id,'evidence_id':e['id'],'skill':e['details'].get('skill') or 'Não categorizada','text':e.get('text'),'support':e['details'].get('support'),'date':e['created_at']})
-        g=grant(db,adult,s.id)
+        g=roles[s.id]
         students.append({'id':s.id,'name':s.name,'role':g.role,'supports':s.supports,'confirmed_level':s.confirmed_level,'version':s.version,
             'category':category,'next_step':'assessment' if not assessments else 'activity','last_assessment':assessments[0].created_at if assessments else None,
             'completed_tasks':r['completed_tasks'],'finished_attempts':r['finished_attempts'],'completed_lessons':r['completed_stages'],
@@ -107,10 +108,11 @@ def investigation(sid:str,classroom_id:str|None=None,start:date|None=None,end:da
         cohort_total=db.scalar(select(func.count()).select_from(query.subquery()))
         peers=list(db.scalars(query.order_by(m.Student.name,m.Student.id).offset(cohort_offset).limit(50)))
         if sid not in {p.id for p in peers}:peers.append(db.get(m.Student,sid))
-    selected=report(db,sid,start,end)
-    rows=evidence_rows(db,sid,start,end,selected)
+    records=Records(db,[sid]+[p.id for p in peers])
+    selected=report(db,sid,start,end,records)
+    rows=evidence_rows(db,sid,start,end,selected,records)
     keys={(e['content_id'],e['content_version'],e['item_id'],tuple(sorted(e['supports_used']))) for e in rows}
-    cohort=[e for p in peers for e in (rows if p.id==sid else evidence_rows(db,p.id,start,end)) if (e['content_id'],e['content_version'],e['item_id'],tuple(sorted(e['supports_used']))) in keys]
+    cohort=[e for p in peers for e in (rows if p.id==sid else evidence_rows(db,p.id,start,end,records=records)) if (e['content_id'],e['content_version'],e['item_id'],tuple(sorted(e['supports_used']))) in keys]
     return {'report':selected,'evidence':rows,'cohort_groups':groups_for(cohort),'cohort_students':cohort_total,'cohort_loaded_students':len(peers),
         'cohort_next_offset':cohort_offset+50 if cohort_offset+50<cohort_total else None,
-        'journey':journey(db,sid),'note':'Sem grupo equivalente, a comparação fica indisponível; ausência de dados não é desempenho zero.'}
+        'journey':journey(db,sid,records=records),'note':'Sem grupo equivalente, a comparação fica indisponível; ausência de dados não é desempenho zero.'}

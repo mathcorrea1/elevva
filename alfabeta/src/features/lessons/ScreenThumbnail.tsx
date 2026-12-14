@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, Pressable, Text } from 'react-native';
 import { FileText, Image as ImageIcon, Play, Puzzle, Flag } from 'lucide-react-native';
+import { decorativeContainerProps } from '@/shared/ui';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import type { LessonScreenData } from './types';
 export function ScreenThumbnail({
@@ -46,8 +47,7 @@ export function ScreenThumbnail({
       }}
     >
       <View
-        aria-hidden
-        accessible={false}
+        {...decorativeContainerProps}
         style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
       >
         <Icon color={colors.primary} size={24} />

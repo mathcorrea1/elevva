@@ -1,8 +1,33 @@
 import React, { useState } from 'react';
 import type { PropsWithChildren } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  ScrollView,
+  ActivityIndicator,
+  Platform,
+} from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
+
+/** Shared height for single-line fields and adjacent icon/filter actions across font scales. */
+export const controlHeight = (fontScale: number) => Math.max(52, Math.round(52 * fontScale));
+
+/**
+ * Platform-safe props to hide decorative icons/images from TalkBack/VoiceOver and web SR
+ * without forwarding native-only attributes (`accessible`, `importantForAccessibility`) to DOM.
+ */
+export const decorativeProps =
+  Platform.OS === 'web'
+    ? ({ 'aria-hidden': true } as const)
+    : ({ accessible: false, importantForAccessibility: 'no' as const } as const);
+
+export const decorativeContainerProps =
+  Platform.OS === 'web'
+    ? ({ 'aria-hidden': true } as const)
+    : ({ accessible: false, importantForAccessibility: 'no-hide-descendants' as const } as const);
 
 export function Copy({
   children,
@@ -120,12 +145,14 @@ export function Action({
       })}
     >
       {Icon && (
-        <Icon
-          size={20}
-          color={
-            secondary || quiet ? (destructive ? colors.error : colors.primary) : colors.onPrimary
-          }
-        />
+        <View {...decorativeContainerProps}>
+          <Icon
+            size={20}
+            color={
+              secondary || quiet ? (destructive ? colors.error : colors.primary) : colors.onPrimary
+            }
+          />
+        </View>
       )}
       <Text
         style={{
@@ -154,6 +181,7 @@ export function Action({
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const { colors, preferences } = useTheme();
   const [focused, focus] = useState(false);
+  const height = controlHeight(preferences.font_scale);
   return (
     <View style={{ gap: 6 }}>
       <Text
@@ -161,14 +189,14 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
           fontFamily: tokens.fontMedium,
           color: colors.text,
           fontSize: 13 * preferences.font_scale,
-          lineHeight: 21 * preferences.font_scale,
+          lineHeight: 20 * preferences.font_scale,
         }}
       >
         {label}
       </Text>
       <TextInput
         {...props}
-        accessibilityLabel={label}
+        accessibilityLabel={props.accessibilityLabel || label}
         onFocus={(e) => {
           focus(true);
           props.onFocus?.(e);
@@ -184,12 +212,13 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
             fontFamily: tokens.fontFamily,
             backgroundColor: colors.mutedSurface,
             fontSize: 15 * preferences.font_scale,
-            padding: 16,
-            minHeight: 52,
+            paddingHorizontal: 16,
+            paddingVertical: props.multiline ? 14 : 10,
+            minHeight: props.multiline ? Math.max(96, height * 1.8) : height,
             borderRadius: 14,
-            borderWidth: 1.5,
+            borderWidth: 2,
             borderColor: focused ? colors.focus : colors.border,
-            textAlignVertical: 'top',
+            textAlignVertical: props.multiline ? 'top' : 'center',
           },
           props.style,
         ]}
@@ -255,8 +284,8 @@ export function Notice({ text, error = false }: { text: string; error?: boolean 
   const { colors } = useTheme();
   return (
     <View
-      accessibilityLiveRegion="polite"
-      role={error ? 'alert' : undefined}
+      accessibilityLiveRegion={error ? 'assertive' : 'polite'}
+      role={error ? 'alert' : 'status'}
       style={{
         padding: 14,
         borderWidth: 2,
@@ -273,6 +302,8 @@ export function Loading() {
   const { colors, reducedMotion } = useTheme();
   return (
     <View
+      accessible
+      accessibilityRole="progressbar"
       accessibilityLabel="Carregando"
       accessibilityLiveRegion="polite"
       style={{

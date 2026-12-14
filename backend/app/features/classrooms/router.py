@@ -7,6 +7,7 @@ from app.core.database import session
 from app.features import contracts as c
 from app.features import models as m
 from app.features.learning import dto, grant, command, report
+from app.features.records import Records, grants_for, open_flags
 from .access import schools_query, rooms_query, school_access, room_access, manager_schools
 
 
@@ -45,14 +46,16 @@ def context(school_id: str | None = None, classroom_id: str | None = None, searc
         matching_count=db.scalar(select(func.count()).select_from(query.subquery()))
         pagination={'total':matching_count,'offset':offset,'next_offset':offset+limit if offset+limit<matching_count else None}
         visible=db.scalars(query.order_by(m.Student.name,m.Student.id).offset(offset).limit(limit)).all()
+        page=[student.id for student in visible]
+        records=Records(db,page);roles=grants_for(db,adult,page);marked=open_flags(db,page)
         for student in visible:
-            data = report(db, student.id, *dates)
-            students.append({**dto(student), 'role': grant(db,adult,student.id).role,
-                'next_step': 'assessment' if not db.scalar(select(m.Assessment.id).where(m.Assessment.student_id == student.id).limit(1)) else 'activity',
+            data = report(db, student.id, *dates, records=records)
+            students.append({**dto(student), 'role': roles[student.id].role,
+                'next_step': 'activity' if records.events['assessment'][student.id] else 'assessment',
                 'completed_tasks': data['completed_tasks'], 'assigned_tasks': data['assigned_tasks'],
                 'assessments': data['assessments'], 'observations': data['observations'],
-                'pending_tasks': len(db.scalars(select(m.Assignment.id).where(m.Assignment.student_id == student.id, m.Assignment.completed_at.is_(None))).all()),
-                'pending_followups': len(db.scalars(select(m.AttentionFlag.id).where(m.AttentionFlag.student_id == student.id, m.AttentionFlag.resolved_at.is_(None))).all())})
+                'pending_tasks': sum(not task.completed_at for task in records.assignments[student.id]),
+                'pending_followups': len(marked[student.id])})
     # Counts refer to all authorized students in the context, before the text search.
     managers=set(db.scalars(manager_schools(adult)))
     return {'schools': [{**dto(s),'access_role':'owner' if s.owner_id==adult.id else 'manager' if s.id in managers else 'teacher'} for s in schools], 'classrooms': [dto(r) for r in rooms],
@@ -122,8 +125,9 @@ def collective(cid: str, start: date | None = None, end: date | None = None, off
     visible=list(db.scalars(query.order_by(m.Enrollment.student_id).offset(offset).limit(limit)))
     from app.features.reports.cohort import aggregates
     totals,_,series=aggregates(db,select(m.Student).where(m.Student.id.in_(query)),*period(start,end))
-    profiles=[{**dto(db.get(m.Student,sid)),'role':grant(db,adult,sid).role} for sid in visible]
-    return {'classroom': dto(room), 'students': [report(db, sid, *period(start, end)) for sid in visible],
+    records=Records(db,visible);roles=grants_for(db,adult,visible)
+    profiles=[{**dto(records.students[sid]),'role':roles[sid].role} for sid in visible]
+    return {'classroom': dto(room), 'students': [report(db, sid, *period(start, end), records=records) for sid in visible],
             'student_profiles':profiles,'totals':totals,'series':series,
             'pagination':{'total':total,'offset':offset,'next_offset':offset+limit if offset+limit<total else None},
             'note': 'Detalhes desta página de estudantes com vínculo ativo. Matrícula não concede acesso. O panorama reúne as contagens de todo o filtro.'}

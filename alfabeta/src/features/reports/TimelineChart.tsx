@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Card, Copy, Notice } from '@/shared/ui';
+import { Card, Copy, Notice, decorativeContainerProps } from '@/shared/ui';
 import { Disclosure } from '@/shared/ui/learning';
 import type { Report } from '@/shared/contracts';
 export function TimelineChart({ series }: { series: Report['series'] }) {
@@ -26,13 +26,7 @@ export function TimelineChart({ series }: { series: Report['series'] }) {
         <Notice text="Ainda não há registros neste período. Uma atividade salva ou uma observação aparecerá aqui." />
       ) : (
         <>
-          <View
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            aria-hidden={true}
-            style={{ gap: 14 }}
-          >
+          <View {...decorativeContainerProps} style={{ gap: 14 }}>
             {series.map((point) => (
               <View key={point.day} style={{ gap: 5 }}>
                 <Copy size="caption">{point.day.split('-').reverse().join('/')}</Copy>

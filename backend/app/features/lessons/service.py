@@ -2,7 +2,6 @@ from fastapi import HTTPException
 from sqlalchemy import select,func
 from app.features import models as m
 from app.core.config import settings
-from app.features.learning import grant
 from .contracts import LessonCommand
 from app.features.display import content_title, content_metadata
 
@@ -52,15 +51,30 @@ def dto_lesson(db,row,adult,revision=None,summary=False):
     if not summary:result['body']=body
     return result
 
-def assign_revision(db,adult,sid,revision,batch=None):
-    grant(db,adult,sid)
+def assignable(db,adult,revision):
     content=db.get(m.Content,revision.content_id);lesson_access(db,adult,content,revision)
     if content.archived_at:raise HTTPException(409,'Aula arquivada, sem novas atribuições.')
     if revision.publication_status!='published' and not(revision.publication_status=='synthetic' and settings().synthetic_content_enabled()):raise HTTPException(409,'Aula ainda é rascunho. Publique após revisão ou disponibilize demonstração técnica.')
-    db.scalar(select(m.Student).where(m.Student.id==sid).with_for_update())
+    return content
+
+def pending_standalone(db,student_ids,revision):
+    """student id -> unfinished direct assignment of this exact version (trail stages are a separate path)."""
+    query=(select(m.Assignment).join(m.LearningStage,m.LearningStage.id==m.Assignment.stage_id)
+           .where(m.Assignment.student_id.in_(student_ids),m.Assignment.content_revision_id==revision.id,
+                  m.Assignment.completed_at.is_(None),m.LearningStage.enrollment_id.is_(None))
+           .order_by(m.Assignment.position))
+    return {row.student_id:row for row in db.scalars(query)}
+
+def assign_new(db,adult,student_ids,content,revision,batch=None):
+    """One stage and one assignment per student, in a fixed number of round trips. Ids are already authorized."""
+    if not student_ids:return []
+    db.execute(select(m.Student.id).where(m.Student.id.in_(student_ids)).with_for_update()).all()
+    positions=dict(db.execute(select(m.Assignment.student_id,func.max(m.Assignment.position))
+        .where(m.Assignment.student_id.in_(student_ids)).group_by(m.Assignment.student_id)).all())
     # Compact stage summary; the complete objective remains in the immutable revision/player.
-    stage=m.LearningStage(student_id=sid,title=revision.snapshot['title'],description=revision.snapshot['body'].get('objective','')[:500],created_by=adult.id,lesson_revision_id=revision.id,lesson_snapshot={'image':revision.snapshot['body'].get('cover'),'source':'lesson-library','batch_id':batch})
-    db.add(stage);db.flush()
-    position=(db.scalar(select(func.max(m.Assignment.position)).where(m.Assignment.student_id==sid)) or 0)+1
-    task=m.Assignment(student_id=sid,content_id=content.id,content_version=revision.version,content_revision_id=revision.id,snapshot={},stage_id=stage.id,position=position,created_by=adult.id)
-    db.add(task);db.flush();return task
+    stages=[m.LearningStage(id=m.uid(),student_id=sid,title=revision.snapshot['title'],description=revision.snapshot['body'].get('objective','')[:500],
+        created_by=adult.id,lesson_revision_id=revision.id,lesson_snapshot={'image':revision.snapshot['body'].get('cover'),'source':'lesson-library','batch_id':batch}) for sid in student_ids]
+    db.add_all(stages);db.flush()
+    tasks=[m.Assignment(student_id=stage.student_id,content_id=content.id,content_version=revision.version,content_revision_id=revision.id,
+        revision=revision,snapshot={},stage_id=stage.id,position=(positions.get(stage.student_id) or 0)+1,created_by=adult.id) for stage in stages]
+    db.add_all(tasks);db.flush();return tasks

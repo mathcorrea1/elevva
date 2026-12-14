@@ -1,8 +1,9 @@
 import { plural } from '@/shared/ui/plural';
 import { useEffect, useState } from 'react';
 import { View, Image, BackHandler } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, Pause, Check } from 'lucide-react-native';
-import { Page, Card, Copy, Action, Notice } from '@/shared/ui';
+import { Page, Card, Copy, Action, Notice, decorativeProps } from '@/shared/ui';
 import { Eyebrow, Badge } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { celebration } from '@/assets/journey';
@@ -15,11 +16,14 @@ import type { ScreenProps } from '@/app/routes';
 import type { Attempt } from '@/shared/contracts';
 import type { ObjectiveResult, Care } from '@/features/trails/types';
 export function ExecuteScreen(props: ScreenProps<'Execute'>) {
+  const insets = useSafeAreaInsets();
   const care = useResource<Care>('/students/' + props.route.params.student.id + '/care');
   return (
-    <PresentationScope fontScale={care.data?.presentation.font_scale}>
-      <Executor {...props} />
-    </PresentationScope>
+    <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+      <PresentationScope fontScale={care.data?.presentation.font_scale}>
+        <Executor {...props} />
+      </PresentationScope>
+    </View>
   );
 }
 function Executor({ route, navigation }: ScreenProps<'Execute'>) {
@@ -108,7 +112,7 @@ function Executor({ route, navigation }: ScreenProps<'Execute'>) {
         <>
           <Image
             source={celebration}
-            accessible={false}
+            {...decorativeProps}
             resizeMode="contain"
             style={{ width: 180, height: 190, alignSelf: 'center' }}
           />
@@ -290,6 +294,15 @@ function Executor({ route, navigation }: ScreenProps<'Execute'>) {
           <Action title="Pausar com respostas salvas" onPress={leave} />
         )}
         <Action secondary title="Continuar respondendo" onPress={() => setPause(false)} />
+        <Action
+          secondary
+          title="Acessibilidade"
+          disabled={save.busy}
+          onPress={() => {
+            setPause(false);
+            navigation.navigate('Settings');
+          }}
+        />
         <SaveState command={save} />
       </Sheet>
     </Page>

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { School, Users, ChartColumn, Repeat } from 'lucide-react-native';
 import { Page, Card, Copy, Action, Field } from '@/shared/ui';
 import { MenuRow, SectionTitle } from '@/shared/ui/learning';
-import { ScreenTitle, Metrics, ShortcutGrid } from '@/shared/ui/presentation';
+import { ScreenTitle, Metrics } from '@/shared/ui/presentation';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { useResource } from '@/shared/data/hooks';
 import { useWorkspace } from '@/app/Workspace';
@@ -31,29 +31,45 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
       offset +
       (value.schoolId ? '&school_id=' + encodeURIComponent(value.schoolId) : ''),
   );
+  useEffect(() => {
+    if (
+      !value.schoolId &&
+      offset === 0 &&
+      data.data?.schools.length === 1 &&
+      data.data.pagination.next_offset == null
+    ) {
+      update({ schoolId: data.data.schools[0].id, classroomId: '', studentId: '' });
+    }
+  }, [value.schoolId, offset, data.data, update]);
+
   const summary = data.data?.summary;
   const choosing = !value.schoolId;
   const schools = (data.data?.schools || []).filter((s) =>
     s.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
   const showSearch = offset > 0 || (data.data?.schools.length || 0) > 5;
+  const hasMultipleSchools =
+    offset > 0 || (data.data?.schools.length || 0) > 1 || data.data?.pagination.next_offset != null;
+
   return (
     <Page>
       <ScreenTitle
-        title={choosing ? 'Escolha a instituição' : data.data?.school?.name || 'Instituição'}
+        title={choosing ? 'Painel do gestor' : data.data?.school?.name || 'Instituição'}
         subtitle={
-          choosing ? 'Selecione para consultar os indicadores.' : 'Visão geral da instituição'
+          choosing
+            ? 'Escolha uma escola para consultar indicadores e relatórios.'
+            : 'Resumo da instituição. Para editar turmas e equipe, use a aba Escolas.'
         }
         action={
-          choosing ? undefined : (
+          !choosing && hasMultipleSchools ? (
             <Action
               secondary
               icon={Repeat}
               title="Trocar"
-              accessibilityLabel="Trocar instituição"
+              accessibilityLabel="Trocar escola"
               onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
             />
-          )
+          ) : undefined
         }
       />
       <LoadState resource={data} />
@@ -61,7 +77,7 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
         <>
           {showSearch && (
             <Field
-              label="Buscar instituição"
+              label="Buscar escola"
               value={search}
               onChangeText={setSearch}
               maxLength={80}
@@ -72,12 +88,12 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
               key={s.id}
               icon={School}
               title={s.name}
-              detail="Ver indicadores"
+              detail="Ver indicadores da escola"
               onPress={() => update({ schoolId: s.id, classroomId: '', studentId: '' })}
             />
           ))}
           {!!search && !!data.data && schools.length === 0 && (
-            <Copy muted>Nenhuma instituição encontrada nesta página.</Copy>
+            <Copy muted>Nenhuma escola encontrada nesta página.</Copy>
           )}
           {data.data?.schools.length === 0 && (
             <Card>
@@ -93,7 +109,7 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
             data.data?.pagination.next_offset !== undefined && (
               <Action
                 secondary
-                title="Próximas instituições"
+                title="Próximas escolas"
                 onPress={() => setOffset(data.data!.pagination.next_offset!)}
               />
             )}
@@ -102,7 +118,7 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
       )}
       {!choosing && summary && (
         <>
-          <SectionTitle title="Indicadores" detail="Contagens registradas na instituição." />
+          <SectionTitle title="Indicadores gerais" detail="Contagens reais registradas na escola." />
           <Metrics
             items={[
               { value: summary.classrooms, label: 'Turmas' },
@@ -113,12 +129,12 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
           />
           <Action
             icon={ChartColumn}
-            title="Abrir relatórios"
+            title="Acompanhar relatórios da escola"
             onPress={() => goTo(navigation, 'Reports')}
           />
           {summary.pending_followups > 0 && (
             <>
-              <SectionTitle title="Para acompanhar" />
+              <SectionTitle title="Pontos de atenção" />
               <MenuRow
                 icon={Users}
                 title={
@@ -132,23 +148,6 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
               />
             </>
           )}
-          <SectionTitle title="Gerenciar" />
-          <ShortcutGrid
-            items={[
-              {
-                icon: Users,
-                title: 'Estudantes',
-                detail: 'Cadastros da instituição',
-                onPress: () => goTo(navigation, 'Children'),
-              },
-              {
-                icon: School,
-                title: 'Escolas e turmas',
-                detail: 'Turmas, equipe e matrículas',
-                onPress: () => goTo(navigation, 'Schools'),
-              },
-            ]}
-          />
           <Copy muted size="caption">
             {data.data?.note}
           </Copy>

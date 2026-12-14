@@ -11,7 +11,8 @@ from app.features.display import content_title, assignment_title
 from app.features.contracts import Version
 from app.features.catalog.router import capture_revision
 from .contracts import LessonCommand,LessonEdit,Share,BulkAssign
-from .service import revision_for,lesson_access,body_for,dto_lesson,assign_revision,validate_media
+from .service import revision_for,lesson_access,body_for,dto_lesson,assignable,assign_new,pending_standalone,validate_media
+from app.features.classrooms.recipients import pending_assessment
 from pydantic import ValidationError
 from app.features.levels import LiteracyLevel
 from app.core.validation import describe
@@ -189,7 +190,13 @@ def distribute(lid:str,body:BulkAssign,adult=Depends(identity),db:Session=Depend
     def action():
         from app.features.classrooms.recipients import recipients
         ids=recipients(db,adult,body.student_ids,body.classroom_ids,body.school_ids)
+        content=assignable(db,adult,revision)
         batch=m.LessonAssignmentBatch(adult_id=adult.id,revision_id=revision.id);db.add(batch);db.flush()
-        tasks=[assign_revision(db,adult,sid,revision,batch.id) for sid in sorted(ids)]
-        return {'batch_id':batch.id,'assigned':len(tasks),'tasks':[{'id':t.id,'student_id':t.student_id,'title':assignment_title(t),'locked':False,'completed_at':None,'runner':'screens'} for t in tasks]}
+        # Sending again never duplicates work a student still has to finish.
+        held=pending_standalone(db,ids,revision)
+        created=assign_new(db,adult,[sid for sid in ids if sid not in held],content,revision,batch.id)
+        tasks=sorted([*held.values(),*created],key=lambda t:t.student_id)
+        return {'batch_id':batch.id,'assigned':len(tasks),'created':len(created),'already_assigned':len(held),
+                'pending_assessment':pending_assessment(db,ids),
+                'tasks':[{'id':t.id,'student_id':t.student_id,'title':assignment_title(t),'locked':False,'completed_at':None,'runner':'screens'} for t in tasks]}
     return command(db,adult,key,'assign-lesson:'+lid,body.model_dump(),action)

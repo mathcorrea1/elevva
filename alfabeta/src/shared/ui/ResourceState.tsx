@@ -5,7 +5,7 @@ import type { useCommand } from '@/shared/data/hooks';
 export function LoadState({
   resource,
 }: {
-  resource: { loading: boolean; error: string; reload: () => Promise<void> };
+  resource: { loading: boolean; refreshing?: boolean; error: string; reload: () => Promise<void> };
 }) {
   return resource.loading ? (
     <Skeleton />

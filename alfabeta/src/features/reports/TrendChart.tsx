@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import Svg, { Path, Line, Text as SvgText } from 'react-native-svg';
-import { Copy, Card } from '@/shared/ui';
+import { Copy, Card, decorativeContainerProps } from '@/shared/ui';
 import { Disclosure } from '@/shared/ui/learning';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import type { Report } from '@/shared/contracts';
@@ -32,12 +32,7 @@ export function TrendChart({ series }: { series: Report['series'] }) {
       </Copy>
       {series.length ? (
         <>
-          <View
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            aria-hidden
-          >
+          <View {...decorativeContainerProps}>
             <Svg width="100%" height={190} viewBox="0 0 520 190">
               {[0, max].map((n) => (
                 <Line

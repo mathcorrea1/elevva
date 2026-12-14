@@ -7,24 +7,29 @@ from app.core.database import session
 from app.core.config import settings
 from app.features import models as m
 from app.features.learning import grant, command
+from app.features.records import Records
 from app.features.display import assignment_title, content_title, content_metadata
 
 router = APIRouter()
 
 
-def journey(db, sid, enrollment_id=None):
-    rows = list(db.scalars(select(m.Assignment).where(m.Assignment.student_id == sid).order_by(m.Assignment.position)))
-    started = set(db.scalars(select(m.Attempt.assignment_id).where(m.Attempt.student_id == sid, m.Attempt.status == 'in_progress')))
-    assessed = bool(db.scalar(select(m.Assessment.id).where(m.Assessment.student_id == sid).limit(1)))
+def journey(db, sid, enrollment_id=None, records=None):
+    records = records or Records(db, [sid])
+    rows = records.assignments[sid]
+    attempts_by_task = {}
+    for attempt in sorted(records.events['attempt'][sid], key=lambda a: a.created_at):
+        attempts_by_task.setdefault(attempt.assignment_id, []).append(attempt)
+    started = {a.assignment_id for a in records.events['attempt'][sid] if a.status == 'in_progress'}
+    assessed = bool(records.events['assessment'][sid])
     groups = {}
     blocked_scopes = {}
     blocked_lessons = {}
     for row in rows:
-        stage = db.get(m.LearningStage, row.stage_id) if row.stage_id else None
+        stage = records.stages.get(row.stage_id) if row.stage_id else None
         scope = (stage.enrollment_id or ('lesson:'+stage.id if stage.lesson_revision_id else None)) if stage else None
         if enrollment_id is not None and scope != (None if enrollment_id=='legacy' else enrollment_id):
             continue
-        enrollment = db.get(m.TrailEnrollment,scope) if scope and not scope.startswith('lesson:') else None
+        enrollment = records.enrollments.get(scope) if scope and not scope.startswith('lesson:') else None
         publication_status = row.revision.publication_status if row.revision else enrollment.snapshot.get('status') if enrollment else None
         sequential = not enrollment or enrollment.snapshot.get('availability','sequential')=='sequential'
         blocked = not assessed or blocked_lessons.get(stage.id if stage else row.id,False) or (blocked_scopes.get(scope,False) if sequential else False)
@@ -32,8 +37,7 @@ def journey(db, sid, enrollment_id=None):
         group = groups.setdefault(key, {'id': key, 'title': content_title(stage.title, publication_status) if stage else assignment_title(row),
                                        'description': content_metadata({'description':stage.description},publication_status)['description'] if stage else 'Uma atividade para seguir aprendendo.',
                                        'enrollment_id':scope,'lesson':content_metadata(stage.lesson_snapshot,publication_status) if stage else {},'tasks': []})
-        attempts=list(db.scalars(select(m.Attempt).where(m.Attempt.assignment_id==row.id).order_by(m.Attempt.created_at)))
-        delivered=[a for a in attempts if a.status=='finished']
+        delivered=[a for a in attempts_by_task.get(row.id, []) if a.status=='finished']
         latest=delivered[-1] if delivered else None
         state = 'completed' if row.completed_at else 'locked' if blocked else 'in_progress' if row.id in started else 'available'
         group['tasks'].append({'id': row.id, 'title': content_title(row.snapshot['title'],publication_status), 'locked': state == 'locked',

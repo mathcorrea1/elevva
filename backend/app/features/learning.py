@@ -5,7 +5,8 @@ from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
-from app.features.models import Grant, Command, Student, Assessment, Observation, Attempt, Assignment, LevelConfirmation
+from app.features.models import Grant, Command
+from app.features.records import Records, EVENT_MODELS
 from app.features.display import assignment_title
 
 
@@ -53,26 +54,23 @@ def check_version(db, model, record_id, version):
         raise HTTPException(409, 'Dados alterados; recarregue antes de salvar')
 
 
-def history(db, student_id):
-    events = []
-    for model, kind in [(Assessment, 'assessment'), (Observation, 'observation'), (Attempt, 'attempt'), (LevelConfirmation, 'level_confirmation')]:
-        for row in db.scalars(select(model).where(model.student_id == student_id)):
-            events.append({'kind': kind, **dto(row)})
+def history(db, student_id, records=None):
+    records = records or Records(db, [student_id])
+    events = [{'kind': kind, **dto(row)} for _, kind in EVENT_MODELS for row in records.events[kind][student_id]]
     return sorted(events, key=lambda v: v['created_at'], reverse=True)
 
 
-def report(db, student_id, start=None, end=None):
+def report(db, student_id, start=None, end=None, records=None):
+    records = records or Records(db, [student_id])
     def in_period(timestamp):
         day = datetime.fromisoformat(timestamp).astimezone(ZoneInfo('America/Sao_Paulo')).date().isoformat()
         return (not start or day >= start) and (not end or day <= end)
-    events = [e for e in history(db, student_id) if in_period(
+    events = [e for e in history(db, student_id, records) if in_period(
         e['finished_at'] if e['kind'] == 'attempt' and e.get('finished_at') else e['created_at'])]
-    tasks = list(db.scalars(select(Assignment).where(Assignment.student_id == student_id)))
+    tasks = records.assignments[student_id]
     attempts = [e for e in events if e['kind'] == 'attempt' and e['status'] == 'finished']
     groups = {}
-    first_attempts={}
-    for a in db.scalars(select(Attempt).where(Attempt.student_id==student_id,Attempt.status=='finished').order_by(Attempt.finished_at,Attempt.id)):
-        first_attempts.setdefault(a.assignment_id,a.id)
+    first_attempts=records.first_attempts(student_id)
     series = {}
     for event in events:
         if event['kind'] == 'attempt' and event['status'] != 'finished':
@@ -85,7 +83,7 @@ def report(db, student_id, start=None, end=None):
             point[field] += 1
     for attempt in attempts:
         if first_attempts[attempt['assignment_id']]!=attempt['id']:continue
-        assignment = db.get(Assignment, attempt['assignment_id'])
+        assignment = records.assignment[attempt['assignment_id']]
         for item in assignment.snapshot.get('items', []):
             if item['id'] in attempt['responses']:
                 from app.features.lessons.grading import comparison_result
@@ -101,18 +99,17 @@ def report(db, student_id, start=None, end=None):
                     group['responses'] += 1
                     group['correct'] += int(outcome['correct'])
     from app.features.activities.journey import journey
-    path = journey(db, student_id)
+    path = journey(db, student_id, records=records)
     completed_stages = [s for s in path['stages'] if s['state'] == 'completed' and
                         in_period(max(t['completed_at'] for t in s['tasks']))]
     courses={}
-    from app.features.models import TrailEnrollment
-    enrolled_courses = set(db.scalars(select(TrailEnrollment.id).where(TrailEnrollment.student_id == student_id)))
+    enrolled_courses = {e.id for e in records.enrollments.values() if e.student_id == student_id}
     for stage in path['stages']:
         # A standalone lesson has a journey scope too, but is not a trail enrollment.
         if stage.get('enrollment_id') in enrolled_courses:
             courses.setdefault(stage['enrollment_id'],[]).append(stage)
     completed_courses=[stages for stages in courses.values() if all(s['state']=='completed' for s in stages) and in_period(max(t['completed_at'] for s in stages for t in s['tasks']))]
-    return {'student_id': student_id, 'confirmed_level': db.get(Student, student_id).confirmed_level,
+    return {'student_id': student_id, 'confirmed_level': records.students[student_id].confirmed_level,
             'series': sorted(series.values(), key=lambda p: p['day']),
             'completed_stages': len(completed_stages), 'total_stages': len(path['stages']),
             'completed_trails':len(completed_courses),'total_trails':len(courses),

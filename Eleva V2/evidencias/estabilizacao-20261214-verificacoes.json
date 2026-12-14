@@ -1,0 +1,104 @@
+{
+  "candidate": "1.0.6 (7)",
+  "date": "2026-12-14",
+  "environment": "development SQLite; no production writes",
+  "http": {
+    "status": "passed",
+    "checks": 60,
+    "measurements": [
+      {
+        "route": "/reports/overview?school_id=:id&classroom_id=:id",
+        "milliseconds": [
+          123.2,
+          128.6,
+          115.6
+        ],
+        "network": "loopback; not cloud latency"
+      },
+      {
+        "route": "/students/:id/investigation",
+        "milliseconds": [
+          41.9,
+          36.2,
+          35.3
+        ],
+        "network": "loopback; not cloud latency"
+      },
+      {
+        "route": "/classrooms/:id/report",
+        "milliseconds": [
+          122.6,
+          84.0,
+          90.0
+        ],
+        "network": "loopback; not cloud latency"
+      },
+      {
+        "route": "/students/:id/report-pdf?detail=detailed",
+        "milliseconds": [
+          124.7,
+          104.0,
+          94.5
+        ],
+        "network": "loopback; not cloud latency"
+      },
+      {
+        "route": "/classrooms/:id/report-pdf?detail=detailed",
+        "milliseconds": [
+          130.4,
+          91.2,
+          94.0
+        ],
+        "network": "loopback; not cloud latency"
+      }
+    ]
+  },
+  "student": {
+    "status": "passed",
+    "checks": 14,
+    "reopen_resume_finish_retry_report": true
+  },
+  "browser": {
+    "student_trail_after_reload": "1/1 lessons completed",
+    "library_warm_return_requests": 0,
+    "theme_contrast_font": "390px light/dark/high contrast/1.5; tested selected flows",
+    "libras": {
+      "consent": true,
+      "isolated_frame": true,
+      "real_translation_http": 200,
+      "dialog_count": 1,
+      "escape_focus_restore": true
+    },
+    "ai_timeout_injection": {
+      "scope": "browser only; no provider or server writes",
+      "portuguese": true,
+      "retry": true,
+      "previous_result_kept": true,
+      "false_success": false,
+      "removed_after_test": true
+    }
+  },
+  "groq_collective": {
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "state": "suggestion",
+    "milliseconds": 1965,
+    "read_after_reopen": true,
+    "separate_human_review_http": 200,
+    "review_decision": "rejected",
+    "request_id": null
+  },
+  "backend_tests": 170,
+  "identity_tests": 8,
+  "migrations_fresh_sqlite": "passed",
+  "native_device_test": "pending new APK; not performed by agents",
+  "production_deploy": "not authorized in current round; unchanged",
+  "frontend_tests": 118,
+  "frontend_suites": 44,
+  "total_tests": 296,
+  "typescript": "passed",
+  "lint": "passed",
+  "web_export": "passed",
+  "android_js_export": "passed"
+}

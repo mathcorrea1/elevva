@@ -322,6 +322,29 @@ class Analysis(Base):
     created_at: Mapped[str] = mapped_column(String(40), default=now)
 
 
+class ClassroomAnalysis(Base):
+    """Aggregated, de-identified AI reading of one classroom, visible only to the adult who asked."""
+    __tablename__ = 'classroom_analyses'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    classroom_id: Mapped[str] = mapped_column(ForeignKey('classrooms.id'))
+    adult_id: Mapped[str] = mapped_column(ForeignKey('adults.id'))
+    status: Mapped[str] = mapped_column(String(30), default='pending')
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    snapshot_hash: Mapped[str] = mapped_column(String(64))
+    prompt_version: Mapped[str] = mapped_column(String(64))
+    model: Mapped[str] = mapped_column(String(100))
+    origin: Mapped[str] = mapped_column(String(20), default='live')
+    result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    usage: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    command_key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    review: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    reviewed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    revised_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    review_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
 class Command(Base):
     __tablename__ = 'commands'
     __table_args__ = (UniqueConstraint('adult_id', 'key'),)
@@ -449,6 +472,7 @@ class AttentionFlag(Base):
     resolved_by: Mapped[str | None] = mapped_column(ForeignKey('adults.id'), nullable=True)
 
 
+Index('ix_classroom_analyses_room_adult',ClassroomAnalysis.classroom_id,ClassroomAnalysis.adult_id,ClassroomAnalysis.created_at)
 Index('ix_grants_adult_active_student',Grant.adult_id,Grant.active,Grant.student_id)
 Index('ix_students_name_id',Student.name,Student.id)
 Index('ix_content_author_kind_title',Content.author_id,Content.kind,Content.title)

@@ -13,10 +13,12 @@ from sqlalchemy.orm import Session
 from app.core.auth import identity
 from app.core.config import settings
 from app.core.database import session
-from .models import Analysis, Content, Assignment, Student, AIGate, LessonGeneration, now
+from .models import Analysis, Content, AIGate, LessonGeneration, ClassroomAnalysis, now
 from .contracts import Analyze, Review
 from .learning import grant, history, dto
 from .levels import ConfirmedLevel, LiteracyLevel, LABELS
+from .records import Records
+from .ai_budget import fit_snapshot, outbound, limitation
 from . import knowledge
 
 router = APIRouter()
@@ -74,10 +76,22 @@ def lease_deadline():
     return (datetime.now(timezone.utc) - timedelta(seconds=settings().ai_timeout_seconds * 2)).isoformat()
 
 
+def live_calls_today(db, adult_id=None):
+    """Provider calls made today by every AI feature; one shared quota."""
+    day = datetime.now(timezone.utc).date().isoformat()
+    return sum(db.scalar(select(func.count()).select_from(model).where(
+        model.created_at >= day, model.origin == 'live', *((model.adult_id == adult_id,) if adult_id else ())))
+        for model in (Analysis, LessonGeneration, ClassroomAnalysis))
+
+
 def snapshot_for(db, sid, synthetic):
-    events = history(db, sid)[:20]
+    records = Records(db, [sid])
+    relevant = [e for e in history(db, sid, records)
+                if e['kind'] == 'assessment' or (e['kind'] == 'attempt' and e['status'] == 'finished')]
+    events = relevant[:20]
     instrument = next((e.get('instrument_snapshot') for e in events if e['kind'] == 'assessment' and e.get('instrument_snapshot')), None) if not synthetic else None
     evidence = []
+    attempted = set()
     for e in events:
         if e['kind'] == 'assessment':
             if synthetic and e['synthetic'] and e['instrument'] == 'synthetic-integration-v1':
@@ -88,17 +102,21 @@ def snapshot_for(db, sid, synthetic):
                 evidence.append({'id': e['id'], 'type': 'assessment', 'items': [{'item': i['item'], 'response': i['response']} for i in e['evidence']], 'instrument_version': instrument['version']})
             else:
                 evidence.append({'id': e['id'], 'type': 'assessment', 'content_omitted': 'Descriptive evidence awaits approved structured instrument D03'})
-        elif e['kind'] == 'attempt' and e['status'] == 'finished':
-            task = db.get(Assignment, e['assignment_id'])
+        else:
+            task = records.assignment[e['assignment_id']]
+            attempted.add(task.content_id)
             from app.features.lessons.grading import comparison_result
             evidence.append({'id': e['id'], 'type': 'attempt', 'assignment_id':task.id,'attempt_policy':'submissions_preserved_do_not_average_retries','content_id': task.content_id, 'version': task.content_version,
                              'items': [{'id': i['id'], 'kind':i.get('kind','single_legacy'), 'correct': comparison_result(i,e)[1]['correct'], 'needs_review':comparison_result(i,e)[1]['needs_review']}
                                        for i in task.snapshot['items'] if i['id'] in e['responses']]})
         # Deliberately do not send free text (may contain names/diagnoses/injection).
-    activities = list(db.scalars(select(Content).where(Content.status == ('synthetic' if synthetic else 'published'), Content.kind == 'activity',Content.archived_at.is_(None))))
+    activities = list(db.scalars(select(Content).where(Content.status == ('synthetic' if synthetic else 'published'), Content.kind == 'activity',Content.archived_at.is_(None))
+                                 .order_by(Content.title, Content.id)))
+    # What the student has not worked on yet comes first; the order is stable for the cache hash.
+    activities.sort(key=lambda a: a.id in attempted)
     references = [{'id': instrument['review_id'] + ':' + str(index), 'title': r['title'], 'text': r['excerpt']} for index, r in enumerate(instrument['references'])] if instrument else []
-    student_level = db.get(Student, sid).confirmed_level
-    return {'schema_version': '2', 'evidence': evidence, 'technical_test': synthetic,
+    student_level = records.students[sid].confirmed_level
+    return fit_snapshot({'schema_version': '2', 'evidence': evidence, 'technical_test': synthetic,
             # Curriculum context is separate from instrument sources and can never justify a level.
             'curriculum_context': {'version': knowledge.catalog()['version'], 'is_rubric': False,
                                    'skills': knowledge.select_skills(student_level, 3)},
@@ -108,7 +126,8 @@ def snapshot_for(db, sid, synthetic):
                        'approved': bool(instrument), 'scope': 'technical_test_only' if synthetic else 'reviewed' if instrument else 'pending_D03',
                        'rules': 'Teste sintético: apenas quando item som-inicial=A e resposta=A sugerir silabico-sem-valor; resposta=B sugerir pre-silabico. Sem correspondência, insuficiência. Não constitui rubrica pedagógica.' if synthetic else instrument['rubric_text'] if instrument else None},
             'allowed_activities': [{'id': a.id, 'title': a.title, 'instructions': a.body['instructions']} for a in activities],
-            'sources': [{'id': 'synthetic-corpus-v1', 'text': 'Exemplo inteiramente fictício para teste de integração, sem validade pedagógica.'}] if synthetic else references}
+            'sources': [{'id': 'synthetic-corpus-v1', 'text': 'Exemplo inteiramente fictício para teste de integração, sem validade pedagógica.'}] if synthetic else references},
+            settings().ai_max_snapshot_characters, [e['id'] for e in relevant[20:]])
 
 
 async def _provider_request(snapshot, instruction, schema=None, schema_name='eleva_analysis', max_tokens=None):
@@ -140,7 +159,7 @@ async def _provider_request(snapshot, instruction, schema=None, schema_name='ele
 def provider(snapshot, instruction):
     # Sync API endpoint runs in FastAPI's worker pool; the HTTP operation has a total deadline.
     try:
-        return asyncio.run(_provider_request(snapshot, instruction))
+        return asyncio.run(_provider_request(outbound(snapshot), instruction))
     except TimeoutError:
         raise httpx.ReadTimeout('AI total deadline exceeded')
 
@@ -187,15 +206,8 @@ def analyze(sid: str, body: Analyze, adult=Depends(identity), db: Session = Depe
         db.flush()
     if (gate.busy and (gate.last_started_at or '') > lease_deadline()) or (gate.last_started_at and (datetime.now(timezone.utc) - datetime.fromisoformat(gate.last_started_at)).total_seconds() < cfg.ai_min_start_interval_seconds):
         raise HTTPException(429, 'Aguarde antes de iniciar outra análise', headers={'Retry-After': str(cfg.ai_min_start_interval_seconds)})
-    day = datetime.now(timezone.utc).date().isoformat()
-    project_count = db.scalar(select(func.count()).select_from(Analysis).where(Analysis.created_at >= day, Analysis.origin == 'live'))
-    user_count = db.scalar(select(func.count()).select_from(Analysis).where(Analysis.created_at >= day, Analysis.adult_id == adult.id, Analysis.origin == 'live'))
-    project_count += db.scalar(select(func.count()).select_from(LessonGeneration).where(LessonGeneration.created_at >= day, LessonGeneration.origin == 'live'))
-    user_count += db.scalar(select(func.count()).select_from(LessonGeneration).where(LessonGeneration.created_at >= day, LessonGeneration.adult_id == adult.id, LessonGeneration.origin == 'live'))
-    if project_count >= cfg.ai_project_daily_limit or user_count >= cfg.ai_user_daily_limit:
+    if live_calls_today(db) >= cfg.ai_project_daily_limit or live_calls_today(db, adult.id) >= cfg.ai_user_daily_limit:
         raise HTTPException(429, 'Limite diário local atingido; consulte os registros e o último resultado')
-    if len(json.dumps(snapshot, ensure_ascii=False)) > cfg.ai_max_snapshot_characters:
-        raise HTTPException(422, 'Recorte de evidências excede limite; reduza itens/observações')
     row = Analysis(student_id=sid, adult_id=adult.id, snapshot=snapshot, snapshot_hash=snapshot_hash,
                    prompt_version=prompt_hash, model=cfg.groq_model, command_key=request_hash)
     gate.busy, gate.last_started_at = True, now()
@@ -205,6 +217,9 @@ def analyze(sid: str, body: Analyze, adult=Depends(identity), db: Session = Depe
         status, output, usage, provider_id = provider(snapshot, instruction)
         if output is not None:
             row.result = validate_result(output, snapshot)
+            note = limitation(snapshot)
+            if note and len(row.result['limitations']) < 10:
+                row.result = {**row.result, 'limitations': row.result['limitations'] + [note]}
         row.status, row.usage, row.request_id = status, usage, provider_id
     except httpx.TimeoutException:
         row.status = 'timeout'

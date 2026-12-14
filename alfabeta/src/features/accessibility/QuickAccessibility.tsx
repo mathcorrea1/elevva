@@ -15,7 +15,7 @@ export function QuickAccessibility() {
         title="Apoios de acessibilidade"
         onPress={() => setOpen(true)}
       />
-      <Sheet visible={open} title="Seu jeito de aprender" close={() => setOpen(false)}>
+      <Sheet visible={open} title="Acessibilidade rápida" close={() => setOpen(false)}>
         <Copy>Estes apoios não mudam suas respostas.</Copy>
         <Pills
           value={String(preferences.font_scale)}

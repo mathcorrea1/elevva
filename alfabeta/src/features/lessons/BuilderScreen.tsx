@@ -30,7 +30,6 @@ import type { Lesson, LessonBody, LessonScreenData, ResponseValue } from './type
 import { emptyValue } from './types';
 import { ScreenThumbnail } from './ScreenThumbnail';
 import { literacyOptions } from '@/features/assessments/levels';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const screenTypes = [
   { value: 'text', label: 'Texto' },
   { value: 'image', label: 'Imagem' },
@@ -69,7 +68,6 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
   const resource = useResource<Lesson>(lid ? '/lessons/' + lid : null);
   const save = useCommand();
   const { colors, preferences } = useTheme();
-  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState<LessonBody>({ ...initial, screens: [screen()] });
@@ -181,7 +179,6 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
       <View
         style={{
           padding: 16,
-          paddingTop: Math.max(16, insets.top + 8),
           gap: 10,
           borderBottomWidth: 1,
           borderColor: colors.divider,

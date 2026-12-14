@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { goTo } from '@/app/go';
 import { Plus, School, Users, FileChartColumn, UserPlus, Repeat } from 'lucide-react-native';
 import { Page, Card, Copy, Action, Field } from '@/shared/ui';
-import { ScreenTitle, ShortcutGrid } from '@/shared/ui/presentation';
+import { ScreenTitle } from '@/shared/ui/presentation';
 import { MenuRow, Pills, SectionTitle } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { LoadState, SaveState } from '@/shared/ui/ResourceState';
@@ -47,7 +47,11 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
     <Page>
       <ScreenTitle
         title="Escolas e turmas"
-        subtitle={school ? school.name : 'Escolha uma escola para ver as turmas.'}
+        subtitle={
+          school
+            ? school.name + ' · Estrutura de turmas, equipe e matrículas'
+            : 'Escolha uma escola para organizar turmas, equipe e estudantes.'
+        }
         action={
           school ? (
             <Action
@@ -97,23 +101,10 @@ export function SchoolWorkspace({ navigation }: Pick<ScreenProps<'Schools'>, 'na
         </>
       ) : (
         <>
-          <ShortcutGrid
-            items={[
-              {
-                icon: Users,
-                title: 'Estudantes',
-                detail: 'Cadastros e jornadas autorizadas',
-                onPress: () => goTo(navigation, 'Children'),
-              },
-              {
-                icon: FileChartColumn,
-                title: 'Relatórios',
-                detail: 'Panorama deste contexto',
-                onPress: () => goTo(navigation, 'Reports'),
-              },
-            ]}
+          <SectionTitle
+            title="Turmas"
+            detail="Toque em uma turma para ver estudantes, matricular ou abrir o relatório coletivo."
           />
-          <SectionTitle title="Turmas" />
           {(rooms.data?.filter((r) => r.school_id === school.id).length || 0) > 6 && (
             <Field
               label="Buscar turma"

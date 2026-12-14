@@ -2,9 +2,11 @@
 
 ## Estado atual — 14/12/2026
 
+**Rodada atual: candidato local 1.0.6 (7), após problemas relatados no APK 1.0.5.** **296 testes aprovados**, TypeScript/lint e exports atuais web/Android JS. Correções, provas reais e limites estão no [relatório de estabilização](Eleva%20V2/53-validacao-estabilizacao-20261214.md). Ainda não publicado nem distribuído como APK novo; os links abaixo identificam a entrega anterior.
+
 App mobile/web React Native/Expo/TypeScript, API FastAPI, identidade Better Auth, PostgreSQL Neon e IA Groq no backend. [Abrir online](https://web-production-56933b0d.up.railway.app/). O computador local serve apenas ao desenvolvimento.
 
-- APK atual: **1.0.5 (6)**, em `APK/Elevva-1.0.5-apresentacao.apk`, fora do Git. [Download completo](https://expo.dev/artifacts/eas/vdvAsvpWkv73CUuRArqaxqdHNopDlqIR_fVIJv6tSDA.apk). Assinatura igual à versão anterior, versão/permissões/URLs/segredos conhecidos conferidos. Repetir o aceite no Xiaomi; o teste anterior do usuário foi na 1.0.4.
+- APK publicado anterior: **1.0.5 (6)**, em `APK/Elevva-1.0.5-apresentacao.apk`, fora do Git. [Download completo anterior](https://expo.dev/artifacts/eas/vdvAsvpWkv73CUuRArqaxqdHNopDlqIR_fVIJv6tSDA.apk). O usuário testou esta versão e relatou falhas; não é o candidato corrigido desta rodada.
 - Revisão publicada na `main` e no Railway: login compacto somente por senha, navegação por aba, gestor, foto de perfil persistente, arquivo de aulas e ampliação dos dados sintéticos. Web/mobile têm fonte `17f925b`; API final `bf02622`, com os mesmos contratos. [Recibo do APK](Eleva%20V2/evidencias/apk-expo-2026-12-14.json).
 - [Coordenação](Eleva%20V2/45-coordenacao-fechamento-20261214.md), [auditoria Claude](Eleva%20V2/46-auditoria-claude-20261214.md), [fechamento integrado](Eleva%20V2/49-fechamento-integrado-20261214.md). Publicação e migration autorizadas e concluídas; deploy automático mantido desligado. **241 testes aprovados**, além do percurso real Railway/Neon/Groq. [Capturas](Eleva%20V2/evidencias/fechamento-20261214-galeria.html).
 - Nova entrada: estudante com usuário/senha; professor e gestor pela aba **Escola**; responsável preservado. A autorização é do servidor, por vínculo explícito. A conta pessoal de Matheus mantém gestão dos cenários autorizados, sem bypass universal.

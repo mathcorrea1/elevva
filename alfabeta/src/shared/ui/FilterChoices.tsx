@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { View, Pressable, Platform } from 'react-native';
-import { ChevronRight, Check, X } from 'lucide-react-native';
-import { Copy, Field, Action } from './index';
+import { ChevronRight, Check, X, SlidersHorizontal } from 'lucide-react-native';
+import { Copy, Field, Action, decorativeProps } from './index';
+import { IconAction } from './IconAction';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { LoadState } from './ResourceState';
 
@@ -207,12 +208,51 @@ export function FilterChip({ label, remove }: { label: string; remove: () => voi
       })}
     >
       <Copy size="caption">{label}</Copy>
-      <X
-        size={16}
-        color={colors.primary}
-        aria-hidden
-        accessible={Platform.OS === 'web' ? undefined : false}
-      />
+      <X size={16} color={colors.primary} {...decorativeProps} />
     </Pressable>
+  );
+}
+
+/**
+ * Shared search input + filter icon row with identical scaled control heights.
+ * Keeps label above the input while aligning the filter button cleanly to the bottom edge.
+ */
+export function SearchFilterRow({
+  label,
+  value,
+  onChangeText,
+  filterLabel,
+  filterActive = false,
+  onOpenFilters,
+  placeholder,
+  maxLength = 120,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  filterLabel: string;
+  filterActive?: boolean;
+  onOpenFilters: () => void;
+  placeholder?: string;
+  maxLength?: number;
+}) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
+      <View style={{ flex: 1 }}>
+        <Field
+          label={label}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          maxLength={maxLength}
+        />
+      </View>
+      <IconAction
+        icon={SlidersHorizontal}
+        label={filterLabel}
+        active={filterActive}
+        onPress={onOpenFilters}
+      />
+    </View>
   );
 }

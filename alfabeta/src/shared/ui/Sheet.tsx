@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Copy } from './index';
+import { Copy, decorativeContainerProps, decorativeProps } from './index';
 
 /** RN Modal isolates assistive focus; the web dialog also traps Tab and restores its opener. */
 export function Sheet({
@@ -142,7 +142,7 @@ export function Sheet({
         >
           <View
             {...drag.panHandlers}
-            accessible={false}
+            {...decorativeContainerProps}
             style={{ height: 22, alignItems: 'center', justifyContent: 'center' }}
           >
             <View
@@ -179,7 +179,7 @@ export function Sheet({
                 borderColor: focused ? colors.focus : 'transparent',
               })}
             >
-              <X color={colors.text} size={22} />
+              <X color={colors.text} size={22} {...decorativeProps} />
             </Pressable>
           </View>
           <ScrollView

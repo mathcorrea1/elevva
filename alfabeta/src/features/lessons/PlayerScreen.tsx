@@ -315,7 +315,13 @@ function Player({ route, navigation }: ScreenProps<'LessonPlayer'>) {
     );
   }
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingBottom: attempt.status === 'finished' ? insets.bottom : 0,
+      }}
+    >
       <View style={{ padding: 16, gap: 8, borderBottomWidth: 1, borderColor: colors.divider }}>
         <Copy muted size="caption">
           {attempt.lesson_title} · {student.name}
@@ -324,6 +330,14 @@ function Player({ route, navigation }: ScreenProps<'LessonPlayer'>) {
           accessible
           accessibilityRole="progressbar"
           accessibilityLabel="Posição atual na aula"
+          {...(Platform.OS === 'web'
+            ? {
+                'aria-valuemin': 0,
+                'aria-valuemax': attempt.screens.length,
+                'aria-valuenow': attempt.cursor + 1,
+                'aria-valuetext': 'Tela ' + (attempt.cursor + 1) + ' de ' + attempt.screens.length,
+              }
+            : {})}
           accessibilityValue={{
             min: 0,
             max: attempt.screens.length,
@@ -589,6 +603,15 @@ function Player({ route, navigation }: ScreenProps<'LessonPlayer'>) {
           onPress={() => void leave(() => navigation.goBack()).catch(() => undefined)}
         />
         <Action secondary title="Continuar aqui" onPress={() => setPause(false)} />
+        <Action
+          secondary
+          title="Acessibilidade"
+          disabled={busy}
+          onPress={() => {
+            setPause(false);
+            navigation.navigate('Settings');
+          }}
+        />
       </Sheet>
     </View>
   );

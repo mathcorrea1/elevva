@@ -18,6 +18,7 @@ from app.core.database import session
 from app.core.config import settings
 from app.features import models as m
 from app.features.learning import grant, report
+from app.features.records import Records
 from app.features.levels import LABELS
 from .router import period
 from .cohort import aggregates
@@ -59,7 +60,7 @@ def payload(binary,kind,response):
 
 @router.get('/students/{sid}/report-pdf')
 def individual(sid:str,response:Response,start:date|None=None,end:date|None=None,detail:Literal['summary','detailed']='summary',adult=Depends(identity),db:Session=Depends(session,scope='function')):
-    grant(db,adult,sid);start,end=period(start,end);student=db.get(m.Student,sid);data=report(db,sid,start,end)
+    grant(db,adult,sid);start,end=period(start,end);records=Records(db,[sid]);student=records.students[sid];data=report(db,sid,start,end,records)
     story=[table([['Tarefas concluídas','Entregas registradas','Avaliações','Observações'],[data['completed_tasks'],data['finished_attempts'],data['assessments'],data['observations']]], [128]*4),
            p('Ponto de acompanhamento',HEADING),p('Nível confirmado: '+LABELS.get(data['confirmed_level'],'Ainda não confirmado')),
            p('Resultados de itens comparáveis',HEADING)]
@@ -68,7 +69,7 @@ def individual(sid:str,response:Response,start:date|None=None,end:date|None=None
     else:story.append(p('Ainda não há itens corrigíveis e comparáveis neste período. Ausência de dados não é resultado zero.'))
     story.append(p('Critério: primeira confirmação de cada item na primeira entrega. Repetições e revisões permanecem no histórico.',CAPTION))
     if detail=='detailed':
-        rows=evidence_rows(db,sid,start,end,data);story.append(p('Evidências por habilidade',HEADING))
+        rows=evidence_rows(db,sid,start,end,data,records);story.append(p('Evidências por habilidade',HEADING))
         for row in rows[:100]:
             status='Aguardando revisão' if row['needs_review'] else 'Acerto' if row['correct'] else 'Rever com o estudante'
             story.append(KeepTogether([p(row['title']+' · '+row['skill'],HEADING),p(row['prompt']),p('Resposta: '+str(row['response'])),p(status,CAPTION)]))
@@ -90,8 +91,9 @@ def collective(cid:str,response:Response,start:date|None=None,end:date|None=None
     if detail=='detailed':
         students=list(db.scalars(query.order_by(m.Student.name,m.Student.id).limit(200)))
         story.append(p('Resumo por estudante autorizado',HEADING));rows=[['Estudante','Nível confirmado','Tarefas concluídas']]
+        records=Records(db,[student.id for student in students])
         for student in students:
-            r=report(db,student.id,start,end);rows.append([student.name,LABELS.get(student.confirmed_level,'Não confirmado'),r['completed_tasks']])
+            r=report(db,student.id,start,end,records);rows.append([student.name,LABELS.get(student.confirmed_level,'Não confirmado'),r['completed_tasks']])
         story.append(table(rows,[215,215,82]))
         if totals['students']>200:story.append(p(f"Resumo limitado a 200 de {totals['students']} estudantes. Indicadores globais contemplam todos os autorizados.",CAPTION))
     return payload(pdf('Panorama da turma',room.name,story,start,end),'turma',response)

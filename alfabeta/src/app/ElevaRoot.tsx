@@ -1,13 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, useWindowDimensions } from 'react-native';
-import {
-  NavigationContainer,
-  DefaultTheme,
-  DarkTheme,
-  useNavigationContainerRef,
-  type ParamListBase,
-} from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
@@ -21,6 +15,7 @@ import {
   verificationLinkNotice,
 } from '@/features/auth/session';
 import { repository, operationId } from '@/shared/http/repository';
+import { invalidateCache } from '@/shared/data/cache';
 import {
   StudentScreen,
   AssessmentScreen,
@@ -69,7 +64,7 @@ import { tokens } from '@/shared/theme/ThemeProvider';
 import { WorkspaceProvider } from './Workspace';
 import { GenerateScreen } from '@/features/lessons/GenerateScreen';
 import { LibrasProvider } from '@/features/accessibility/GlobalLibras';
-import { AssistantDock, ASSISTANT_DOCK_INSET, useSoftwareKeyboard } from './AssistantDock';
+import { AndroidHeader } from './AndroidHeader';
 import { DashboardScreen, SchoolsScreen, AIHub } from '@/features/workspace/Dashboards';
 import { ManagementScreen as ChildrenScreen } from '@/features/students/ManagementScreen';
 import { ProfileScreen } from '@/features/auth/ProfileScreen';
@@ -102,6 +97,8 @@ function LearningNavigator({ initial = 'Home' }: { initial?: keyof Routes }) {
       initialRouteName={initial}
       screenOptions={({ navigation, route }) => ({
         headerShown: route.name !== initial,
+        header: Platform.OS === 'android' ? (props) => <AndroidHeader {...props} /> : undefined,
+        statusBarTranslucent: false,
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
         headerTitleStyle: {
@@ -124,7 +121,10 @@ function LearningNavigator({ initial = 'Home' }: { initial?: keyof Routes }) {
             : undefined,
         contentStyle: {
           backgroundColor: colors.background,
-          paddingTop: route.name === initial || route.name === 'LessonBuilder' ? insets.top : 0,
+          paddingTop:
+            Platform.OS !== 'android' && (route.name === initial || route.name === 'LessonBuilder')
+              ? insets.top
+              : 0,
         },
         animation: reducedMotion ? 'none' : 'default',
       })}
@@ -249,12 +249,6 @@ function LearningNavigator({ initial = 'Home' }: { initial?: keyof Routes }) {
 }
 function Root() {
   const { colors, dark, scope, preferences } = useTheme();
-  const insets = useSafeAreaInsets();
-  const navigationRef = useNavigationContainerRef<ParamListBase>();
-  const keyboardOpen = useSoftwareKeyboard();
-  const [tabBarHeight, setTabBarHeight] = useState(72);
-  const [activeTab, setActiveTab] = useState('Inicio');
-  const [activeScreen, setActiveScreen] = useState('Home');
   const dimensions = useWindowDimensions();
   const sidebar =
     Platform.OS === 'web' &&
@@ -269,10 +263,7 @@ function Root() {
   const staffEntry = intent === 'teacher' || intent === 'manager';
   const [profession, setProfession] = useState<'guardian' | 'teacher'>('guardian');
   const [journey, setJourney] = useState<AdultJourney | null>(null);
-  const [availableJourneys, setAvailableJourneys] = useState<AdultJourney[]>([
-    'guardian',
-    'teacher',
-  ]);
+  const [availableJourneys, setAvailableJourneys] = useState<AdultJourney[]>([]);
   const [displayName, setDisplayName] = useState('');
   const [booting, setBooting] = useState(true);
   const [executing, setExecuting] = useState(false);
@@ -297,8 +288,6 @@ function Root() {
   }, []);
   useEffect(() => {
     setExecuting(false);
-    setActiveTab('Inicio');
-    setActiveScreen('Home');
   }, [account, journey]);
   useEffect(() => {
     if (Platform.OS === 'web' && !account) document.title = 'Eleva';
@@ -306,6 +295,7 @@ function Root() {
   useEffect(
     () =>
       onSessionExpired(() => {
+        invalidateCache();
         void learnerSession.expire();
         setAccount(null);
         setExecuting(false);
@@ -318,6 +308,7 @@ function Root() {
   useEffect(
     () =>
       onLearnerChanged((value) => {
+        invalidateCache();
         setLearner(value);
         if (value) {
           setAccount(null);
@@ -336,7 +327,7 @@ function Root() {
       available_journeys?: AdultJourney[];
       default_journey?: AdultJourney;
     }>('/me');
-    const available = me.available_journeys || ['guardian', 'teacher'];
+    const available = me.available_journeys || [];
     const saved = await AsyncStorage.getItem('eleva.journey:' + me.id).catch(() => null);
     setAvailableJourneys(available);
     setDisplayName(me.display_name);
@@ -346,7 +337,13 @@ function Root() {
         : preferEntry && intent === 'guardian'
           ? 'guardian'
           : saved || me.default_journey;
-    setJourney(available.includes(preferred as AdultJourney) ? (preferred as AdultJourney) : null);
+    setJourney(
+      available.includes(preferred as AdultJourney)
+        ? (preferred as AdultJourney)
+        : available.length === 1
+          ? available[0]
+          : null,
+    );
     setProfession(me.profession);
     scope(me.id, me.preferences);
     setAccount(me.id);
@@ -376,6 +373,7 @@ function Root() {
     setBusy(true);
     setError('');
     try {
+      invalidateCache();
       if (next !== 'manager') {
         const profile = await repository.command<{ profession: 'teacher' | 'guardian' }>(
           '/me',
@@ -472,6 +470,7 @@ function Root() {
     }
   }
   async function logout() {
+    invalidateCache();
     setBusy(true);
     setAccount(null);
     setExecuting(false);
@@ -501,8 +500,19 @@ function Root() {
     },
   };
   return (
-    <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+    <SafeAreaView
+      edges={
+        Platform.OS === 'android' && (learner || (account && journey))
+          ? ['left', 'right', 'top']
+          : ['left', 'right']
+      }
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
+      <StatusBar
+        style={dark ? 'light' : 'dark'}
+        translucent={false}
+        backgroundColor={colors.background}
+      />
       {booting ? (
         <Loading />
       ) : learner ? (
@@ -647,7 +657,7 @@ function Root() {
             setError('');
             void load()
               .catch((e) => {
-                setAvailableJourneys(['guardian', 'teacher']);
+                setAvailableJourneys([]);
                 setError((e as Error).message);
               })
               .finally(() => {
@@ -659,10 +669,8 @@ function Root() {
           profileChanged={load}
         >
           <NavigationContainer
-            ref={navigationRef}
             theme={navTheme}
             onStateChange={(state) => {
-              setActiveTab(state?.routes[state.index || 0]?.name || 'Inicio');
               let active: any = state;
               let name = '';
               while (active?.routes) {
@@ -671,14 +679,12 @@ function Root() {
                 active = route.state;
               }
               setExecuting(name === 'Execute' || name === 'LessonPlayer');
-              setActiveScreen(name);
             }}
           >
             <Tabs.Navigator
-              tabBar={(props) => <TabNavigation {...props} onHeightChange={setTabBarHeight} />}
+              tabBar={(props) => <TabNavigation {...props} />}
               sceneContainerStyle={{
                 marginLeft: sidebar && !executing ? 240 : 0,
-                paddingBottom: keyboardOpen ? 0 : ASSISTANT_DOCK_INSET,
               }}
               screenOptions={{ headerShown: false }}
             >
@@ -692,17 +698,6 @@ function Root() {
                 </Tabs.Screen>
               ))}
             </Tabs.Navigator>
-            {!keyboardOpen && (
-              <AssistantDock
-                bottomInset={executing || sidebar ? insets.bottom : tabBarHeight}
-                showAI={!executing}
-                aiSelected={activeScreen === 'AIHub'}
-                openAI={() => {
-                  if (navigationRef.isReady() && activeScreen !== 'AIHub')
-                    navigationRef.navigate(activeTab, { screen: 'AIHub' });
-                }}
-              />
-            )}
           </NavigationContainer>
         </WorkspaceProvider>
       )}

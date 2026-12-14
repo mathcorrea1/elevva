@@ -1,5 +1,7 @@
 # Matriz de rastreabilidade
 
+**Nova rodada de estabilização (14/12):** requisitos afetados, origens e evidências reais estão no [adendo 53](53-validacao-estabilizacao-20261214.md#requisitos-preservados-e-origem). Não altera prioridades originais nem converte provas locais em aceite físico/produção.
+
 **14/12/2026:** [adendo do fechamento integrado](49-fechamento-integrado-20261214.md#relação-com-o-tcc) registra os requisitos afetados nesta rodada, sem mudar IDs/prioridades. Os quadros abaixo são a auditoria histórica inicial; as situações atuais devem ser lidas nos adendos citados, distinguindo código, teste e integração real.
 
 **Estado da implementação:** os quadros abaixo preservam a auditoria anterior às mudanças. O [adendo de implementação](12-rastreabilidade-implementacao.md) atualiza os mesmos IDs/prioridades. Código novo, teste local e integração com serviço real são estados distintos; nenhum deles presume aprovação pedagógica.

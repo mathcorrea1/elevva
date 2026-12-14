@@ -3,68 +3,109 @@ import { repository, operationId } from '@/shared/http/repository';
 import { ApiError } from '@/shared/http/errors';
 import { useFocusEffect } from '@react-navigation/native';
 import { AppState } from 'react-native';
+import {
+  cacheGeneration,
+  cacheOwner,
+  invalidateCache,
+  readCache,
+  shareRequest,
+  writeCache,
+} from './cache';
+
+/** Access was refused or removed: nothing held on screen or in memory may remain. */
+export const accessLost = (error: unknown) =>
+  error instanceof ApiError && [401, 403, 404].includes(error.status);
+
+type State<T> = { key: string; data: T | null; error: string; fetching: boolean };
 
 export function useResource<T>(path: string | null) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [resolvedPath, setResolvedPath] = useState<string | null>(null);
+  const key = cacheOwner() + '\n' + (path ?? '');
+  const [state, setState] = useState<State<T>>({ key: '', data: null, error: '', fetching: false });
   const epoch = useRef(0);
   const currentPath = useRef(path);
   currentPath.current = path;
-  const reload = useCallback(async () => {
-    if (path !== currentPath.current) return;
-    const current = ++epoch.current;
-    if (!path) {
-      setData(null);
-      setLoading(false);
-      setError('');
-      setResolvedPath(null);
-      return;
-    }
-    setLoading(true);
-    setError('');
-    try {
-      const result = await repository.get<T>(path);
-      if (current === epoch.current && path === currentPath.current) {
-        setData(result);
-        setResolvedPath(path);
+  const focused = useRef(false);
+  const refusedKey = useRef('');
+  const load = useCallback(
+    async (force: boolean) => {
+      if (path !== currentPath.current) return;
+      const current = ++epoch.current;
+      if (!path) return;
+      const requestKey = cacheOwner() + '\n' + path;
+      const hit = readCache<T>(path);
+      if (!force && hit?.fresh) {
+        setState({ key: requestKey, data: hit.value, error: '', fetching: false });
+        return;
       }
-    } catch (e) {
-      if (current === epoch.current && path === currentPath.current) {
-        setError((e as Error).message);
-        setData(null);
-        setResolvedPath(path);
+      // Data this screen still holds is not reused after the server refused it.
+      const refused = refusedKey.current === requestKey;
+      refusedKey.current = '';
+      setState((previous) => ({
+        key: requestKey,
+        data: hit ? hit.value : !refused && previous.key === requestKey ? previous.data : null,
+        error: '',
+        fetching: true,
+      }));
+      const since = cacheGeneration();
+      try {
+        const result = await shareRequest(path, () => repository.get<T>(path));
+        const stored = writeCache(path, result, since);
+        if (current === epoch.current && path === currentPath.current)
+          setState({ key: requestKey, data: stored, error: '', fetching: false });
+      } catch (e) {
+        // A refusal counts even if nobody is looking at the screen any more.
+        const lost = accessLost(e);
+        if (lost) invalidateCache();
+        if (current !== epoch.current || path !== currentPath.current) {
+          if (lost) refusedKey.current = requestKey;
+          return;
+        }
+        // A network failure keeps what was already shown, with the reason and a retry.
+        setState((previous) => ({
+          key: requestKey,
+          data: !lost && previous.key === requestKey ? previous.data : null,
+          error: (e as Error).message,
+          fetching: false,
+        }));
       }
-    } finally {
-      if (current === epoch.current && path === currentPath.current) setLoading(false);
-    }
-  }, [path]);
+    },
+    [path],
+  );
+  const reload = useCallback(() => load(true), [load]);
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        setData(null);
-        void reload();
-      }
+    // Only the screen in front revalidates when the app returns, and only if its data aged.
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active' && focused.current) void load(false);
     });
     return () => {
       epoch.current++;
       subscription.remove();
     };
-  }, [reload]);
+  }, [load]);
   useFocusEffect(
     useCallback(() => {
-      void reload();
+      focused.current = true;
+      void load(false);
       return () => {
+        focused.current = false;
         epoch.current++;
-        setData(null);
       };
-    }, [reload]),
+    }, [load]),
   );
+  let data: T | null = null;
+  let error = '';
+  let fetching = !!path;
+  if (path && state.key === key) ({ data, error, fetching } = state);
+  else if (path) {
+    const hit = readCache<T>(path);
+    data = hit ? hit.value : null;
+    fetching = !hit?.fresh;
+  }
   return {
-    data: resolvedPath === path ? data : null,
-    error: resolvedPath === path ? error : '',
-    loading: !!path && (loading || resolvedPath !== path),
+    data,
+    error,
+    loading: fetching && data === null,
+    refreshing: fetching && data !== null,
     reload,
   };
 }

@@ -6,6 +6,7 @@ import { betterAuthSession, sessionGeneration } from '@/features/auth/session';
 import { ApiError } from './errors';
 import { readJson } from './readJson';
 import { apiBase as base } from './config';
+import { invalidateCache, setCacheScope } from '@/shared/data/cache';
 import { learnerActive, learnerHeaders, learnerGeneration } from '@/features/learners/session';
 export const operationId = () => Crypto.randomUUID();
 export interface Repository {
@@ -75,9 +76,16 @@ export class ApiRepository implements Repository {
   get<T>(path: string) {
     return this.request<T>(path, 'GET');
   }
-  command<T>(path: string, body: object, key: string, method = 'POST') {
-    return this.request<T>(path, method, body, key);
+  async command<T>(path: string, body: object, key: string, method = 'POST') {
+    try {
+      return await this.request<T>(path, method, body, key);
+    } finally {
+      // Also after a failure: the server may have applied it before the answer was lost.
+      invalidateCache();
+    }
   }
 }
+// Cached reads never outlive the adult or student session that obtained them.
+setCacheScope(() => sessionGeneration() + ':' + learnerGeneration());
 // Composition chooses a repository once. UI has no mock fallback.
 export const repository: Repository = new ApiRepository();

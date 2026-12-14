@@ -77,9 +77,11 @@ def content(adult=Depends(identity), db: Session = Depends(session, scope='funct
         ((m.Content.status == 'published') | (m.Content.author_id == adult.id) |
         (adult.id in settings().pedagogical_reviewer_subjects.split(',')) |
         ((m.Content.status == 'synthetic') if settings().synthetic_content_enabled() else False)),m.Content.kind != 'lesson')))
+    reviews = {(r.content_id, r.content_version): r for r in db.scalars(
+        select(m.ContentReview).where(m.ContentReview.content_id.in_([row.id for row in rows])))}
     result = []
     for row in rows:
-        review = db.scalar(select(m.ContentReview).where(m.ContentReview.content_id == row.id, m.ContentReview.content_version == row.version))
+        review = reviews.get((row.id, row.version))
         if not row.archived_at or row.author_id == adult.id:
             result.append({**dto(row), 'review': dto(review) if review else None})
     return result

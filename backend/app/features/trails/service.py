@@ -72,32 +72,48 @@ def editable_lessons(db,lessons):
 
 def snapshot(row):return {'id':row.id,'title':row.title,'description':row.description,'version':row.version,'status':row.status,**row.body}
 
+def enrolled(db,student_ids,trail):
+    return {row.student_id:row for row in db.scalars(select(m.TrailEnrollment).where(m.TrailEnrollment.student_id.in_(student_ids),
+        m.TrailEnrollment.trail_id==trail.id,m.TrailEnrollment.trail_version==trail.version))}
+
 def enroll(db,sid,trail,adult):
-    existing=db.scalar(select(m.TrailEnrollment).where(m.TrailEnrollment.student_id==sid,m.TrailEnrollment.trail_id==trail.id,m.TrailEnrollment.trail_version==trail.version))
-    if existing:return existing
-    db.scalar(select(m.Student).where(m.Student.id==sid).with_for_update())
+    return enroll_many(db,[sid],trail,adult)[0]
+
+def enroll_many(db,student_ids,trail,adult):
+    """Enrollments in student_ids order. The trail is validated once; inserts are batched per table."""
+    existing=enrolled(db,student_ids,trail)
+    new=[sid for sid in student_ids if sid not in existing]
+    if not new:return [existing[sid] for sid in student_ids]
+    db.execute(select(m.Student.id).where(m.Student.id.in_(new)).with_for_update()).all()
+    revisions={}
     for lesson in trail.body['lessons']:
         if lesson.get('lesson_revision_id'):
             from app.features.lessons.service import lesson_access
             revision=db.get(m.ContentRevision,lesson['lesson_revision_id'])
             if not revision:raise HTTPException(409,'Versão da aula indisponível.')
             lesson_access(db,adult,db.get(m.Content,revision.content_id),revision)
+            revisions[revision.id]=revision
             continue
         for content in lesson['contents']:
             current=db.get(m.Content,content['id'])
             if not current or current.archived_at or current.version!=content['version'] or current.status not in ('published','synthetic'):
                 raise HTTPException(409,'Uma atividade da trilha mudou ou foi arquivada. O autor precisa preparar uma versão atual; percursos já atribuídos são preservados.')
-    row=m.TrailEnrollment(student_id=sid,trail_id=trail.id,trail_version=trail.version,snapshot=snapshot(trail),created_by=adult.id)
-    db.add(row);db.flush()
-    position=db.scalar(select(func.max(m.Assignment.position)).where(m.Assignment.student_id==sid)) or 0
-    for lesson in trail.body['lessons']:
-        stage=m.LearningStage(student_id=sid,title=lesson['title'],description=lesson['objective'],created_by=adult.id,enrollment_id=row.id,lesson_snapshot={k:v for k,v in lesson.items() if k!='contents'},lesson_revision_id=lesson.get('lesson_revision_id'))
-        db.add(stage);db.flush()
-        if lesson.get('lesson_revision_id'):
-            revision=db.get(m.ContentRevision,lesson['lesson_revision_id']);position+=1
-            db.add(m.Assignment(student_id=sid,stage_id=stage.id,content_id=revision.content_id,content_version=revision.version,content_revision_id=revision.id,snapshot={},position=position,created_by=adult.id))
-            continue
-        for content in lesson['contents']:
-            position+=1
-            db.add(m.Assignment(student_id=sid,stage_id=stage.id,content_id=content['id'],content_version=content['version'],snapshot={**content,'advance_percent':lesson.get('advance_percent')},position=position,created_by=adult.id))
-    db.flush();return row
+    rows={sid:m.TrailEnrollment(id=m.uid(),student_id=sid,trail_id=trail.id,trail_version=trail.version,snapshot=snapshot(trail),created_by=adult.id) for sid in new}
+    db.add_all(rows.values());db.flush()
+    positions=dict(db.execute(select(m.Assignment.student_id,func.max(m.Assignment.position)).where(m.Assignment.student_id.in_(new)).group_by(m.Assignment.student_id)).all())
+    stages=[];tasks=[]
+    for sid in new:
+        position=positions.get(sid) or 0
+        for lesson in trail.body['lessons']:
+            stage=m.LearningStage(id=m.uid(),student_id=sid,title=lesson['title'],description=lesson['objective'],created_by=adult.id,enrollment_id=rows[sid].id,lesson_snapshot={k:v for k,v in lesson.items() if k!='contents'},lesson_revision_id=lesson.get('lesson_revision_id'))
+            stages.append(stage)
+            if lesson.get('lesson_revision_id'):
+                revision=revisions[lesson['lesson_revision_id']];position+=1
+                tasks.append(m.Assignment(student_id=sid,stage_id=stage.id,content_id=revision.content_id,content_version=revision.version,content_revision_id=revision.id,snapshot={},position=position,created_by=adult.id))
+                continue
+            for content in lesson['contents']:
+                position+=1
+                tasks.append(m.Assignment(student_id=sid,stage_id=stage.id,content_id=content['id'],content_version=content['version'],snapshot={**content,'advance_percent':lesson.get('advance_percent')},position=position,created_by=adult.id))
+    db.add_all(stages);db.flush()
+    db.add_all(tasks);db.flush()
+    return [existing.get(sid) or rows[sid] for sid in student_ids]

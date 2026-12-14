@@ -13,6 +13,7 @@ import { LoadState } from '@/shared/ui/ResourceState';
 import { useResource } from '@/shared/data/hooks';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import { Reading } from '@/features/accessibility/Reading';
+import { replayOnboarding } from '@/features/onboarding/OnboardingGate';
 import { SettingsScreen } from '@/features/accessibility/SettingsScreen';
 import { MapScreen } from '@/features/trails/MapScreen';
 import { LessonScreen } from '@/features/trails/LessonScreen';
@@ -20,7 +21,7 @@ import { PlayerScreen } from '@/features/lessons/PlayerScreen';
 import { AssignedScreen } from '@/features/lessons/AssignedScreen';
 import { ExecuteScreen } from '@/features/activities/ExecuteScreen';
 import { TabNavigation } from '@/app/TabNavigation';
-import { AssistantDock, ASSISTANT_DOCK_INSET, useSoftwareKeyboard } from '@/app/AssistantDock';
+import { AndroidHeader } from '@/app/AndroidHeader';
 import { Sheet } from '@/shared/ui/Sheet';
 import type { Routes, ScreenProps } from '@/app/routes';
 import type { Assignment } from '@/shared/contracts';
@@ -168,6 +169,12 @@ function LearnerProfile({ navigation, exit }: ScreenProps<'Profile'> & { exit: (
         detail="Texto, cores, áudio e Libras"
         onPress={() => navigation.navigate('Settings')}
       />
+      <MenuRow
+        icon={BookOpen}
+        title="Como usar o Elevva"
+        detail="Um guia rápido para aprender no seu ritmo"
+        onPress={() => replayOnboarding('learner')}
+      />
       <Action
         secondary
         destructive
@@ -202,6 +209,8 @@ function LearningStack({
       initialRouteName={initial}
       screenOptions={({ route, navigation }) => ({
         headerShown: route.name !== initial,
+        header: Platform.OS === 'android' ? (props) => <AndroidHeader {...props} /> : undefined,
+        statusBarTranslucent: false,
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
         headerTitleStyle: {
@@ -242,7 +251,7 @@ function LearningStack({
             : undefined,
         contentStyle: {
           backgroundColor: colors.background,
-          paddingTop: route.name === initial ? insets.top : 0,
+          paddingTop: Platform.OS !== 'android' && route.name === initial ? insets.top : 0,
         },
       })}
     >
@@ -254,7 +263,7 @@ function LearningStack({
       <Stack.Screen
         name="Settings"
         component={LearnerSettings}
-        options={{ title: 'Do seu jeito' }}
+        options={{ title: 'Configurações' }}
       />
       <Stack.Screen name="TrailMap" component={MapScreen} options={{ title: 'Minha trilha' }} />
       <Stack.Screen name="Lesson" component={LessonScreen} options={{ title: 'Minha aula' }} />
@@ -285,9 +294,6 @@ export function LearnerWorkspace({
 }) {
   const { colors, dark, preferences } = useTheme();
   const dimensions = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const keyboard = useSoftwareKeyboard();
-  const [height, setHeight] = useState(72);
   const [executing, setExecuting] = useState(false);
   const sidebar =
     Platform.OS === 'web' &&
@@ -316,11 +322,10 @@ export function LearnerWorkspace({
         }}
       >
         <Tabs.Navigator
-          tabBar={(props) => <TabNavigation {...props} onHeightChange={setHeight} />}
+          tabBar={(props) => <TabNavigation {...props} />}
           screenOptions={{ headerShown: false }}
           sceneContainerStyle={{
             marginLeft: sidebar && !executing ? 240 : 0,
-            paddingBottom: keyboard ? 0 : ASSISTANT_DOCK_INSET,
           }}
         >
           <Tabs.Screen name="Inicio" options={{ title: 'Aprender' }}>
@@ -333,13 +338,6 @@ export function LearnerWorkspace({
             {() => <LearningStack initial="Profile" exit={exit} />}
           </Tabs.Screen>
         </Tabs.Navigator>
-        {!keyboard && (
-          <AssistantDock
-            showAI={false}
-            openAI={() => {}}
-            bottomInset={executing || sidebar ? insets.bottom : height}
-          />
-        )}
       </NavigationContainer>
     </Identity.Provider>
   );

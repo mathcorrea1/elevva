@@ -3,7 +3,7 @@ import { View, Text, Pressable, Image, useWindowDimensions } from 'react-native'
 import { Check, Lock, Play, Star, Plus, List, Map } from 'lucide-react-native';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
 import { Badge, Eyebrow, SectionTitle } from '@/shared/ui/learning';
-import { Page, Card, Copy, Action, Field, Notice } from '@/shared/ui';
+import { Page, Card, Copy, Action, Field, Notice, decorativeProps } from '@/shared/ui';
 import { Sheet } from '@/shared/ui/Sheet';
 import type { Content, Journey, JourneyStage } from '@/shared/contracts';
 import { useResource, useCommand } from '@/shared/data/hooks';
@@ -63,7 +63,7 @@ export function TrailScreen({ route, navigation }: Props<'LegacyTrail'>) {
         Toda descoberta{'\n'}abre um caminho.
       </Copy>
       <View style={{ borderRadius: 26, overflow: 'hidden', backgroundColor: colors.primarySoft }}>
-        <Image source={garden} accessible={false} style={{ width: '100%', height: 170 }} />
+        <Image source={garden} {...decorativeProps} style={{ width: '100%', height: 170 }} />
         <View style={{ padding: 18, gap: 8, backgroundColor: colors.surface }}>
           <Copy heading>Jardim das descobertas</Copy>
           <Copy muted>
@@ -253,7 +253,7 @@ export function TrailScreen({ route, navigation }: Props<'LegacyTrail'>) {
           {data.data.achievements.map((a) => (
             <Card key={a.id}>
               <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-                <Image source={milestone} accessible={false} style={{ width: 70, height: 70 }} />
+                <Image source={milestone} {...decorativeProps} style={{ width: 70, height: 70 }} />
                 <View style={{ flex: 1 }}>
                   <Copy heading>{a.title}</Copy>
                   <Copy muted>{a.description}</Copy>

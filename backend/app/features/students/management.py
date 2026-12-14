@@ -32,7 +32,8 @@ def page(q:str=Query('',max_length=120),classroom_id:str|None=None,school_id:str
     total=db.scalar(select(func.count()).select_from(query.subquery()))
     rows=db.execute(query.order_by(m.Student.name,m.Student.id).offset(offset).limit(limit)).all()
     counts={sid:{'completed_tasks':done,'pending_tasks':total-done} for sid,total,done in db.execute(select(m.Assignment.student_id,func.count(),func.sum(case((m.Assignment.completed_at.is_not(None),1),else_=0))).where(m.Assignment.student_id.in_([s.id for s,_ in rows])).group_by(m.Assignment.student_id))}
-    return {'items':[{**dto(s),**counts.get(s.id,{'completed_tasks':0,'pending_tasks':0}),'role':g.role,'next_step':'activity' if db.scalar(select(m.Assessment.id).where(m.Assessment.student_id==s.id).limit(1)) else 'assessment'} for s,g in rows],
+    assessed=set(db.scalars(select(m.Assessment.student_id).where(m.Assessment.student_id.in_([s.id for s,_ in rows])).distinct()))
+    return {'items':[{**dto(s),**counts.get(s.id,{'completed_tasks':0,'pending_tasks':0}),'role':g.role,'next_step':'activity' if s.id in assessed else 'assessment'} for s,g in rows],
             'total':total,'offset':offset,'next_offset':offset+limit if offset+limit<total else None}
 
 @router.post('/students/register',status_code=201)

@@ -3,6 +3,7 @@ import { View, Text, Pressable, Platform, ScrollView, useWindowDimensions } from
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useTheme, tokens } from '@/shared/theme/ThemeProvider';
+import { decorativeProps } from '@/shared/ui';
 import { House, Route, Users, UserRound, ChartColumn, School, BookOpen } from 'lucide-react-native';
 export function TabNavigation({
   state,
@@ -187,7 +188,11 @@ export function TabNavigation({
               opacity: pressed ? 0.8 : 1,
             })}
           >
-            <Icon size={22} color={selected ? colors.primary : colors.secondary} />
+            <Icon
+              size={22}
+              color={selected ? colors.primary : colors.secondary}
+              {...decorativeProps}
+            />
             <Text
               style={{
                 fontFamily: selected ? tokens.fontSemibold : tokens.fontMedium,

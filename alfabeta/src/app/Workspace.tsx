@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AdultJourney } from '@/features/onboarding/journeys';
+import { invalidateCache } from '@/shared/data/cache';
 type Context = {
   schoolId: string;
   classroomId: string;
@@ -73,6 +74,11 @@ export function WorkspaceProvider({
     };
   }, [account]);
   function update(patch: Partial<Context>) {
+    if (
+      (patch.schoolId !== undefined && patch.schoolId !== value.schoolId) ||
+      (patch.classroomId !== undefined && patch.classroomId !== value.classroomId)
+    )
+      invalidateCache();
     touched.current = true;
     setValue((current) => {
       const next = { ...current, ...patch };

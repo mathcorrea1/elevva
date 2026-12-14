@@ -11,7 +11,6 @@ import {
   HeartHandshake,
   Pencil,
 } from 'lucide-react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { Page, Card, Copy, Action, Field, Notice } from '@/shared/ui';
 import type { Student, Report } from '@/shared/contracts';
 import { useResource, useCommand } from '@/shared/data/hooks';
@@ -21,7 +20,7 @@ import { levelLabel } from '@/features/assessments/levels';
 import type { ScreenProps as Props } from '@/app/routes';
 import { LoadState, SaveState } from '@/shared/ui/ResourceState';
 import { Sheet } from '@/shared/ui/Sheet';
-import { Badge, MenuRow, Pills } from '@/shared/ui/learning';
+import { Badge, MenuRow, SegmentedTabs } from '@/shared/ui/learning';
 import { ScreenTitle, ShortcutGrid, Metrics } from '@/shared/ui/presentation';
 import { LearnerAccessCard } from '@/features/learners/AccessCard';
 
@@ -39,12 +38,6 @@ export function StudentScreen({ route, navigation }: Props<'Student'>) {
   const report = useResource<Report>('/students/' + initial.id + '/report');
   const [tab, setTab] = useState('learn');
   const [edit, setEdit] = useState(false);
-  useFocusEffect(
-    React.useCallback(() => {
-      void resource.reload();
-      void report.reload();
-    }, [resource.reload, report.reload]),
-  );
   const student = resource.data;
   return (
     <Page>
@@ -59,7 +52,8 @@ export function StudentScreen({ route, navigation }: Props<'Student'>) {
                 : 'Ponto de partida em construção'
             }
           />
-          <Pills
+          <SegmentedTabs
+            label="Seções do estudante"
             value={tab}
             onChange={setTab}
             options={[

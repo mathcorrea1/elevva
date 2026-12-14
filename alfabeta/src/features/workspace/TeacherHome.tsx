@@ -61,16 +61,16 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
         columns={4}
         items={[
           {
-            title: 'Minhas aulas',
+            title: 'Aulas',
             detail: 'Criar, compartilhar e atribuir',
             icon: BookOpen,
             onPress: () => goTo(navigation, 'LessonLibrary'),
           },
           {
-            title: 'Estudantes',
-            detail: 'Jornadas e próximos passos',
-            icon: Users,
-            onPress: () => goTo(navigation, 'Children'),
+            title: 'Trilhas',
+            detail: 'Explorar, criar e enviar às turmas',
+            icon: Route,
+            onPress: () => goTo(navigation, 'Trails'),
           },
           {
             title: 'Escolas e turmas',
@@ -80,7 +80,7 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
           },
           {
             title: 'Relatórios',
-            detail: 'Resumo e evidências',
+            detail: 'Acompanhamento e evidências',
             icon: FileChartColumn,
             onPress: () => goTo(navigation, 'Reports'),
           },
@@ -145,12 +145,24 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
         />
       ))}
       {lessons.data?.items.length === 0 && <Copy muted>Suas aulas salvas aparecerão aqui.</Copy>}
-      <MenuRow
-        icon={Route}
-        title="Explorar trilhas"
-        detail="Percursos prontos para organizar as aulas"
-        onPress={() => goTo(navigation, 'Trails')}
-      />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexGrow: 1, flexBasis: 150 * preferences.font_scale }}>
+          <Action
+            secondary
+            icon={Route}
+            title="Explorar trilhas"
+            onPress={() => goTo(navigation, 'Trails')}
+          />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 150 * preferences.font_scale }}>
+          <Action
+            secondary
+            icon={Plus}
+            title="Criar trilha"
+            onPress={() => navigation.navigate('TrailAuthor')}
+          />
+        </View>
+      </View>
     </Page>
   );
 }

@@ -1,6 +1,6 @@
 import { plural } from '@/shared/ui/plural';
 import { View } from 'react-native';
-import { Card, Copy, Notice } from '@/shared/ui';
+import { Card, Copy, Notice, decorativeContainerProps } from '@/shared/ui';
 import { Badge, Disclosure } from '@/shared/ui/learning';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import type { ComparableGroup } from './overviewTypes';
@@ -33,8 +33,7 @@ export function EvidenceGroups({ groups }: { groups: ComparableGroup[] }) {
           {g.responses > 0 && (
             <>
               <View
-                aria-hidden={true}
-                accessible={false}
+                {...decorativeContainerProps}
                 style={{
                   height: 14,
                   borderRadius: 6,

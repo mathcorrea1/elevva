@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { SlidersHorizontal, FileChartColumn, ClipboardList } from 'lucide-react-native';
-import { Page, Card, Copy, Action, Field } from '@/shared/ui';
+import { Page, Card, Copy, Action, Field, decorativeContainerProps } from '@/shared/ui';
 import { useDebounced } from '@/shared/data/paged';
 import { Sheet } from '@/shared/ui/Sheet';
-import { SectionTitle, Badge, MenuRow, Pills } from '@/shared/ui/learning';
+import { SectionTitle, Badge, MenuRow, SegmentedTabs } from '@/shared/ui/learning';
 import { ScreenTitle, Metrics } from '@/shared/ui/presentation';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { useResource } from '@/shared/data/hooks';
@@ -154,7 +154,8 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
           {!!search && <FilterChip label={'Busca: ' + search} remove={() => setSearch('')} />}
         </View>
       )}
-      <Pills
+      <SegmentedTabs
+        label="Seções do relatório"
         value={section}
         onChange={setSection}
         options={[
@@ -199,8 +200,7 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
                       {categoryLabel(d.level)} · {d.count}
                     </Copy>
                     <View
-                      aria-hidden
-                      accessible={false}
+                      {...decorativeContainerProps}
                       style={{
                         height: 8,
                         backgroundColor: colors.divider,
@@ -248,8 +248,8 @@ export function OverviewScreen({ navigation }: ScreenProps<'Reports'>) {
               {teacher && !!value.classroomId && (
                 <MenuRow
                   icon={FileChartColumn}
-                  title="Relatório coletivo e PDF"
-                  detail="Resumo autorizado da turma selecionada"
+                  title="Relatório da turma, IA coletiva e PDF"
+                  detail="Resumo autorizado, análise assistida da turma e exportação"
                   onPress={() =>
                     navigation.navigate('Collective', {
                       classroomId: value.classroomId,

@@ -79,7 +79,7 @@ test('pause saves only confirmed choice; reopen resumes and permits editing befo
         assignment: { id: 'task', title: 'Atividade' },
       },
     },
-    navigation: { goBack, setOptions: jest.fn(), replace: jest.fn() },
+    navigation: { goBack, setOptions: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
   };
   let view = render(
     <ThemeProvider>
@@ -89,6 +89,12 @@ test('pause saves only confirmed choice; reopen resumes and permits editing befo
   await waitFor(() => expect(view.getByText('Encontre A.')).toBeTruthy());
   fireEvent.press(view.getByRole('button', { name: 'B. B' }));
   expect(responses).toEqual({});
+  fireEvent.press(view.getByRole('button', { name: 'Pausar aula' }));
+  fireEvent.press(view.getByRole('button', { name: 'Acessibilidade' }));
+  expect(props.navigation.navigate).toHaveBeenCalledWith('Settings');
+  expect(goBack).not.toHaveBeenCalled();
+  expect(responses).toEqual({});
+  expect(view.getByRole('button', { name: 'B. B' }).props.accessibilityState.selected).toBe(true);
   fireEvent.press(view.getByRole('button', { name: 'Pausar aula' }));
   fireEvent.press(view.getByRole('button', { name: 'Salvar seleção e pausar' }));
   await waitFor(() => expect(goBack).toHaveBeenCalledTimes(1));

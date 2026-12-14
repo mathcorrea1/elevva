@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Platform, Linking } from 'react-native';
+import { Hand } from 'lucide-react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Card, Copy, Action } from '@/shared/ui';
 import { librasManifest } from './libras-manifest';
 import type { LibrasVideo } from './libras-manifest';
+import { LibrasContext } from './libras-context';
+
 function ReviewedVideo({ video }: { video: LibrasVideo }) {
   const player = useVideoPlayer(video.url);
   return (
@@ -22,42 +25,52 @@ function ReviewedVideo({ video }: { video: LibrasVideo }) {
     </Card>
   );
 }
-export function Libras() {
+
+export function Libras({ showLauncher = true }: { showLauncher?: boolean }) {
+  const { open } = useContext(LibrasContext);
   return (
-    <Card>
-      <Copy heading>Apoio em Libras</Copy>
-      <Copy>
-        {librasManifest.length
-          ? 'Conteúdos essenciais com vídeos revisados.'
-          : 'Vídeos essenciais ainda aguardam produção e revisão. O player está preparado; este recurso ainda não está concluído.'}
-      </Copy>
-      {librasManifest.map((v) => (
-        <ReviewedVideo key={v.id} video={v} />
-      ))}
-      {Platform.OS === 'web' && (
-        <>
+    <>
+      {showLauncher && (
+        <Card>
+          <Copy heading>Tradutor de instruções (VLibras)</Copy>
           <Copy muted>
-            O acesso global a Libras fica no botão flutuante com a mão. Escolha uma instrução
-            pública e autorize seu envio antes de usar o serviço externo.
+            Selecione uma instrução pública ou, no acesso adulto, digite uma instrução curta para
+            enviar com seu consentimento ao avatar do VLibras em ambiente isolado.
           </Copy>
-          <Action
-            secondary
-            title="Conhecer o VLibras oficial"
-            onPress={() => {
-              if (Platform.OS === 'web')
-                window.open(
-                  'https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras/vlibras',
-                  '_blank',
-                  'noopener,noreferrer',
-                );
-              else
-                void Linking.openURL(
-                  'https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras/vlibras',
-                );
-            }}
-          />
-        </>
+          <Action icon={Hand} title="Abrir tradutor em Libras" onPress={open} />
+          <Copy muted size="caption">
+            O VLibras é um recurso web externo: requer internet, não traduz automaticamente telas
+            privadas do aplicativo e não substitui intérprete humano.
+          </Copy>
+        </Card>
       )}
-    </Card>
+      <Card>
+        <Copy heading>Vídeos essenciais em Libras</Copy>
+        <Copy>
+          {librasManifest.length
+            ? 'Conteúdos essenciais com vídeos revisados.'
+            : 'Os vídeos essenciais em Libras ainda aguardam produção e revisão linguística. O player está preparado para recebê-los.'}
+        </Copy>
+        {librasManifest.map((v) => (
+          <ReviewedVideo key={v.id} video={v} />
+        ))}
+        <Action
+          secondary
+          title="Conhecer o VLibras oficial"
+          onPress={() => {
+            if (Platform.OS === 'web')
+              window.open(
+                'https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras/vlibras',
+                '_blank',
+                'noopener,noreferrer',
+              );
+            else
+              void Linking.openURL(
+                'https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras/vlibras',
+              );
+          }}
+        />
+      </Card>
+    </>
   );
 }

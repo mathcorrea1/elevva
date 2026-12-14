@@ -8,7 +8,7 @@ import {
   HeartHandshake,
 } from 'lucide-react-native';
 import { Page, Card, Copy, Action, Notice } from '@/shared/ui';
-import { SectionTitle, Badge, Disclosure, MenuRow, Pills } from '@/shared/ui/learning';
+import { SectionTitle, Badge, Disclosure, MenuRow, SegmentedTabs } from '@/shared/ui/learning';
 import { Metrics, ScreenTitle } from '@/shared/ui/presentation';
 import { useResource } from '@/shared/data/hooks';
 import { LoadState } from '@/shared/ui/ResourceState';
@@ -84,7 +84,8 @@ export function InvestigationScreen({ route, navigation }: ScreenProps<'Report'>
       )}
       {r && data.data && (
         <>
-          <Pills
+          <SegmentedTabs
+            label="Seções do relatório individual"
             value={section}
             onChange={setSection}
             options={[

@@ -39,3 +39,27 @@ test('first access goes straight to the app; replay shows the tour without unmou
   fireEvent.press(view.getByRole('button', { name: 'Pular apresentação' }));
   expect(view.getByText('Área da conta')).toBeTruthy();
 });
+
+test('profile-specific onboarding presents concise guidance for teacher and manager', async () => {
+  const view = render(
+    <ThemeProvider>
+      <EntryIntentProvider>
+        <OnboardingGate>
+          <Text>Área principal</Text>
+        </OnboardingGate>
+      </EntryIntentProvider>
+    </ThemeProvider>,
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  act(() => replayOnboarding('teacher'));
+  expect(view.getByText(/GUIA DO PROFESSOR/)).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Fechar guia' }));
+  expect(view.getByText('Área principal')).toBeTruthy();
+
+  act(() => replayOnboarding('manager'));
+  expect(view.getByText(/GUIA DO GESTOR/)).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Pular apresentação' }));
+  expect(view.getByText('Área principal')).toBeTruthy();
+});
