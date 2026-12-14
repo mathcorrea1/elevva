@@ -51,8 +51,12 @@ Na web, Aulas carregada → Perfil → Aulas em menos de 30 s resultou em **zero
 - **Libras pela UI nova:** adulto digita instrução pública, consente, abre frame isolado e solicita tradução; resposta real HTTP 200 do serviço oficial, avatar/canvas carregado. Um diálogo, Escape devolvendo foco. Não foi apenas um botão decorativo.
 - **Aparência web:** 390 px, claro/escuro, alto contraste e fonte adicional 1.5, sem overflow horizontal nos percursos observados; seleção e contexto mantidos. Verificações em 320/360/390 px dos componentes também executadas pelo Antigravity.
 - **Falha de IA injetada somente no navegador:** GET/POST da análise retornaram um registro `timeout` HTTP 200, sem acessar o provedor ou gravar no servidor. A UI exibiu o estado em português, ofereceu nova tentativa, manteve o último resultado válido e não mostrou “Salvo.”. Interceptação removida e app recarregado ao fim. Essa prova é simulação de falha, distinta das duas chamadas reais descritas abaixo.
+- **Construtor pela interface:** preenchidos título/objetivo/habilidade, criadas telas de texto, atividade de escolha única configurada pelo formulário e conclusão; Salvar rascunho retornou 200 em `/lesson-drafts`. Leitura canônica posterior confirmou três telas e mecânica `single`. Não foi apresentado como publicação aprovada.
+- **Responsável pela interface:** login real da conta A em contexto separado, somente espaço `guardian`, sem controle de troca para professor/gestor; lista de estudantes dentro dos vínculos. Sem overflow horizontal em 390 px.
 
 Os verificadores privados e cartões de teste ficam em `.eleva-local/`, ignorada pelo Git. Não publicar seus conteúdos. As capturas públicas estão em `evidencias/estabilizacao-20261214-*`.
+
+[Galeria selecionada](evidencias/estabilizacao-20261214-galeria.html); cópias para o documento em `TCC Imagens/2026-12-14-estabilizacao/`, preservando as pastas anteriores.
 
 ## IA e fundamentação
 
@@ -110,6 +114,14 @@ Cada escola é uma unidade de gestão. A conta autorizada pode reunir várias es
 - TypeScript e lint completos: aprovados. Exports atuais web e Android JS/Hermes: aprovados com as URLs HTTPS reais do perfil EAS; configuração pública verificada. Export Android JS não equivale a APK instalado/testado.
 - Não houve push, deploy, seed remoto ou modificação de Neon nesta rodada. A entrega anterior publicada permanece intacta.
 - Publicação futura exige API com migration **`c9d4e1f7a230` antes do código novo**, depois web/Libras, mantendo identidade e autodeploy desligado. Não é necessário reaplicar o seed inteiro: dados sintéticos já existem. Revalidar após publicar e só então distribuir o APK candidato 1.0.6 (7).
+
+## Checkpoint do APK e próxima autorização
+
+- Código mobile/backend congelado em **`969f32f6b9a15a93fd1a232a0da015c8185241fd`**, commit local; não foi feito push nesta rodada.
+- APK **1.0.6 (7)** solicitado uma única vez ao Expo: [build `97b77e07-4fb8-4282-bdb7-8275b11fab7d`](https://expo.dev/accounts/eleva-student/projects/eleva-student/builds/97b77e07-4fb8-4282-bdb7-8275b11fab7d). Última consulta: `IN_QUEUE`, sem estimativa do serviço. Não foi contratado plano nem acionado upgrade.
+- Arquivo enviado à build inspecionado: 380 arquivos, sem `.env`, banco, backend ou arquivos privados; 25 valores conhecidos de segredos/senhas ausentes. Diretórios vazios preservados pelo empacotador não contêm dados.
+- Monitor local temporário acompanha somente esse build e, se concluir com o computador ligado, baixa `APK/Elevva-1.0.6-apresentacao.apk` e confere assinatura, pacote, versão, permissões, endpoints e segredos conhecidos. Não publica nem pede outra build. Estado/URL completos ficam em `.eleva-local/APK-1.0.6-status.md`; recibo final, quando existir, em `evidencias/apk-expo-2026-12-14-106.json`.
+- Esta rodada requer nova autorização para atualizar produção, conforme a restrição expressa do pedido anexado. A ação concreta será publicar o código revisado e aplicar a migration aditiva da IA coletiva, depois atualizar API/web/Libras e executar o smoke remoto; identidade e dados existentes preservados, sem seed destrutivo nem plano pago.
 
 ## Último aceite do usuário
 
