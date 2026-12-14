@@ -1,7 +1,8 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { TabNavigation } from './TabNavigation';
 import { palette } from '@/shared/theme/ThemeProvider';
+import { journeyTabs } from '@/features/onboarding/journeys';
 let mockWidth = 320;
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
@@ -43,4 +44,25 @@ test('wide screens keep a single row', () => {
   mockWidth = 800;
   const list = bar().getByLabelText('Destinos principais');
   expect(JSON.stringify(list.props.style)).toContain('"flexWrap":"nowrap"');
+});
+
+test('new teacher tabs open their own stack and a reselected tab returns to its root', () => {
+  const tabs = journeyTabs.teacher.map((tab) => ({ ...tab, key: tab.name }));
+  const navigate = jest.fn();
+  const view = render(
+    <TabNavigation
+      {...({
+        state: { index: 0, routes: tabs },
+        descriptors: Object.fromEntries(tabs.map((tab) => [tab.key, { options: { title: tab.title } }])),
+        navigation: { emit: jest.fn(() => ({ defaultPrevented: false })), navigate },
+        insets: { bottom: 0 },
+      } as any)}
+    />,
+  );
+  fireEvent.press(view.getByRole('tab', { name: 'Trilhas' }));
+  expect(navigate).toHaveBeenLastCalledWith('Trilhas');
+  fireEvent.press(view.getByRole('tab', { name: 'Alunos' }));
+  expect(navigate).toHaveBeenLastCalledWith('Estudantes');
+  fireEvent.press(view.getByRole('tab', { name: 'Início' }));
+  expect(navigate).toHaveBeenLastCalledWith('Inicio', { screen: 'Home' });
 });

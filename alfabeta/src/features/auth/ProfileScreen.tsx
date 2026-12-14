@@ -15,7 +15,7 @@ import {
 import { useCommand, useResource } from '@/shared/data/hooks';
 import { useWorkspace } from '@/app/Workspace';
 import { Page, Card, Copy, Action, Field, Notice } from '@/shared/ui';
-import { MenuRow, Badge, SegmentedTabs } from '@/shared/ui/learning';
+import { MenuRow, Badge, SegmentedTabs, SectionTitle } from '@/shared/ui/learning';
 import { ScreenTitle } from '@/shared/ui/presentation';
 import { Sheet } from '@/shared/ui/Sheet';
 import { Avatar } from './Avatar';
@@ -70,7 +70,7 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
 
   return (
     <Page>
-      <ScreenTitle title="Perfil" />
+      <ScreenTitle title="Perfil" subtitle="Conta, acessibilidade e preferências." />
       <LoadState resource={data} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
@@ -80,43 +80,35 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
             <Badge text={journeyLabels[journey]} />
           </View>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          <View style={{ flex: 1, minWidth: 140 }}>
-            <Action secondary icon={Pencil} title="Editar perfil" onPress={() => setEdit(true)} />
-          </View>
-          {canSwitchJourney && (
-            <View style={{ flex: 1, minWidth: 140 }}>
-              <Action
-                secondary
-                icon={Repeat}
-                title="Trocar espaço"
-                accessibilityLabel={
-                  'Trocar espaço: ' + availableJourneys.map((j) => journeyLabels[j]).join(', ')
-                }
-                onPress={changeJourney}
-              />
-            </View>
-          )}
-        </View>
-        {canSwitchJourney && (
-          <Copy muted size="caption">
-            Espaços vinculados a esta conta:{' '}
-            {availableJourneys.map((j) => journeyLabels[j]).join(' · ')}.
-          </Copy>
-        )}
+        <Action secondary icon={Pencil} title="Editar perfil" onPress={() => setEdit(true)} />
       </Card>
+      <SectionTitle title="Preferências e acesso" />
       <MenuRow
         icon={Settings}
         title="Configurações e acessibilidade"
-        detail="Aparência, texto, leitura em voz alta e Libras"
+        detail="Tema, contraste, tamanho do texto, leitura e Libras"
         onPress={() => navigation.navigate('Settings')}
       />
+      {canSwitchJourney && (
+        <MenuRow
+          icon={Repeat}
+          title="Trocar espaço de trabalho"
+          detail={
+            'Ativo: ' +
+            journeyLabels[journey] +
+            ' · Disponíveis: ' +
+            availableJourneys.map((j) => journeyLabels[j]).join(', ')
+          }
+          onPress={changeJourney}
+        />
+      )}
       <MenuRow
         icon={Fingerprint}
         title="Meu identificador"
         detail="Para receber vínculos de estudantes ou aulas compartilhadas"
         onPress={() => setInvites(true)}
       />
+      <SectionTitle title="Apoio" />
       <MenuRow
         icon={BookOpen}
         title="Orientações pedagógicas"
@@ -126,7 +118,7 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
       <MenuRow
         icon={CircleHelp}
         title="Ajuda e sugestões"
-        detail="Guia do seu perfil, suporte e envio de sugestões"
+        detail="Guia do seu espaço, Libras e envio de sugestões"
         onPress={() => {
           setHelpTab('guide');
           setHelp(true);
@@ -186,24 +178,26 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
           <>
             {journey === 'manager' ? (
               <Copy>
-                Use Início para consultar indicadores, Escolas para administrar turmas e equipe, e
-                Relatórios para acompanhar resultados gerais e individuais da instituição.
+                Use Início para acompanhar indicadores e próximos passos, Escolas para administrar
+                turmas e equipe, e Relatórios para consultar resultados gerais e individuais da
+                instituição.
               </Copy>
             ) : journey === 'teacher' ? (
               <Copy>
-                Em Aulas, crie manualmente ou com IA e disponibilize para turmas. Em Trilhas,
-                organize sequências de aulas. Em Estudantes e Relatórios, acompanhe evidências e
-                análises com revisão docente.
+                Em Alunos, acompanhe cada estudante, registros e relatórios. Em Aulas, crie
+                manualmente ou com IA e disponibilize para turmas. Em Trilhas, organize sequências
+                de aulas.
               </Copy>
             ) : (
               <Copy>
-                Em Estudantes, acompanhe a jornada de quem está vinculado à sua conta, consulte
-                orientações do professor e veja os relatórios de atividades realizadas.
+                Em Estudantes, acompanhe a jornada de quem está vinculado à sua conta e veja
+                relatórios. Em Trilhas, explore os caminhos de aprendizagem disponíveis.
               </Copy>
             )}
             <Copy muted>
               Compartilhar uma aula entre professores nunca compartilha dados pessoais de
-              estudantes. Vínculos de acompanhamento são aceitos em Estudantes.
+              estudantes. Vínculos de acompanhamento são aceitos em{' '}
+              {journey === 'teacher' ? 'Alunos.' : 'Estudantes.'}
             </Copy>
             <Action
               icon={Play}
@@ -211,15 +205,6 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
               onPress={() => {
                 setHelp(false);
                 replayOnboarding(journey);
-              }}
-            />
-            <Action
-              secondary
-              icon={Settings}
-              title="Configurações e acessibilidade"
-              onPress={() => {
-                setHelp(false);
-                navigation.navigate('Settings');
               }}
             />
             <Action

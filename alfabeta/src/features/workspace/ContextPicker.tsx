@@ -31,17 +31,25 @@ export function ContextPicker({ period = true }: { period?: boolean }) {
     (!dates.start || !dates.end || dates.start <= dates.end);
   const schoolName = schools.data?.find((s) => s.id === value.schoolId)?.name;
   const roomName = rooms.data?.find((r) => r.id === value.classroomId)?.name;
+  const schoolOf = (id: string) => schools.data?.find((s) => s.id === id)?.name;
+  const anyRoom = draft.schoolId ? 'Todas as turmas da escola' : 'Todas as turmas';
   const options =
     selection === 'school'
       ? [
-          { value: '', label: 'Sem filtro de escola' },
+          { value: '', label: 'Todas as escolas' },
           ...(schools.data || []).map((s) => ({ value: s.id, label: s.name })),
         ]
       : [
-          { value: '', label: 'Todas as turmas da escola' },
+          { value: '', label: anyRoom },
+          // Without a school, every class is offered and names its school.
           ...(rooms.data || [])
-            .filter((r) => r.school_id === draft.schoolId)
-            .map((r) => ({ value: r.id, label: r.name })),
+            .filter((r) => !draft.schoolId || r.school_id === draft.schoolId)
+            .map((r) => ({
+              value: r.id,
+              label: draft.schoolId
+                ? r.name
+                : [r.name, schoolOf(r.school_id)].filter(Boolean).join(' · '),
+            })),
         ];
   return (
     <>
@@ -51,11 +59,11 @@ export function ContextPicker({ period = true }: { period?: boolean }) {
         title={
           period
             ? value.schoolId
-              ? 'Trocar contexto e período'
-              : 'Selecionar escola e turma'
+              ? 'Trocar turma ou período'
+              : 'Filtrar por turma e período'
             : value.schoolId
-              ? 'Trocar escola ou turma'
-              : 'Filtrar por escola e turma'
+              ? 'Trocar turma'
+              : 'Filtrar por turma'
         }
         onPress={() => {
           setDraft(value);
@@ -123,10 +131,16 @@ export function ContextPicker({ period = true }: { period?: boolean }) {
             value={selection === 'school' ? draft.schoolId : draft.classroomId}
             back={() => setSelection(null)}
             choose={(id) => {
+              const school = rooms.data?.find((r) => r.id === id)?.school_id;
               setDraft(
                 selection === 'school'
                   ? { ...draft, schoolId: id, classroomId: '', studentId: '' }
-                  : { ...draft, classroomId: id, studentId: '' },
+                  : {
+                      ...draft,
+                      schoolId: school || draft.schoolId,
+                      classroomId: id,
+                      studentId: '',
+                    },
               );
               setSelection(null);
             }}
@@ -136,19 +150,13 @@ export function ContextPicker({ period = true }: { period?: boolean }) {
             <LoadState resource={schools} />
             <FilterChoice
               label="Escola"
-              value={schools.data?.find((s) => s.id === draft.schoolId)?.name || 'Escolher escola'}
+              value={schoolOf(draft.schoolId) || 'Todas as escolas'}
               onPress={() => setSelection('school')}
             />
             <LoadState resource={rooms} />
             <FilterChoice
               label="Turma"
-              value={
-                !draft.schoolId
-                  ? 'Primeiro escolha uma escola'
-                  : rooms.data?.find((r) => r.id === draft.classroomId)?.name ||
-                    'Todas as turmas da escola'
-              }
-              disabled={!draft.schoolId}
+              value={rooms.data?.find((r) => r.id === draft.classroomId)?.name || anyRoom}
               onPress={() => setSelection('classroom')}
             />
             {period && (

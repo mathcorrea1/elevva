@@ -50,6 +50,21 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
   const showSearch = offset > 0 || (data.data?.schools.length || 0) > 5;
   const hasMultipleSchools =
     offset > 0 || (data.data?.schools.length || 0) > 1 || data.data?.pagination.next_offset != null;
+  const needsSetup = !!summary && (summary.classrooms === 0 || summary.students === 0);
+  const hasPending = !!summary && summary.pending_followups > 0;
+  const pendingTitle = summary
+    ? summary.pending_followups +
+      (summary.pending_followups === 1
+        ? ' acompanhamento em aberto'
+        : ' acompanhamentos em aberto')
+    : '';
+  const structureDetail = summary
+    ? summary.classrooms +
+      (summary.classrooms === 1 ? ' turma' : ' turmas') +
+      ' · ' +
+      summary.team_members +
+      (summary.team_members === 1 ? ' membro na equipe' : ' membros na equipe')
+    : '';
 
   return (
     <Page>
@@ -57,8 +72,8 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
         title={choosing ? 'Painel do gestor' : data.data?.school?.name || 'Instituição'}
         subtitle={
           choosing
-            ? 'Escolha uma escola para consultar indicadores e relatórios.'
-            : 'Resumo da instituição. Para editar turmas e equipe, use a aba Escolas.'
+            ? 'Escolha uma escola para acompanhar equipe, turmas e relatórios.'
+            : 'Visão geral da escola, equipe e relatórios.'
         }
         action={
           !choosing && hasMultipleSchools ? (
@@ -118,7 +133,7 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
       )}
       {!choosing && summary && (
         <>
-          <SectionTitle title="Indicadores gerais" detail="Contagens reais registradas na escola." />
+          <SectionTitle title="Indicadores da escola" detail="Contagens reais registradas." />
           <Metrics
             items={[
               { value: summary.classrooms, label: 'Turmas' },
@@ -127,30 +142,83 @@ export function ManagerHome({ navigation }: ScreenProps<'Home'>) {
               { value: summary.completed_tasks, label: 'Tarefas concluídas' },
             ]}
           />
-          <Action
-            icon={ChartColumn}
-            title="Acompanhar relatórios da escola"
-            onPress={() => goTo(navigation, 'Reports')}
-          />
-          {summary.pending_followups > 0 && (
+          <SectionTitle title="Próximo passo" />
+          <Card>
+            {needsSetup ? (
+              <>
+                <Copy heading>Organize turmas e equipe</Copy>
+                <Copy muted>
+                  Crie turmas, adicione professores e organize os estudantes da escola para
+                  acompanhar os resultados.
+                </Copy>
+                <Action
+                  icon={School}
+                  title="Gerenciar turmas e equipe"
+                  onPress={() => goTo(navigation, 'Schools')}
+                />
+              </>
+            ) : hasPending ? (
+              <>
+                <Copy heading>{pendingTitle}</Copy>
+                <Copy muted>
+                  Acompanhe os relatórios da escola ou revise os registros pendentes de professores
+                  e responsáveis.
+                </Copy>
+                <Action
+                  icon={ChartColumn}
+                  title="Ver relatórios da escola"
+                  onPress={() => goTo(navigation, 'Reports')}
+                />
+                <Action
+                  secondary
+                  icon={Users}
+                  title="Revisar acompanhamentos"
+                  onPress={() => goTo(navigation, 'Children')}
+                />
+              </>
+            ) : (
+              <>
+                <Copy heading>Acompanhe o progresso da escola</Copy>
+                <Copy muted>Consulte relatórios consolidados por turma e período.</Copy>
+                <Action
+                  icon={ChartColumn}
+                  title="Ver relatórios da escola"
+                  onPress={() => goTo(navigation, 'Reports')}
+                />
+              </>
+            )}
+          </Card>
+          <SectionTitle title="Gestão da escola" />
+          {needsSetup ? (
             <>
-              <SectionTitle title="Pontos de atenção" />
               <MenuRow
-                icon={Users}
-                title={
-                  summary.pending_followups +
-                  (summary.pending_followups === 1
-                    ? ' acompanhamento em aberto'
-                    : ' acompanhamentos em aberto')
-                }
-                detail="Registrados por professores e responsáveis"
-                onPress={() => goTo(navigation, 'Children')}
+                icon={ChartColumn}
+                title="Relatórios da escola"
+                detail="Resultados consolidados por turma e período"
+                onPress={() => goTo(navigation, 'Reports')}
               />
+              {hasPending && (
+                <MenuRow
+                  icon={Users}
+                  title={pendingTitle}
+                  detail="Registrados por professores e responsáveis"
+                  onPress={() => goTo(navigation, 'Children')}
+                />
+              )}
             </>
+          ) : (
+            <MenuRow
+              icon={School}
+              title="Turmas e equipe"
+              detail={structureDetail + ' · editar na aba Escolas'}
+              onPress={() => goTo(navigation, 'Schools')}
+            />
           )}
-          <Copy muted size="caption">
-            {data.data?.note}
-          </Copy>
+          {!!data.data?.note && (
+            <Copy muted size="caption">
+              {data.data.note}
+            </Copy>
+          )}
         </>
       )}
     </Page>

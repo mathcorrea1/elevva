@@ -1,6 +1,6 @@
 # Estabilização 1.0.6 — integração e validação
 
-Data: 14/12/2026. Apresentação: 16/12. **Validação automatizada/local concluída. Não publicado. APK novo em preparação.** O APK 1.0.5 é a versão anterior, na qual o usuário constatou problemas; não deve ser confundido com esta revisão.
+Data: 14/12/2026. **Atualização de publicação:** a revisão 1.0.6 foi publicada em API/web/Libras no Railway, com migration aditiva preservando as contagens existentes e 44 verificações HTTP remotas aprovadas. O APK 1.0.6 (7) terminou e foi obtido pelo usuário, que relatou novos problemas de UX. [Publicação](54-publicacao-106.md), [recibo do APK](evidencias/apk-expo-2026-12-14-106.json) e [nova rodada de UX](56-ux-percursos-apresentacao.md). As descrições de fila/pendência abaixo são o checkpoint histórico anterior à publicação; não são o estado atual. Testes web não comprovam comportamento no Xiaomi físico.
 
 ## Participação efetiva
 

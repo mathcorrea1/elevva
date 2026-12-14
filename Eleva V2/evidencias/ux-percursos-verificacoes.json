@@ -1,0 +1,37 @@
+{
+  "version": "1.0.7",
+  "android_version_code": 8,
+  "date_local": "2026-12-14",
+  "frontend": {
+    "numTotalTestSuites": 53,
+    "numPassedTestSuites": 53,
+    "numPassedTests": 148,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "exports": {
+    "web": "passed",
+    "android_js_hermes": "passed",
+    "endpoints": "EAS preview HTTPS"
+  },
+  "browser": {
+    "environment": "development SQLite + real local Better Auth",
+    "separate_contexts": [
+      "teacher",
+      "manager",
+      "learner"
+    ],
+    "viewport_widths": [
+      320,
+      390,
+      1366
+    ],
+    "max_text_dark_contrast": "verified on student follow-up and settings, no horizontal document overflow"
+  },
+  "physical_device_tested_by_codex": false,
+  "new_apk_requested": false,
+  "remote_seed_or_migration": false,
+  "new_provider_calls": 0
+}

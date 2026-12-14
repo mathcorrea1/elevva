@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "source": "818ba548c8fd4f981a7b890b9f5fa6446e1c2da5",
+  "environment": "Railway/Neon/Better Auth",
+  "checks": 44,
+  "measurements": [
+    {
+      "route": "/health/ready",
+      "milliseconds": 1054
+    },
+    {
+      "route": "/me",
+      "milliseconds": 1838
+    },
+    {
+      "route": "/me",
+      "milliseconds": 1652
+    },
+    {
+      "route": "/me",
+      "milliseconds": 1370
+    },
+    {
+      "route": "/me",
+      "milliseconds": 1367
+    },
+    {
+      "route": "/me",
+      "milliseconds": 1365
+    },
+    {
+      "route": "/me",
+      "milliseconds": 1894
+    },
+    {
+      "route": "/distribution/classrooms",
+      "milliseconds": 1518
+    },
+    {
+      "route": "/reports/overview",
+      "milliseconds": 5831
+    },
+    {
+      "route": "/classrooms/c330bdc9-527b-56fb-b3cd-f6fe03f8582e/report",
+      "milliseconds": 5110
+    },
+    {
+      "route": "/classrooms/c330bdc9-527b-56fb-b3cd-f6fe03f8582e/analyses",
+      "milliseconds": 1379
+    },
+    {
+      "route": "/students/a8bfd6b1-a0c6-5452-9c47-454edab57b06/investigation",
+      "milliseconds": 2605
+    },
+    {
+      "route": "/students/a8bfd6b1-a0c6-5452-9c47-454edab57b06/report-pdf",
+      "milliseconds": 2921
+    },
+    {
+      "route": "/classrooms/c330bdc9-527b-56fb-b3cd-f6fe03f8582e/report-pdf",
+      "milliseconds": 4520
+    },
+    {
+      "route": "/lessons",
+      "milliseconds": 1514
+    },
+    {
+      "route": "/lessons/68349530-632a-4438-9fd6-0079d62f41bc/usage",
+      "milliseconds": 2640
+    },
+    {
+      "route": "/institutional/overview",
+      "milliseconds": 1385
+    },
+    {
+      "route": "/institutional/overview",
+      "milliseconds": 1369
+    }
+  ],
+  "seed": false,
+  "content_or_student_writes": false,
+  "ai_provider_calls": 0,
+  "identity_sessions_created_and_ended": 6
+}

@@ -14,8 +14,9 @@ export const journeyTabs: Record<AdultJourney, { name: string; title?: string; s
     ],
     teacher: [
       { name: 'Inicio', title: 'Início', screen: 'Home' },
+      { name: 'Estudantes', title: 'Alunos', screen: 'Children' },
       { name: 'Aulas', screen: 'LessonLibrary' },
-      { name: 'Estudantes', screen: 'Children' },
+      { name: 'Trilhas', screen: 'Trails' },
       { name: 'Perfil', screen: 'Profile' },
     ],
     manager: [

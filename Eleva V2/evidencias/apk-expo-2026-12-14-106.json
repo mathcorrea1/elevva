@@ -1,0 +1,63 @@
+{
+  "build_id": "97b77e07-4fb8-4282-bdb7-8275b11fab7d",
+  "status": "FINISHED",
+  "source": "969f32f6b9a15a93fd1a232a0da015c8185241fd",
+  "download": "https://expo.dev/artifacts/eas/_lyFGKksEbIJ2QLifu7KZ1YD28RN5ShDVM7Lx9darSk.apk",
+  "artifact": {
+    "sha256": "3c199c45eda0e6d0cd220d7ffde9262359858ac5ed271b967cf4d9ba2b8800d6",
+    "size_bytes": 99089786,
+    "zip_crc_passed": true,
+    "v2_rsa_sha256_signature_and_content_digest_passed": true,
+    "verification_method": "Read-only Python/cryptography AOSP v2 diagnostic; Android apksigner/device not run",
+    "certificates": [
+      {
+        "subject": "CN=,OU=,O=,L=,ST=,C=",
+        "sha256": "0c50351c8791dfbbc1f3ca861efcdd0e62211917eaa3b91eb527a30d0f003a31"
+      }
+    ],
+    "native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "hermes_bundle_present": true,
+    "public_api_url_in_bundle": true,
+    "public_auth_url_in_bundle": true,
+    "private_file_entries": [],
+    "installed_on_device": false,
+    "native_acceptance_completed": false,
+    "package": "com.elevva",
+    "version_name": "1.0.6",
+    "version_code": 7,
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "debuggable": false,
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.VIBRATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT",
+      "com.elevva.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "signer_matches_previous": true,
+    "known_private_values_scan": {
+      "checked": 25,
+      "matching_entries": [],
+      "scope": "APK uncompressed entries, known configured secrets and synthetic passwords; not universal security audit"
+    },
+    "public_https_endpoints_checked": true,
+    "launcher_resource": "res/sK.webp",
+    "launcher_pixels_match_native_asset": true
+  },
+  "local_file": "APK/Elevva-1.0.6-apresentacao.apk",
+  "physical_device_tested": false,
+  "production_backend_requires_deploy": true,
+  "inspection": "Read-only AOSP v2 structure/content digest/certificate checks, ZIP and manifest; not Android apksigner or device execution"
+}

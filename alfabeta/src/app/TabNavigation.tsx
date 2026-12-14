@@ -194,6 +194,7 @@ export function TabNavigation({
               {...decorativeProps}
             />
             <Text
+              numberOfLines={1}
               style={{
                 fontFamily: selected ? tokens.fontSemibold : tokens.fontMedium,
                 fontSize: (sidebar ? 14 : 12) * preferences.font_scale,

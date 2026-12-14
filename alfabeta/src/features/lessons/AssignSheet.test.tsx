@@ -183,7 +183,9 @@ test('enforces the 100-student UI limit with explicit prevention and message', a
   fireEvent.press(view.getByRole('tab', { name: 'Estudantes avulsos' }));
 
   for (let i = 1; i <= MAX_STUDENTS; i++) {
-    fireEvent.press(view.getByRole('button', { name: `Estudante ${i}` }));
+    // Press through the visible text; resolving the entire accessible tree 100 times is costly.
+    // fireEvent bubbles to the same Pressable, retaining every real selection/state update.
+    fireEvent.press(view.getByText(`Estudante ${i}`, { exact: true }));
   }
   expect(view.getByText(/100\/100 estudantes específicos/)).toBeTruthy();
 
@@ -197,4 +199,6 @@ test('enforces the 100-student UI limit with explicit prevention and message', a
   await waitFor(() => expect(mockRun).toHaveBeenCalledTimes(1));
   expect(mockRun.mock.calls[0][1].student_ids).toHaveLength(MAX_STUDENTS);
   expect(mockRun.mock.calls[0][1].classroom_ids).toEqual([]);
-});
+  // This integration scenario performs 101 complete RN interactions; it is not a latency test.
+  // Keep every limit assertion and give only this high-volume scenario a Windows CI budget.
+}, 20000);

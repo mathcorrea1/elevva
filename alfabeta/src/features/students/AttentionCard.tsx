@@ -7,7 +7,7 @@ export function AttentionCard({ studentId }: { studentId: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const save = useCommand();
-  const resource = useResource<Flag[]>('/students/' + studentId + '/attention');
+  const resource = useResource<Flag[]>(open ? '/students/' + studentId + '/attention' : null);
   return (
     <Card>
       <Action

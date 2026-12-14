@@ -5,9 +5,9 @@ import { HeaderBackButton } from '@react-navigation/elements';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookOpen, Route, Settings, LogOut } from 'lucide-react-native';
+import { BookOpen, Route, Settings, LogOut, Play } from 'lucide-react-native';
 import { Page, Card, Copy, Action } from '@/shared/ui';
-import { Badge, Mascot, MenuRow } from '@/shared/ui/learning';
+import { Badge, Mascot, MenuRow, SectionTitle } from '@/shared/ui/learning';
 import { ScreenTitle } from '@/shared/ui/presentation';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { useResource } from '@/shared/data/hooks';
@@ -22,6 +22,7 @@ import { AssignedScreen } from '@/features/lessons/AssignedScreen';
 import { ExecuteScreen } from '@/features/activities/ExecuteScreen';
 import { TabNavigation } from '@/app/TabNavigation';
 import { AndroidHeader } from '@/app/AndroidHeader';
+import { goTo } from '@/app/go';
 import { Sheet } from '@/shared/ui/Sheet';
 import type { Routes, ScreenProps } from '@/app/routes';
 import type { Assignment } from '@/shared/contracts';
@@ -45,20 +46,39 @@ function LearnerHome({ navigation }: ScreenProps<'Home'>) {
   const { student } = useLearner();
   const data = useResource<Home>('/home');
   const next = data.data?.next_task;
+  const completed = data.data?.completed_tasks ?? 0;
+  const total = data.data?.total_tasks ?? 0;
+  const allCompleted = total > 0 && completed >= total && !data.data?.assessment_required;
+  const progressText =
+    total > 0
+      ? completed +
+        ' de ' +
+        total +
+        (total === 1 ? ' atividade concluída' : ' atividades concluídas')
+      : completed + (completed === 1 ? ' atividade concluída' : ' atividades concluídas');
+  const idleMessage = data.data?.assessment_required
+    ? 'Seu professor ou responsável vai preparar o ponto de partida. Peça ajuda a ele.'
+    : 'Quando seu professor ou responsável enviar uma aula, ela aparece aqui.';
   return (
     <Page>
-      <ScreenTitle title={'Oi, ' + student.name + '!'} subtitle="Uma descoberta de cada vez." />
+      <ScreenTitle
+        title={'Oi, ' + student.name + '!'}
+        subtitle={next ? 'Sua próxima aula está pronta.' : 'Uma descoberta de cada vez.'}
+      />
       <LoadState resource={data} />
       {data.data && (
         <>
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <Mascot size={84} />
-              <View style={{ flex: 1 }}>
+              <Mascot size={76} />
+              <View style={{ flex: 1, gap: 6 }}>
+                {next?.state === 'in_progress' && <Badge text="Em andamento" />}
                 <Copy heading>
                   {next
-                    ? 'Vamos continuar?'
-                    : data.data.total_tasks
+                    ? next.state === 'in_progress'
+                      ? 'Continue sua aula'
+                      : 'Sua próxima aula'
+                    : allCompleted
                       ? 'Você fez novas descobertas!'
                       : 'Seu caminho está começando.'}
                 </Copy>
@@ -69,7 +89,7 @@ function LearnerHome({ navigation }: ScreenProps<'Home'>) {
                 <Copy>{next.title}</Copy>
                 <Reading text={'Vamos aprender? ' + next.title} />
                 <Action
-                  icon={BookOpen}
+                  icon={Play}
                   title={
                     next.state === 'in_progress' ? 'Continuar minha aula' : 'Começar minha aula'
                   }
@@ -80,37 +100,38 @@ function LearnerHome({ navigation }: ScreenProps<'Home'>) {
                   }
                 />
               </>
+            ) : allCompleted ? (
+              <>
+                <Copy muted>
+                  Todas as aulas prontas foram concluídas. Você pode explorar suas trilhas ou rever
+                  suas aulas.
+                </Copy>
+                <Reading text="Você fez novas descobertas! Pode explorar suas trilhas novamente." />
+                <Action
+                  icon={Route}
+                  title="Explorar minhas trilhas"
+                  onPress={() => goTo(navigation, 'Trails')}
+                />
+              </>
             ) : (
-              <Copy muted>
-                {data.data.assessment_required
-                  ? 'Seu professor ou responsável vai preparar o ponto de partida. Peça ajuda a ele.'
-                  : data.data.total_tasks
-                    ? 'Você pode explorar suas trilhas novamente.'
-                    : 'Peça ao seu professor ou responsável uma aula para explorar.'}
-              </Copy>
+              <>
+                <Copy muted>{idleMessage}</Copy>
+                <Reading text={idleMessage} />
+              </>
             )}
           </Card>
-          <Badge
-            text={
-              data.data.completed_tasks +
-              (data.data.completed_tasks === 1 ? ' atividade concluída' : ' atividades concluídas')
-            }
-          />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Badge text={progressText} />
+            {data.data.achievements.map((a) => (
+              <Badge key={a.id} text={a.title} warm />
+            ))}
+          </View>
           <MenuRow
             icon={BookOpen}
-            title="Minhas aulas"
-            detail="Aulas preparadas para você"
+            title="Todas as minhas aulas"
+            detail="Aulas prontas e já concluídas"
             onPress={() => navigation.navigate('AssignedLessons', { student })}
           />
-          <MenuRow
-            icon={Route}
-            title="Minhas trilhas"
-            detail="Cada aula é um novo passo"
-            onPress={() => navigation.navigate('Trails')}
-          />
-          {data.data.achievements.map((a) => (
-            <Badge key={a.id} text={a.title} />
-          ))}
         </>
       )}
     </Page>
@@ -128,18 +149,28 @@ function LearnerTrails({ navigation }: ScreenProps<'Trails'>) {
           key={path.id}
           icon={Route}
           title={path.title}
-          detail={path.completed_lessons + ' de ' + path.total_lessons + ' aulas concluídas'}
+          detail={
+            path.total_lessons > 0 && path.completed_lessons >= path.total_lessons
+              ? path.completed_lessons + ' de ' + path.total_lessons + ' aulas · rever trilha'
+              : path.completed_lessons + ' de ' + path.total_lessons + ' aulas · continuar'
+          }
           onPress={() => navigation.navigate('TrailMap', { student, enrollmentId: path.id })}
         />
       ))}
       {paths.data?.length === 0 && (
         <Card>
-          <Mascot size={100} />
+          <Mascot size={92} />
           <Copy heading>Uma nova trilha vem aí.</Copy>
-          <Copy>
+          <Copy muted>
             Seu professor ou responsável pode preparar seu próximo caminho. As aulas disponíveis
             também aparecem em Aprender.
           </Copy>
+          <Action
+            secondary
+            icon={BookOpen}
+            title="Ver minhas aulas"
+            onPress={() => navigation.navigate('AssignedLessons', { student })}
+          />
         </Card>
       )}
     </Page>
@@ -153,7 +184,7 @@ function LearnerProfile({ navigation, exit }: ScreenProps<'Profile'> & { exit: (
   const [confirm, setConfirm] = useState(false);
   return (
     <Page>
-      <ScreenTitle title="Perfil" />
+      <ScreenTitle title="Meu espaço" subtitle="Suas preferências e ajuda." />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Mascot size={72} />
@@ -163,10 +194,11 @@ function LearnerProfile({ navigation, exit }: ScreenProps<'Profile'> & { exit: (
           </View>
         </View>
       </Card>
+      <SectionTitle title="Preferências e ajuda" />
       <MenuRow
         icon={Settings}
         title="Configurações"
-        detail="Texto, cores, áudio e Libras"
+        detail="Texto, cores, leitura em voz alta e Libras"
         onPress={() => navigation.navigate('Settings')}
       />
       <MenuRow

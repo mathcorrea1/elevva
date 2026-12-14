@@ -21,7 +21,7 @@ import type { ScreenProps as Props } from '@/app/routes';
 import { LoadState, SaveState } from '@/shared/ui/ResourceState';
 import { Sheet } from '@/shared/ui/Sheet';
 import { Badge, MenuRow, SegmentedTabs } from '@/shared/ui/learning';
-import { ScreenTitle, ShortcutGrid, Metrics } from '@/shared/ui/presentation';
+import { ScreenTitle, Metrics } from '@/shared/ui/presentation';
 import { LearnerAccessCard } from '@/features/learners/AccessCard';
 
 type Grant = {
@@ -32,19 +32,24 @@ type Grant = {
   active: boolean;
   can_view_care: boolean;
 };
+/** Adults arrive to follow up, so records come first; supervised activity is one tap away. */
 export function StudentScreen({ route, navigation }: Props<'Student'>) {
   const initial = route.params.student;
   const resource = useResource<Student>('/students/' + initial.id);
-  const report = useResource<Report>('/students/' + initial.id + '/report');
-  const [tab, setTab] = useState('learn');
+  const [tab, setTab] = useState('records');
+  // The report is only requested while the tab that shows it is open.
+  const report = useResource<Report>(
+    tab === 'records' ? '/students/' + initial.id + '/report' : null,
+  );
   const [edit, setEdit] = useState(false);
   const student = resource.data;
+  const needsAssessment = student?.next_step === 'assessment';
   return (
     <Page>
       <LoadState resource={resource} />
       {!!student && (
         <>
-          <ScreenTitle title={student.name} subtitle="Cada descoberta tem o seu tempo." />
+          <ScreenTitle title={student.name} />
           <Badge
             text={
               student.confirmed_level
@@ -52,75 +57,27 @@ export function StudentScreen({ route, navigation }: Props<'Student'>) {
                 : 'Ponto de partida em construção'
             }
           />
+          {needsAssessment && (
+            <Card>
+              <Copy heading>Próximo passo</Copy>
+              <Copy muted>Registre uma observação inicial antes de começar as atividades.</Copy>
+              <Action
+                title="Registrar avaliação inicial"
+                onPress={() => navigation.navigate('Assessment', { student })}
+              />
+            </Card>
+          )}
           <SegmentedTabs
-            label="Seções do estudante"
+            label="Seções do acompanhamento"
             value={tab}
             onChange={setTab}
             options={[
-              { value: 'learn', label: 'Aprender' },
-              { value: 'follow', label: 'Acompanhar' },
-              { value: 'profile', label: 'Perfil' },
+              { value: 'records', label: 'Registros' },
+              { value: 'activities', label: 'Atividades' },
+              { value: 'profile', label: 'Cadastro' },
             ]}
           />
-          {tab === 'learn' && (
-            <>
-              <Card>
-                <Copy heading>
-                  {student.next_step === 'assessment'
-                    ? 'Vamos conhecer o ponto de partida?'
-                    : 'Qual será a próxima descoberta?'}
-                </Copy>
-                <Copy muted>
-                  {student.next_step === 'assessment'
-                    ? 'Registre uma observação inicial antes de começar as atividades.'
-                    : 'Abra a jornada para escolher uma trilha e continuar.'}
-                </Copy>
-                <Action
-                  title={
-                    student.next_step === 'assessment'
-                      ? 'Registrar avaliação inicial'
-                      : 'Continuar jornada'
-                  }
-                  onPress={() =>
-                    navigation.navigate(
-                      student.next_step === 'assessment' ? 'Assessment' : 'Trail',
-                      { student },
-                    )
-                  }
-                />
-              </Card>
-              <LearnerAccessCard student={student} />
-              <ShortcutGrid
-                items={[
-                  {
-                    icon: BookOpen,
-                    title: 'Aulas',
-                    detail: 'Conteúdo e atividades do professor',
-                    onPress: () => navigation.navigate('AssignedLessons', { student }),
-                  },
-                  {
-                    icon: Route,
-                    title: 'Trilhas',
-                    detail: 'Um caminho por descoberta',
-                    onPress: () => navigation.navigate('Trail', { student }),
-                  },
-                  {
-                    icon: ClipboardList,
-                    title: 'Avaliação',
-                    detail: 'Registrar evidências iniciais',
-                    onPress: () => navigation.navigate('Assessment', { student }),
-                  },
-                  {
-                    icon: MessageSquare,
-                    title: 'Observação',
-                    detail: 'O que o adulto acompanhou',
-                    onPress: () => navigation.navigate('Observation', { student }),
-                  },
-                ]}
-              />
-            </>
-          )}
-          {tab === 'follow' && (
+          {tab === 'records' && (
             <>
               <LoadState resource={report} />
               {!!report.data && (
@@ -132,22 +89,32 @@ export function StudentScreen({ route, navigation }: Props<'Student'>) {
                   ]}
                 />
               )}
-              <ShortcutGrid
-                items={[
-                  {
-                    icon: FileText,
-                    title: 'Relatório',
-                    detail: 'Resultados e evidências',
-                    onPress: () => navigation.navigate('Report', { student }),
-                  },
-                  {
-                    icon: History,
-                    title: 'Histórico',
-                    detail: 'Cada registro, com sua origem',
-                    onPress: () => navigation.navigate('History', { student }),
-                  },
-                ]}
+              <MenuRow
+                icon={FileText}
+                title="Relatório"
+                detail="Resultados e evidências"
+                onPress={() => navigation.navigate('Report', { student })}
               />
+              <MenuRow
+                icon={History}
+                title="Histórico"
+                detail="Cada registro, com sua origem"
+                onPress={() => navigation.navigate('History', { student })}
+              />
+              <MenuRow
+                icon={MessageSquare}
+                title="Registrar observação"
+                detail="O que o adulto acompanhou"
+                onPress={() => navigation.navigate('Observation', { student })}
+              />
+              {!needsAssessment && (
+                <MenuRow
+                  icon={ClipboardList}
+                  title="Avaliação"
+                  detail="Registrar novas evidências"
+                  onPress={() => navigation.navigate('Assessment', { student })}
+                />
+              )}
               <MenuRow
                 icon={BookOpen}
                 title="Orientações do professor"
@@ -163,12 +130,30 @@ export function StudentScreen({ route, navigation }: Props<'Student'>) {
               <AttentionCard studentId={student.id} />
             </>
           )}
+          {tab === 'activities' && (
+            <>
+              <Copy muted>Atividades feitas com a supervisão de um adulto.</Copy>
+              <MenuRow
+                icon={Route}
+                title="Trilhas"
+                detail="Escolher ou continuar um caminho"
+                onPress={() => navigation.navigate('Trail', { student })}
+              />
+              <MenuRow
+                icon={BookOpen}
+                title="Aulas"
+                detail="Conteúdo e atividades do professor"
+                onPress={() => navigation.navigate('AssignedLessons', { student })}
+              />
+              <LearnerAccessCard student={student} />
+            </>
+          )}
           {tab === 'profile' && (
             <>
               <MenuRow
                 icon={HeartHandshake}
                 title="Comunicação e apoios"
-                detail="Adaptações e preferências do estudante"
+                detail="Adaptações e preferências"
                 onPress={() => navigation.navigate('Care', { student })}
               />
               {student.role === 'owner' ? (

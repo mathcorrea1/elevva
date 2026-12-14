@@ -1,5 +1,7 @@
 # Matriz de rastreabilidade
 
+**Percursos após o APK 1.0.6:** [rodada 56](56-ux-percursos-apresentacao.md), [docente/acompanhamento 57](57-ux-docente-acompanhamento.md) e [gestor/estudante/perfil 58](58-ux-gestor-estudante.md). Reorganização de apresentação, mantendo contratos, persistência e permissões. RF009 continua em Orientações, UC011 em Cadastro/Adultos autorizados e vínculo por código; avaliação, autoria, distribuição, histórico e relatórios permanecem acessíveis. Não muda prioridade acadêmica nem equivale a aceite em aparelho.
+
 **Nova rodada de estabilização (14/12):** requisitos afetados, origens e evidências reais estão no [adendo 53](53-validacao-estabilizacao-20261214.md#requisitos-preservados-e-origem). Não altera prioridades originais nem converte provas locais em aceite físico/produção.
 
 **14/12/2026:** [adendo do fechamento integrado](49-fechamento-integrado-20261214.md#relação-com-o-tcc) registra os requisitos afetados nesta rodada, sem mudar IDs/prioridades. Os quadros abaixo são a auditoria histórica inicial; as situações atuais devem ser lidas nos adendos citados, distinguindo código, teste e integração real.

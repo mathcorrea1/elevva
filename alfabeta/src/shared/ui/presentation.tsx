@@ -120,9 +120,12 @@ export function ShortcutGrid({ items, columns = 2 }: { items: Shortcut[]; column
 export function Metrics({ items }: { items: { label: string; value: number | string }[] }) {
   const { colors, preferences } = useTheme();
   const { width, fontScale } = useWindowDimensions();
-  // Equal cells: four indicators never become "3 + 1", and a label wraps only at word breaks.
+  // Three short indicators fit one row on a phone; larger text still gets room to reflow.
+  // Four indicators retain a balanced 2 × 2 grid on phones.
   const columns =
-    items.length <= 2 || (width >= 700 && fontScale * preferences.font_scale <= 1.3)
+    items.length <= 2 ||
+    (items.length === 3 && width >= 360 && fontScale * preferences.font_scale <= 1.15) ||
+    (width >= 700 && fontScale * preferences.font_scale <= 1.3)
       ? items.length
       : 2;
   return (
@@ -146,7 +149,7 @@ export function Metrics({ items }: { items: { label: string; value: number | str
             flexBasis: `${100 / columns}%`,
             flexGrow: 1,
             minWidth: 0,
-            padding: 16,
+            padding: columns === 3 && width < 700 ? 12 : 16,
             gap: 3,
           }}
         >

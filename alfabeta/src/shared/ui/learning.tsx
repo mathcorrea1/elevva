@@ -249,9 +249,8 @@ export function Pills({
 
 /**
  * Clean single-row tab strip for 2-4 primary sections (e.g. Reports, Settings, Library origin).
- * Equal width for 2-3 short tabs on normal font scales; proportional single-row fit for 4 short
- * tabs on width >= 360 and default font scale (so words like "Recebidas" never wrap or clip);
- * switches to horizontal scroll automatically on 320px screens, enlarged text, or 5+ tabs.
+ * Proportional label widths keep words whole. Measured container width (including nested cards)
+ * selects horizontal scrolling for narrow strips, enlarged text, long labels or 5+ sections.
  */
 export function SegmentedTabs({
   options,
@@ -267,11 +266,14 @@ export function SegmentedTabs({
   const { colors, preferences } = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState<string | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number | null>(null);
   const effectiveScale = preferences.font_scale * fontScale;
+  // The strip is inside cards/pages, so window width alone overestimates its usable space.
+  const availableWidth = containerWidth ?? Math.max(0, width - 40);
   const totalChars = options.reduce((sum, o) => sum + o.label.length, 0);
   const compactFour =
     options.length === 4 &&
-    width >= 360 &&
+    availableWidth >= 310 &&
     effectiveScale <= 1.15 &&
     totalChars <= 34 &&
     options.every((o) => o.label.length <= 11);
@@ -279,7 +281,7 @@ export function SegmentedTabs({
     options.length > 4 ||
     (options.length === 4 && !compactFour) ||
     effectiveScale > 1.25 ||
-    width < 340 ||
+    availableWidth < 270 ||
     options.some((o) => o.label.length > 13);
   const tabs = options.map((option) => {
     const selected = option.value === value;
@@ -294,10 +296,13 @@ export function SegmentedTabs({
         onFocus={() => setFocused(option.value)}
         onBlur={() => setFocused(null)}
         style={({ pressed }) => ({
-          flex: scrollable || compactFour ? undefined : 1,
-          flexGrow: compactFour ? 1 : undefined,
+          // Allocate space by label length. Equal thirds split “Acompanhar” on Android.
+          flexBasis: scrollable ? undefined : 0,
+          flexGrow: scrollable ? undefined : option.label.length + 3,
+          flexShrink: scrollable ? 0 : 1,
+          minWidth: scrollable ? Math.ceil(option.label.length * 13 * effectiveScale * 0.7 + 36) : 0,
           minHeight: 46,
-          paddingHorizontal: scrollable ? 16 : compactFour ? (width < 380 ? 5 : 8) : 10,
+          paddingHorizontal: scrollable ? 16 : compactFour ? 5 : 6,
           paddingVertical: 10,
           borderRadius: 12,
           backgroundColor: selected
@@ -317,7 +322,7 @@ export function SegmentedTabs({
         })}
       >
         <Text
-          numberOfLines={scrollable || compactFour ? 1 : undefined}
+          numberOfLines={1}
           style={{
             fontFamily: tokens.fontSemibold,
             color: selected ? colors.onPrimary : colors.text,
@@ -340,7 +345,12 @@ export function SegmentedTabs({
   };
   if (scrollable) {
     return (
-      <View accessibilityRole="tablist" accessibilityLabel={label} style={containerStyle}>
+      <View
+        accessibilityRole="tablist"
+        accessibilityLabel={label}
+        onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+        style={containerStyle}
+      >
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -356,7 +366,8 @@ export function SegmentedTabs({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[containerStyle, { flexDirection: 'row', gap: compactFour && width < 380 ? 2 : 4 }]}
+      onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+      style={[containerStyle, { flexDirection: 'row', gap: compactFour ? 2 : 4 }]}
     >
       {tabs}
     </View>

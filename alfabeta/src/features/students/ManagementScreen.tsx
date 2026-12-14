@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { goTo } from '@/app/go';
 import { ContextPicker } from '@/features/workspace/ContextPicker';
 import { View, Pressable, FlatList } from 'react-native';
-import { Plus, MoreHorizontal, School } from 'lucide-react-native';
+import { Plus, MoreHorizontal } from 'lucide-react-native';
 import { Copy, Action, Card, Field, Notice } from '@/shared/ui';
-import { Eyebrow } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { IconAction } from '@/shared/ui/IconAction';
 import { Skeleton } from '@/shared/ui/Skeleton';
@@ -12,6 +11,7 @@ import { useTheme } from '@/shared/theme/ThemeProvider';
 import { useCommand, useResource } from '@/shared/data/hooks';
 import { usePaged, useDebounced } from '@/shared/data/paged';
 import { SaveState } from '@/shared/ui/ResourceState';
+import { plural } from '@/shared/ui/plural';
 import { useWorkspace } from '@/app/Workspace';
 import { parseDisplayDate, displayDate, dateInput } from '@/shared/dates';
 import { FilterChoice, FilterChoices } from '@/shared/ui/FilterChoices';
@@ -89,6 +89,12 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
   const { colors } = useTheme();
   const { profession, journey, update, value: context } = useWorkspace();
   const save = useCommand();
+  // The teacher's tab is called "Alunos"; family and manager profiles keep "estudante".
+  const teacherView = journey === 'teacher';
+  const one = teacherView ? 'aluno' : 'estudante';
+  const many = teacherView ? 'alunos' : 'estudantes';
+  const filtered =
+    (journey === 'teacher' || journey === 'manager') && !!(context.schoolId || context.classroomId);
   const [search, setSearch] = useState('');
   const query = useDebounced(search);
   const data = usePaged<Student>(
@@ -152,7 +158,6 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
         // An element (not a component) keeps the search field mounted, so it never loses focus.
         ListHeaderComponent={
           <View style={{ paddingTop: 20, gap: 14, marginBottom: 4 }}>
-            <Eyebrow>QUEM VOCÊ ACOMPANHA</Eyebrow>
             <View
               style={{
                 flexDirection: 'row',
@@ -163,19 +168,11 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
               }}
             >
               <Copy heading headingLevel={1} size="display">
-                Estudantes
+                {teacherView ? 'Alunos' : 'Estudantes'}
               </Copy>
-              {profession === 'teacher' && (
-                <IconAction
-                  label="Escolas e turmas"
-                  icon={School}
-                  onPress={() => goTo(navigation, 'Schools')}
-                />
-              )}
               <Action
                 icon={Plus}
-                title="Adicionar"
-                accessibilityLabel="Adicionar estudante"
+                title={'Adicionar ' + one}
                 onPress={() => {
                   setStep(0);
                   setRegistrationRoom(context.classroomId);
@@ -185,7 +182,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
               />
             </View>
             <Field
-              label="Buscar estudante pelo nome"
+              label={'Buscar ' + one + ' pelo nome'}
               value={search}
               onChangeText={setSearch}
               maxLength={120}
@@ -201,14 +198,24 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
               }}
             >
               <Copy muted size="caption">
-                {data.total} estudantes · {data.items.length} exibidos
+                {plural(data.total, one, many)}
+                {data.items.length < data.total ? ` · ${data.items.length} na tela` : ''}
               </Copy>
               <Action
                 secondary
                 quiet
-                title="Vincular estudante por código"
+                title="Vincular por código"
+                accessibilityLabel={'Vincular ' + one + ' por código'}
                 onPress={() => setAccepting(true)}
               />
+              {profession === 'teacher' && (
+                <Action
+                  secondary
+                  quiet
+                  title="Escolas e turmas"
+                  onPress={() => goTo(navigation, 'Schools')}
+                />
+              )}
             </View>
           </View>
         }
@@ -240,11 +247,19 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
             <Skeleton />
           ) : (
             <Card>
-              <Copy heading>{search ? 'Nenhum resultado' : 'Sua primeira jornada'}</Copy>
+              <Copy heading>
+                {search
+                  ? 'Nenhum resultado'
+                  : filtered
+                    ? `Nenhum ${one} neste filtro`
+                    : 'Sua primeira jornada'}
+              </Copy>
               <Copy muted>
                 {search
                   ? 'Experimente outro nome.'
-                  : 'Adicione um estudante ou aceite um convite para começar.'}
+                  : filtered
+                    ? `Remova o filtro para ver todos ou adicione um ${one}.`
+                    : `Adicione um ${one} ou vincule por código para começar.`}
               </Copy>
             </Card>
           )
@@ -261,7 +276,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
             {data.next !== null && (
               <Action
                 secondary
-                title="Carregar mais estudantes"
+                title={'Carregar mais ' + many}
                 disabled={data.loading}
                 onPress={() => void data.more()}
               />
@@ -273,16 +288,16 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
         visible={adding}
         title={
           choosingRoom
-            ? 'Escolher turma do estudante'
+            ? 'Escolher turma do ' + one
             : step
               ? 'Apoios e informações opcionais'
-              : 'Adicionar estudante'
+              : 'Adicionar ' + one
         }
         close={() => setAdding(false)}
         footer={
           !choosingRoom ? (
             <Action
-              title={save.busy ? 'Salvando estudante…' : 'Salvar estudante'}
+              title={save.busy ? `Salvando ${one}…` : 'Salvar ' + one}
               disabled={!valid || save.busy}
               onPress={() =>
                 void save.run<Student>(
@@ -309,8 +324,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
       >
         {profession === 'teacher' && !!context.classroomId && (
           <Copy muted>
-            O estudante será cadastrado e matriculado na turma selecionada. Sua conta será gestora
-            deste cadastro.
+            O cadastro já entra na turma selecionada. Sua conta será gestora deste cadastro.
           </Copy>
         )}
         {choosingRoom ? (
@@ -337,7 +351,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
             <Copy muted>
               Comece pelos dados básicos. Adaptações são acessíveis sem informar diagnóstico.
             </Copy>
-            <Field label="Nome do estudante" value={name} onChangeText={setName} maxLength={60} />
+            <Field label={'Nome do ' + one} value={name} onChangeText={setName} maxLength={60} />
             <Field
               label="Nascimento (opcional, DD/MM/AAAA)"
               value={displayDate(birth)}
@@ -351,7 +365,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
             {needsRoom && (
               <>
                 <FilterChoice
-                  label="Turma do estudante"
+                  label={'Turma do ' + one}
                   value={
                     rooms.data?.find((room) => room.id === registrationRoom)?.name ||
                     'Escolher turma na escola selecionada'
@@ -378,7 +392,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
       </Sheet>
       <Sheet
         visible={!!selected}
-        title={selected?.name || 'Estudante'}
+        title={selected?.name || (teacherView ? 'Aluno' : 'Estudante')}
         close={() => setSelected(null)}
       >
         {selected && (
@@ -435,12 +449,12 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
       </Sheet>
       <Sheet
         visible={accepting}
-        title="Vincular estudante por código"
+        title={'Vincular ' + one + ' por código'}
         close={() => setAccepting(false)}
       >
         <Copy muted>
-          Informe o código de vínculo gerado pelo responsável ou gestor do cadastro do estudante.
-          Aulas compartilhadas entre professores são aceitas em Aulas → Recebidas.
+          Informe o código de vínculo gerado pelo responsável ou gestor do cadastro. Aulas
+          compartilhadas entre professores são aceitas em Aulas → Recebidas.
         </Copy>
         <Field
           label="Código do convite de vínculo"
