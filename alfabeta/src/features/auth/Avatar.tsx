@@ -27,7 +27,7 @@ export function Avatar({
     >
       <Image
         source={{ uri }}
-        accessible={false}
+        aria-hidden
         accessibilityIgnoresInvertColors
         style={{ width: size, height: size }}
       />

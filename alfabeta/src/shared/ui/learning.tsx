@@ -11,7 +11,8 @@ export function Mascot({ size = 150, label }: { size?: number; label?: string })
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       source={require('../../assets/mascot/lumi-welcome-v1.png')}
       resizeMode="contain"
-      accessible={!!label}
+      accessible={label ? true : undefined}
+      aria-hidden={label ? undefined : true}
       accessibilityLabel={label}
       style={{ width: size, height: size * 1.1, maxWidth: '100%' }}
     />

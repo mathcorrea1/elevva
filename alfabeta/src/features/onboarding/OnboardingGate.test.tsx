@@ -11,7 +11,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual('react-native').View,
 }));
-test('onboarding completion persists; replay keeps the application mounted', async () => {
+test('first access goes straight to the app; replay shows the tour without unmounting it', async () => {
   const view = render(
     <ThemeProvider>
       <EntryIntentProvider>
@@ -24,6 +24,9 @@ test('onboarding completion persists; replay keeps the application mounted', asy
   await act(async () => {
     await Promise.resolve();
   });
+  expect(view.getByText('Área da conta')).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Continuar →' })).toBeNull();
+  act(() => replayOnboarding());
   expect(view.queryByText('Área da conta')).toBeNull();
   fireEvent.press(view.getByRole('button', { name: 'Continuar →' }));
   fireEvent.press(view.getByRole('button', { name: 'Continuar →' }));

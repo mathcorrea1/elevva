@@ -92,7 +92,12 @@ export function ProfileCard({
         />
       )}
       {!!pickError && <Notice error text={pickError} />}
-      {!!photo.error && <Notice error text={photo.error} />}
+      {!!photo.error && (
+        <Notice
+          error
+          text="Não foi possível salvar a foto. Escolha uma imagem PNG, JPG ou WebP de até 2 MB e tente de novo."
+        />
+      )}
       <Field label="Nome" value={name} onChangeText={setName} maxLength={100} />
       <Action
         title={save.busy ? 'Salvando…' : 'Salvar'}

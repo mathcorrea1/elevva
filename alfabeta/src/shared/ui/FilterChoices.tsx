@@ -151,7 +151,7 @@ function OptionRow({
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
       style={({ pressed }) => ({
-        minHeight: 54,
+        minHeight: 52,
         padding: 12,
         gap: 12,
         borderRadius: 12,

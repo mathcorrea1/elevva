@@ -80,7 +80,7 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
           },
           {
             title: 'Relatórios',
-            detail: 'Registros que fazem sentido',
+            detail: 'Resumo e evidências',
             icon: FileChartColumn,
             onPress: () => goTo(navigation, 'Reports'),
           },
@@ -115,11 +115,11 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
       ))}
       {data.data?.students.length === 0 && (
         <Card>
-          <Copy heading>{value.classroomId ? 'Sua turma começa aqui' : 'Escolha um contexto'}</Copy>
+          <Copy heading>{value.classroomId ? 'Sua turma começa aqui' : 'Escolha uma turma'}</Copy>
           <Copy muted>
             {value.classroomId
               ? 'Adicione um estudante ou aceite um vínculo para acompanhar.'
-              : 'Selecione a escola e a turma para consultar os registros. Seus estudantes também estão na aba Estudantes.'}
+              : 'Selecione a escola e a turma para ver os estudantes. Todos eles também estão na aba Estudantes.'}
           </Copy>
           <Action
             secondary
@@ -150,12 +150,6 @@ export function TeacherHome({ navigation }: ScreenProps<'Home'>) {
         title="Explorar trilhas"
         detail="Percursos prontos para organizar as aulas"
         onPress={() => goTo(navigation, 'Trails')}
-      />
-      <MenuRow
-        icon={Sparkles}
-        title="Recursos de IA"
-        detail="Opcionais, sempre com revisão do professor"
-        onPress={() => navigation.navigate('AIHub')}
       />
     </Page>
   );

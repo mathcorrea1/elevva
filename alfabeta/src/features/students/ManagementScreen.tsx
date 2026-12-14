@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { goTo } from '@/app/go';
+import { ContextPicker } from '@/features/workspace/ContextPicker';
 import { View, Pressable, FlatList } from 'react-native';
 import { Plus, MoreHorizontal, School } from 'lucide-react-native';
 import { Copy, Action, Card, Field, Notice } from '@/shared/ui';
@@ -152,14 +153,6 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
         ListHeaderComponent={
           <View style={{ paddingTop: 20, gap: 14, marginBottom: 4 }}>
             <Eyebrow>QUEM VOCÊ ACOMPANHA</Eyebrow>
-            {profession === 'teacher' && !!(context.schoolId || context.classroomId) && (
-              <Action
-                secondary
-                quiet
-                title="Mostrar estudantes de todos os meus vínculos"
-                onPress={() => update({ schoolId: '', classroomId: '', studentId: '' })}
-              />
-            )}
             <View
               style={{
                 flexDirection: 'row',
@@ -197,6 +190,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
               onChangeText={setSearch}
               maxLength={120}
             />
+            {(journey === 'teacher' || journey === 'manager') && <ContextPicker period={false} />}
             <View
               style={{
                 flexDirection: 'row',

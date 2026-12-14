@@ -24,6 +24,7 @@ import { Illustration } from '@/features/trails/Illustration';
 import type { ScreenProps } from '@/app/routes';
 import type { Lesson } from './types';
 import { AssignSheet } from './AssignSheet';
+import { emptyLibraryMessage } from './libraryText';
 import { PreviewSheet } from './PreviewSheet';
 import { LevelFilter } from '@/features/assessments/LevelFilter';
 import { IconAction } from '@/shared/ui/IconAction';
@@ -205,15 +206,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
             <Skeleton />
           ) : (
             <Notice
-              text={
-                lessons.error || (scope === 'mine' && status === 'archived')
-                  ? 'Nenhuma aula arquivada.'
-                  : scope === 'mine' && status === 'draft'
-                    ? 'Nenhum rascunho. Comece uma nova aula.'
-                    : scope === 'received'
-                      ? 'Nenhuma aula recebida no momento.'
-                      : 'Nenhuma aula neste filtro. Crie uma aula ou receba uma de outro professor.'
-              }
+              text={emptyLibraryMessage(scope, status, lessons.error)}
               error={!!lessons.error}
             />
           )

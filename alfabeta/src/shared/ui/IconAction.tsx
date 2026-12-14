@@ -28,8 +28,8 @@ export function IconAction({
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
       style={({ pressed }) => ({
-        minWidth: 48,
-        minHeight: 48,
+        minWidth: 52,
+        minHeight: 52,
         borderWidth: 2,
         borderColor: focus ? colors.focus : bare ? 'transparent' : colors.border,
         borderRadius: 14,

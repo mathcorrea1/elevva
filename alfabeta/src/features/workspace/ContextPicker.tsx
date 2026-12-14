@@ -16,7 +16,8 @@ export type School = {
   access_role?: 'owner' | 'manager' | 'teacher';
 };
 export type Room = { id: string; name: string; school_id: string; teacher_id?: string };
-export function ContextPicker() {
+/** `period={false}` is for lists that are not time-based, such as the student list. */
+export function ContextPicker({ period = true }: { period?: boolean }) {
   const { value, update } = useWorkspace();
   const schools = useResource<School[]>('/schools');
   const rooms = useResource<Room[]>('/classrooms');
@@ -47,7 +48,15 @@ export function ContextPicker() {
       <Action
         secondary
         icon={SlidersHorizontal}
-        title={value.schoolId ? 'Trocar contexto e período' : 'Selecionar escola e turma'}
+        title={
+          period
+            ? value.schoolId
+              ? 'Trocar contexto e período'
+              : 'Selecionar escola e turma'
+            : value.schoolId
+              ? 'Trocar escola ou turma'
+              : 'Filtrar por escola e turma'
+        }
         onPress={() => {
           setDraft(value);
           setSelection(null);
@@ -83,16 +92,22 @@ export function ContextPicker() {
             ? 'Escolher escola'
             : selection === 'classroom'
               ? 'Escolher turma'
-              : 'Contexto de acompanhamento'
+              : period
+                ? 'Contexto de acompanhamento'
+                : 'Escola e turma'
         }
         close={() => setOpen(false)}
         footer={
           !selection ? (
             <Action
               title="Aplicar filtros"
-              disabled={!validDates}
+              disabled={period && !validDates}
               onPress={() => {
-                update({ ...draft, start: dates.start!, end: dates.end! });
+                update(
+                  period
+                    ? { ...draft, start: dates.start!, end: dates.end! }
+                    : { ...draft, start: value.start, end: value.end },
+                );
                 setOpen(false);
               }}
             />
@@ -136,12 +151,16 @@ export function ContextPicker() {
               disabled={!draft.schoolId}
               onPress={() => setSelection('classroom')}
             />
-            <Copy>Período opcional</Copy>
-            <DateRangeFields
-              start={draft.start}
-              end={draft.end}
-              change={(start, end) => setDraft({ ...draft, start, end })}
-            />
+            {period && (
+              <>
+                <Copy>Período opcional</Copy>
+                <DateRangeFields
+                  start={draft.start}
+                  end={draft.end}
+                  change={(start, end) => setDraft({ ...draft, start, end })}
+                />
+              </>
+            )}
             <Action
               secondary
               title="Limpar seleções"

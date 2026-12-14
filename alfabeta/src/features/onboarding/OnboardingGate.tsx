@@ -158,7 +158,7 @@ function Onboarding({ done }: { done: () => void }) {
                 justifyContent: 'center',
               }}
             >
-              <BookOpen size={14} color={colors.secondary} accessible={false} />
+              <BookOpen size={14} color={colors.secondary} aria-hidden />
               <Copy muted size="caption">
                 Seu próximo capítulo começa aqui.
               </Copy>
@@ -173,10 +173,9 @@ export function OnboardingGate({ children }: PropsWithChildren) {
   const [visible, setVisible] = useState(false);
   const [checked, setChecked] = useState(false);
   useEffect(() => {
-    void AsyncStorage.getItem('eleva.onboarding.v1')
-      .then((value) => setVisible(value !== 'done'))
-      .catch(() => setVisible(true))
-      .finally(() => setChecked(true));
+    // The welcome tour is no longer forced before sign-in: the first screen is the entry itself.
+    // It stays available from Settings ("Rever boas-vindas").
+    setChecked(true);
     const show = () => setVisible(true);
     listeners.add(show);
     return () => {
