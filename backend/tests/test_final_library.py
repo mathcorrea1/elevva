@@ -57,6 +57,26 @@ def test_final_library_histories_use_events_and_preserve_other_people_and_revoca
         assert grant.active is False
 
 
+def test_repeat_seed_does_not_distribute_a_new_operator_revision(client):
+    from app.features.catalog.router import capture_revision
+    for db in app.dependency_overrides[session]():
+        actor = db.get(m.Adult, 'test-P')
+        first = seed_final_library(db, actor, ['synthetic-lia'], date(2026, 12, 14))
+        content = db.get(m.Content, first['lesson_ids'][0])
+        content.version += 1
+        content.title = 'Versão personalizada pelo professor'
+        db.flush()
+        capture_revision(db, content, actor)
+        newer = db.scalar(select(m.ContentRevision).where(m.ContentRevision.content_id == content.id, m.ContentRevision.version == 2))
+        newer.publication_status = 'synthetic'
+        db.flush()
+        before = db.scalar(select(func.count()).select_from(m.Assignment))
+        again = seed_final_library(db, actor, ['synthetic-lia'], date(2026, 12, 14))
+        assert again['new_attempts'] == again['created_lessons'] == 0
+        assert db.scalar(select(func.count()).select_from(m.Assignment)) == before
+        assert db.scalar(select(func.count()).select_from(m.Assignment).where(m.Assignment.content_revision_id == newer.id)) == 0
+
+
 def test_known_students_never_selects_arbitrary_database_records():
     assert known_students({'base': {'students': {'a': 'one'}}, 'pitch': {'students': {'b': 'two'}}}) == ['one', 'two']
     with pytest.raises(ValueError):

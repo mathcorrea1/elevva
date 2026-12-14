@@ -48,3 +48,22 @@ def test_legacy_content_archive_keeps_lesson_revision_consistent(client):
     restored = client.post('/content/' + row['id'] + '/restore', json={'version': 2}, headers=headers('P', 'restore'))
     assert restored.status_code == 200
     assert client.get('/lessons?status=draft', headers=headers('P')).json()['items'][0]['version'] == 3
+
+
+def test_supported_lifecycle_recovers_a_historical_missing_archive_revision(client):
+    from app.main import app
+    from app.core.database import session
+    from app.features import models as m
+    row = create(client)
+    for db in app.dependency_overrides[session]():
+        content = db.get(m.Content, row['id'])
+        content.version = 2
+        content.archived_at = m.now()
+    # Older versions incremented the technical number without capturing the corresponding revision.
+    assert client.get('/lessons?status=archived', headers=headers('P')).status_code == 409
+    restored = client.post('/lessons/' + row['id'] + '/restore', json={'version': 2}, headers=headers('P', 'restore-legacy'))
+    assert restored.status_code == 200 and restored.json()['version'] == 3
+    archived = client.post('/lessons/' + row['id'] + '/archive', json={'version': 3}, headers=headers('P', 'archive-legacy'))
+    assert archived.status_code == 200 and archived.json()['version'] == 4
+    assert client.get('/lessons?status=archived', headers=headers('P')).status_code == 200
+    assert client.get('/lessons/' + row['id'] + '?revision_id=' + row['revision_id'], headers=headers('P')).status_code == 200

@@ -58,3 +58,13 @@ def test_institutional_authorization_is_independent_of_self_declared_profession(
     filtered = client.get('/students-page?school_id=synthetic-school', headers=headers('P'))
     assert filtered.status_code == 200 and filtered.json()['total'] == 1
     assert client.get('/students-page?school_id=synthetic-school', headers=headers('A')).status_code == 404
+
+
+def test_authorized_manager_can_create_school_after_family_context_without_global_student_access(client):
+    granted = client.post('/schools/synthetic-school/staff', json={'adult_id': 'test-Q', 'role': 'manager'}, headers=headers('P', 'manager-context-grant'))
+    assert granted.status_code == 200
+    assert client.patch('/me', json={'display_name': 'Gestor em contexto familiar', 'profession': 'guardian'}, headers=headers('Q')).status_code == 200
+    created = client.post('/schools', json={'name': 'Instituição autorizada'}, headers=headers('Q', 'manager-new-school'))
+    assert created.status_code == 200 and created.json()['owner_id'] == 'test-Q'
+    assert client.get('/students/synthetic-lia', headers=headers('Q')).status_code == 404
+    assert client.post('/schools', json={'name': 'Sem autorização'}, headers=headers('B', 'guardian-new-school')).status_code == 403

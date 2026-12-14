@@ -71,6 +71,9 @@ def seed_final_library(db, adult, student_ids, reference_day):
             content = db.get(m.Content, known.response['id'])
             if not content or content.archived_at:
                 continue  # Do not resurrect content the operator removed or archived.
+            if content.version != known.response['version']:
+                # Editing or organizing a lesson must not make a repeat seed assign its new version.
+                continue
         else:
             response = create(body, adult=adult, db=db, key=key)
             content = db.get(m.Content, response['id'])
@@ -79,6 +82,7 @@ def seed_final_library(db, adult, student_ids, reference_day):
                 captured.captured_at = stamp(-28)
             created_lessons += 1
         revision = db.scalar(select(m.ContentRevision).where(m.ContentRevision.content_id == content.id,
+                             m.ContentRevision.version == (known.response['version'] if known else content.version),
                              m.ContentRevision.publication_status.in_(['synthetic', 'published']))
                              .order_by(m.ContentRevision.version.desc()).limit(1))
         if not revision:

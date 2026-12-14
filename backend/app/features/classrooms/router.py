@@ -74,8 +74,8 @@ def schools(adult=Depends(identity), db: Session = Depends(session, scope='funct
 
 @router.post('/schools')
 def create_school(body: c.SchoolCommand, adult=Depends(identity), db: Session = Depends(session, scope='function'), key: str = Header('', alias='Idempotency-Key')):
-    if adult.profession != 'teacher':
-        raise HTTPException(403, 'Gestão de escola exige perfil docente')
+    if adult.profession != 'teacher' and db.scalar(manager_schools(adult).limit(1)) is None:
+        raise HTTPException(403, 'Criação de escola exige contexto docente ou gestão institucional autorizada.')
     def action():
         row = m.School(owner_id=adult.id, name=body.name)
         db.add(row)

@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-14T14:11:51.101741+00:00",
+  "source": "17f925bed6b073d3faf0529ef751c39d693286e4",
+  "scope": "Real Railway/Neon/Better Auth, operator-controlled synthetic Heloisa; not pedagogy or native-device acceptance",
+  "alice_untouched": true,
+  "checks": {
+    "six_distinct_real_sessions": true,
+    "student_resources_isolated": true,
+    "manager_counts_match_authorized_listing": true,
+    "photo_upload_persist_isolate_remove": true,
+    "archive_restore_retry_and_preserved_shared_version": true,
+    "student_password_logout_relogin_resumes_persisted_draft": true,
+    "student_completion_retry_and_reports_same_events": true,
+    "cloud_ai_completed": true,
+    "adult_logout_invalidates_session": true
+  },
+  "ai": {
+    "id": "8dc1e973-695d-4f73-9e4d-b1670d180e96",
+    "status": "completed",
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "request_id": "req_01m9tefndyeafrwhbp1zf7cwx0",
+    "prompt_version": "eeb362cb3256895da6883c3e56a8b5c084683ec371d480fe228efad8194add48",
+    "created_at": "2026-12-14T14:14:39.965404+00:00",
+    "usage": {
+      "queue_time": 0.191197423,
+      "prompt_tokens": 2235,
+      "prompt_time": 0.209785082,
+      "completion_tokens": 894,
+      "completion_time": 1.872875639,
+      "total_tokens": 3129,
+      "total_time": 2.082660721,
+      "completion_tokens_details": {
+        "reasoning_tokens": 135
+      },
+      "reported_model": "openai/gpt-oss-120b",
+      "completion_id": "chatcmpl-58c96544-a8f6-4fe7-8ee5-c997cf8443d3",
+      "rate_limits": {
+        "x-ratelimit-remaining-requests": "98",
+        "x-ratelimit-remaining-tokens": "5522"
+      }
+    },
+    "answer_review": {
+      "second_reading": "done",
+      "doubts": []
+    },
+    "automatically_published": false
+  },
+  "passed": true
+}
