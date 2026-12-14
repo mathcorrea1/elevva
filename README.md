@@ -1,5 +1,29 @@
 # Eleva
 
+## Estado atual — 14/12/2026
+
+App mobile/web React Native/Expo/TypeScript, API FastAPI, identidade Better Auth, PostgreSQL Neon e IA Groq no backend. [Abrir online](https://web-production-56933b0d.up.railway.app/). O computador local serve apenas ao desenvolvimento.
+
+- Último APK entregue: **1.0.4 (5)**, em `APK/Elevva-1.0.4-apresentacao.apk`, fora do Git. [Download completo](https://expo.dev/artifacts/eas/jKGR07rdWmqkIjXU3ofSk7C503npVvI3ja1FSr9xACg.apk). O usuário já o testou no Xiaomi; a revisão atual corrige os problemas apontados.
+- Revisão em `feat/fechamento-tcc-20261214`: login compacto somente por senha, navegação por aba, gestor, foto de perfil persistente, arquivo de aulas e ampliação dos dados sintéticos. **Não presumir que essa revisão já está online ou no APK anterior.**
+- [Coordenação](Eleva%20V2/45-coordenacao-fechamento-20261214.md), [auditoria Claude](Eleva%20V2/46-auditoria-claude-20261214.md), [contratos e verificações Codex](Eleva%20V2/47-contratos-fechamento-20261214.md). Deploy automático mantido desligado; mudanças online dependem de autorização para esta revisão.
+- Nova entrada: estudante com usuário/senha; professor e gestor pela aba **Escola**; responsável preservado. A autorização é do servidor, por vínculo explícito. A conta pessoal de Matheus mantém gestão dos cenários autorizados, sem bypass universal.
+- IA usa a [base pedagógica real](backend/ia/pedagogia/README.md), com recorte da BNCC, sem treinamento próprio nem rubrica automática. Chamada real de criação comprovada em 14/12; propostas não são publicadas automaticamente.
+
+Para abrir localmente:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar-eleva.ps1 -Demo
+```
+
+Abra **http://localhost:8081**. Acessos locais em `identity/ACESSOS-PITCH.local.md`, privado. Para parar: `parar-eleva.ps1`. Instruções atualizadas no início de [DESENVOLVIMENTO.md](DESENVOLVIMENTO.md).
+
+O responsável informou avaliação pedagógica global realizada. Resultados técnicos, dados sintéticos e propostas novas conservam sua origem; não são pareceres específicos fabricados. Recursos novos precisam de novo teste físico no Xiaomi; navegador estreito não comprova Android/TalkBack e iOS exige validação separada.
+
+## Histórico de entregas
+
+Os registros datados abaixo descrevem cada versão naquela data; seus números, pendências e entradas antigas não substituem o estado atual acima.
+
 **07/12/2026 — entrada atualizada:** Estudante por padrão e Professor em abas no topo; gestor usa Professor. [Levantamento de prontidão e conferência dos 10 RF/8 RNF/14 UC](Eleva%20V2/30-prontidao-apresentacao.md), com ressalvas e telas para seu roteiro. 174 testes aprovados. Web publicada; APK 1.0.1 gerado: [baixar Android](https://expo.dev/artifacts/eas/AVHOsCB6II068wkNlQRTHpS8zHkZfDFhhFdopupzTqI.apk) · [build Expo](https://expo.dev/accounts/eleva-student/projects/eleva-student/builds/1ac60ff2-c770-4b58-9969-663072dcc618). O APK1.0.0 abaixo é histórico.
 
 **Publicado — 02/12/2026:** [abrir o Elevva](https://web-production-56933b0d.up.railway.app/) · [resultado, testes, imagens e pendências](Eleva%20V2/29-consolidacao-produto.md). Entrada institucional compartilhada por professor/gestor, acesso estudantil por código, seis contas fictícias reais e cenários persistidos no Neon. Acessos em `identity/ACESSOS-RAILWAY.local.md`, privado e ignorado pelo Git. Cadastro público por e-mail fechado até habilitar remetente próprio. Testes atuais: 106 backend, 52 frontend e 7 identidade; TypeScript/lint, migrations locais e exportações web/Android aprovados. **O APK abaixo é anterior a esta revisão.** Para revisar localmente: `powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar-eleva.ps1 -Demo`, acessos em `identity/ACESSOS-PITCH.local.md`.

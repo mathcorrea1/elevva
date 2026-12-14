@@ -19,6 +19,10 @@ def archive(cid: str, body: c.Version, adult=Depends(identity), db: Session = De
     if not row or row.author_id != adult.id:
         raise HTTPException(404)
     def action():
+        if row.kind == 'lesson':
+            from app.features.lessons.lifecycle import change_archive
+            change_archive(db, row, adult, body.version, True)
+            return dto(row)
         check_version(db, m.Content, cid, body.version)
         db.refresh(row)
         row.archived_at = m.now()
@@ -34,6 +38,10 @@ def restore(cid: str, body: c.Version, adult=Depends(identity), db: Session = De
     if not row or row.author_id != adult.id:
         raise HTTPException(404)
     def action():
+        if row.kind == 'lesson':
+            from app.features.lessons.lifecycle import change_archive
+            change_archive(db, row, adult, body.version, False)
+            return dto(row)
         check_version(db, m.Content, cid, body.version)
         db.refresh(row)
         row.archived_at = None

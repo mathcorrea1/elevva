@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Header
+from pydantic import Field
 from sqlalchemy.orm import Session
 from app.core.auth import identity, test_token
 from app.core.config import settings
 from app.core.database import session
 from app.features import contracts as c
 from app.features import models as m
-from app.features.learning import dto
+from app.features.learning import dto, command
 from app.features.classrooms.access import manager_schools
 
 
@@ -51,3 +52,21 @@ def profile(body: c.Profile, adult=Depends(identity), db: Session = Depends(sess
 def preferences(body: c.Preferences, adult=Depends(identity)):
     adult.preferences = body.model_dump()
     return adult.preferences
+
+
+class Avatar(c.Input):
+    image_base64: str | None = Field(default=None, max_length=2_800_000)
+
+
+@router.put('/me/avatar')
+def avatar(body: Avatar, adult=Depends(identity), db: Session = Depends(session, scope='function'),
+           key: str = Header('', alias='Idempotency-Key')):
+    from .avatar import thumbnail
+
+    def update():
+        adult.avatar_uri = thumbnail(body.image_base64)
+        db.flush()
+        # The idempotency record must not duplicate private photo data.
+        return {'updated': True}
+
+    return command(db, adult, key, 'profile-avatar', body.model_dump(), update)

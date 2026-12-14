@@ -1,4 +1,5 @@
 from fastapi import APIRouter,Depends,Header,HTTPException,Query
+from typing import Literal
 from sqlalchemy import select,func,or_
 from sqlalchemy.orm import Session
 from app.core.auth import identity
@@ -19,12 +20,16 @@ def teacher(adult):
     if adult.profession!='teacher':raise HTTPException(403,'Biblioteca e autoria exigem contexto docente; dados de estudantes continuam exigindo vínculo.')
 
 @router.get('/lessons')
-def library(scope:str='mine',q:str=Query('',max_length=120),offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=50),level:LiteracyLevel|None=None,adult=Depends(identity),db:Session=Depends(session,scope='function')):
+def library(scope:str='mine',q:str=Query('',max_length=120),offset:int=Query(0,ge=0),limit:int=Query(20,ge=1,le=50),level:LiteracyLevel|None=None,status:Literal['draft','available','archived']|None=None,adult=Depends(identity),db:Session=Depends(session,scope='function')):
     teacher(adult)
     if scope not in ('mine','shared','received','public'):raise HTTPException(422)
-    query=select(m.Content).where(m.Content.kind=='lesson',m.Content.archived_at.is_(None))
+    if status and scope!='mine':raise HTTPException(422,'Filtre o status em Minhas aulas.')
+    query=select(m.Content).where(m.Content.kind=='lesson')
+    query=query.where(m.Content.archived_at.is_not(None) if status=='archived' else m.Content.archived_at.is_(None))
+    if status=='draft':query=query.where(m.Content.status=='draft')
+    elif status=='available':query=query.where(m.Content.status.in_(['published','synthetic']))
     if scope in ('shared','received'):
-        shared_query=select(m.ContentShare).join(m.Content,m.Content.id==m.ContentShare.content_id).where(m.Content.kind=='lesson',m.Content.archived_at.is_(None),m.ContentShare.recipient_id==adult.id,m.ContentShare.status==('pending' if scope=='received' else 'accepted'))
+        shared_query=select(m.ContentShare).join(m.Content,m.Content.id==m.ContentShare.content_id).where(m.Content.kind=='lesson',m.ContentShare.recipient_id==adult.id,m.ContentShare.status==('pending' if scope=='received' else 'accepted'))
         if q:shared_query=shared_query.where(m.Content.title.ilike('%'+q.strip()+'%'))
         if level:shared_query=shared_query.join(m.ContentRevision,m.ContentRevision.id==m.ContentShare.revision_id).where(m.ContentRevision.snapshot['body']['literacy_level'].as_string()==level)
         total=db.scalar(select(func.count()).select_from(shared_query.subquery()));shares=db.scalars(shared_query.order_by(m.ContentShare.created_at,m.ContentShare.id).offset(offset).limit(limit))
@@ -44,6 +49,27 @@ def library(scope:str='mine',q:str=Query('',max_length=120),offset:int=Query(0,g
     rows=list(db.scalars(query.order_by(m.Content.title,m.Content.id).offset(offset).limit(limit)).unique())
     items=[dto_lesson(db,row,adult,summary=True) for row in rows]
     return {'items':items,'total':total,'offset':offset,'next_offset':offset+limit if offset+limit<total else None}
+
+
+def lifecycle(lid, body, adult, db, key, archived):
+    teacher(adult)
+    row=db.get(m.Content,lid)
+    if not row or row.kind!='lesson' or row.author_id!=adult.id:raise HTTPException(404,'Aula indisponível.')
+    def action():
+        from .lifecycle import change_archive
+        change_archive(db,row,adult,body.version,archived)
+        return dto_lesson(db,row,adult)
+    return command(db,adult,key,('archive-lesson:' if archived else 'restore-lesson:')+lid,body.model_dump(),action)
+
+
+@router.post('/lessons/{lid}/archive')
+def archive(lid:str,body:Version,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):
+    return lifecycle(lid,body,adult,db,key,True)
+
+
+@router.post('/lessons/{lid}/restore')
+def restore(lid:str,body:Version,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):
+    return lifecycle(lid,body,adult,db,key,False)
 
 @router.post('/lessons')
 def create(body:LessonCommand,adult=Depends(identity),db:Session=Depends(session,scope='function'),key:str=Header('',alias='Idempotency-Key')):

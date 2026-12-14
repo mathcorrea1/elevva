@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-14T13:28:47.109276+00:00",
+  "environment": "local development identity/API, live Groq",
+  "synthetic_input": true,
+  "http_status": 200,
+  "automatic_publication": false,
+  "id": "5d86f254-8f16-4f7a-b452-df6c996a303d",
+  "status": "completed",
+  "origin": "live",
+  "model": "openai/gpt-oss-120b",
+  "request_id": "req_01m9tbvhahef8vh81s723jdm7t",
+  "prompt_version": "eeb362cb3256895da6883c3e56a8b5c084683ec371d480fe228efad8194add48",
+  "usage": {
+    "queue_time": 0.154808512,
+    "prompt_tokens": 2150,
+    "prompt_time": 0.101221398,
+    "completion_tokens": 911,
+    "completion_time": 1.927946342,
+    "total_tokens": 3061,
+    "total_time": 2.02916774,
+    "completion_tokens_details": {
+      "reasoning_tokens": 102
+    },
+    "reported_model": "openai/gpt-oss-120b",
+    "completion_id": "chatcmpl-dfa91488-a1fa-4060-a8e9-6c43ac0c29ba",
+    "rate_limits": {
+      "x-ratelimit-remaining-requests": "99",
+      "x-ratelimit-remaining-tokens": "5631"
+    }
+  },
+  "created_at": "2026-12-14T13:28:43.085218+00:00",
+  "curriculum": {
+    "version": "bncc-recorte-1",
+    "hash": "45abce95235e81558641381d70cf8b8ab3c3cab685da07a139796f7cbd235772",
+    "reviewed": false,
+    "skills": [
+      {
+        "code": "EF01LP05",
+        "stage": "1º ano",
+        "text": "Reconhecer o sistema de escrita alfabética como representação dos sons da fala."
+      },
+      {
+        "code": "EF01LP09",
+        "stage": "1º ano",
+        "text": "Comparar palavras, identificando semelhanças e diferenças entre sons de sílabas iniciais."
+      }
+    ]
+  },
+  "activity_count": 2,
+  "review_required": true
+}

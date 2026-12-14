@@ -23,6 +23,8 @@ class Adult(Base):
     # Operator-assigned starting context; never an authorization claim.
     entry_context: Mapped[str] = mapped_column(String(20), default='', server_default='')
     preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Small sanitized thumbnail, available only through the account's authenticated profile.
+    avatar_uri: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class Student(Base):

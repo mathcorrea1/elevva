@@ -1,5 +1,56 @@
 # Abrir e testar o Eleva
 
+## Guia atual — 14/12/2026
+
+**Usar este bloco para o estado atual.** As entregas e instruções datadas abaixo são referências históricas; seus APKs, contagens e pendências não representam a revisão de fechamento.
+
+Na raiz do projeto, iniciar ambiente de desenvolvimento e dados sintéticos:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\iniciar-eleva.ps1 -Demo
+```
+
+Abra **http://localhost:8081**. Identidade Better Auth 3001, API 8100 e Expo web 8081. Acessos privados: `identity/ACESSOS-PITCH.local.md`; logs/PIDs em `.eleva-local/`. `-SemSeed` pula a carga. Para parar: `parar-eleva.ps1`. Não encerrar processo de outro projeto para liberar porta. O script faz backup e migrations somente do SQLite local protegido; `backend/.env.neon` e os arquivos Railway separados evitam aplicar carga acidental no banco online.
+
+Em máquina nova: criar `backend/.venv`, instalar `backend/requirements-lock.txt`, executar `npm ci` em `identity/` e em `alfabeta/`. Usar arquivos `.env.example` somente para configurações ainda inexistentes; preservar os arquivos privados atuais. Não atualizar toda a stack para resolver erro pontual. Um `KeyboardInterrupt` indica interrupção, não prova de instalação quebrada.
+
+### Biblioteca de apresentação
+
+Depois do seed local `-Demo`, a partir de `backend/`:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.seed_final_library --local-development
+.venv/Scripts/python.exe -m scripts.seed_final_library --local-development --apply --reference-date 2026-12-14
+```
+
+O primeiro comando apenas confere o alvo e o escopo. O segundo acrescenta seis aulas completas por professor P/Q, com ilustração, dois exercícios e conclusão, nas cinco mecânicas suportadas. Atividades e relatórios usam respostas/tentativas persistidas. Não cria nota global nem nível confirmado. Repetição preserva edições e revogações; cada execução gera recibo privado. Os 22 estudantes elegíveis vêm dos recibos sintéticos existentes, nunca de uma seleção indiscriminada do banco.
+
+Modo remoto é opt-in: `--remote-demo --expected-host <host> --expected-database <database>`; `--apply` grava. Exige ambiente `demo`, flag sintética, schema `eleva` e recibos privados. `--include-presentation-owner` usa o autor da aula pessoal já autorizada, sem alterar identidade/senha. **Backup e autorização antes de aplicar online.** Nunca colocar seed no startup/deploy.
+
+### Verificar
+
+- Backend: `.venv/Scripts/python.exe -m pytest -q` e `-m scripts.check_migrations`, dentro de `backend/`. A cadeia de migrations usa um SQLite novo e descartável, não o Neon do operador.
+- Identidade: `npm test`, em `identity/`.
+- Frontend: `npm run type-check`, `npm run lint`, `npm test -- --runInBand --watch=false`, `npm run build:web` e `npm run build:android:export`, em `alfabeta/`.
+- Fluxos: isolamento A/B/P/Q, grants/revogação, retomada e conclusão, compartilhamento por versão, arquivo/restauração e relatórios pelos mesmos eventos. Foto é uma thumbnail sanitizada da própria conta, até 2 MB de entrada, sem guardar o original.
+- Browser estreito não substitui Android/TalkBack; exportar JavaScript Android não gera APK. Verificar fonte do sistema, teclado, retorno, leitura PT-BR e Safe Area no aparelho.
+
+### Serviços e release
+
+Railway hospeda web/Caddy, API, Better Auth e origem pública Libras; banco Neon e IA Groq. Configuração em `deployment/railway-services.json`. Deploy automático desligado. Schemas `eleva` e `eleva_identity` têm migrações próprias. A migration aditiva da foto é **`b3c8d2e6a914`**, sucessora de `a27c4e91b5d0`: aplicar com backup/autorização antes de iniciar a API nova sobre o banco remoto. Não há reset ou seed destrutivo no procedimento.
+
+Entrada nova usa senha; código estudantil fica apenas no backend por compatibilidade dos APKs antigos. Resend de teste continua restrito ao destinatário autorizado; domínio Railway não é domínio remetente verificado. Não prometer cadastro público geral sem remetente próprio.
+
+Groq: `openai/gpt-oss-120b`, somente backend, com timeout/cotas e revisão humana. [Contexto realmente utilizado e testes](backend/ia/pedagogia/README.md). `scripts.prove_authoring --check-config` não chama o modelo; sem a opção executa duas chamadas sintéticas reais, respeitando intervalo. Não repetir em ciclo nem sobrescrever evidências históricas.
+
+VLibras web é conteúdo público isolado. O perfil EAS atual habilita apoio WebView Android, sujeito ao teste físico e à cobertura real; não envia relatórios/nome ao widget. Vídeos revisados só contam como entregues quando os arquivos/revisões existirem. `EXPO_PUBLIC_YOUTUBE_EMBEDS_ENABLED=false` é o padrão efetivo de release, com alternativa textual; habilitar reprodução externa apenas explicitamente.
+
+APK interno: depois da integração final e versão incrementada, executar `npx eas-cli@27.11.0 build --platform android --profile preview` em `alfabeta/`, com conta Expo autenticada. Preservar assinatura, pacote `com.elevva` e esquema `alfabeta://`. URLs do APK são HTTPS, nunca localhost. `.easignore` fica na raiz Git e permite somente fontes móveis; não enviar `.env`, bancos, chaves ou documentos privados. Não aceitar upgrade pago automaticamente. Última versão entregue anterior a esta revisão: **1.0.4 (5)** em `APK/`; instalação no Xiaomi já ocorreu, mas as alterações novas precisam de novo aceite. iOS exige ambiente próprio.
+
+## Referências históricas
+
+Os blocos seguintes preservam a evolução do projeto. Onde houver divergência de jornada, conta, flag ou estado, prevalece o guia atual acima e o registro específico da release.
+
 **APK gerado — 29/11/2026:** [download e aceite Android](Eleva%20V2/28-apk-expo.md). Primeira build Expo concluída e inspecionada, ligada ao Railway; cópia em `APK/Elevva-1.0.0-preview.apk`, fora do Git. Não precisa de Expo Go ou Metro. Instalação e aceite em aparelho continuam pendentes.
 
 **Retomada de29/11/2026, anterior à build:** [registro27](Eleva%20V2/27-retomada-e-fechamento.md). Web/API/identidade/Libras online; confirmação e recuperação do proprietário testadas. Acesso público com a senha definida pelo usuário. Os acessos fictícios locais abaixo continuam locais. O resultado do APK está no registro28 acima.
