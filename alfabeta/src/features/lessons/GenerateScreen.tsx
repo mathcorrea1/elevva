@@ -11,6 +11,7 @@ import { repository } from '@/shared/http/repository';
 import { literacyOptions, levelLabel } from '@/features/assessments/levels';
 import type { ScreenProps } from '@/app/routes';
 import { PreviewSheet } from './PreviewSheet';
+import { AnswerDoubts } from './AnswerDoubts';
 import type { Lesson, LessonBody, Mechanic } from './types';
 import { mechanics } from './types';
 
@@ -212,17 +213,10 @@ export function GenerateScreen({ navigation }: ScreenProps<'LessonAI'>) {
                     ? 'proposta reaproveitada'
                     : 'gerada pelo serviço'}
                 </Copy>
-                {!!generation.result?.answer_review?.doubts.length && (
-                  <Notice
-                    error
-                    text={
-                      'Confira estes gabaritos antes de usar: ' +
-                      generation.result.answer_review.doubts
-                        .map((d) => `${d.title}: ${d.message}`)
-                        .join(' ')
-                    }
-                  />
-                )}
+                <AnswerDoubts
+                  key={generation.id}
+                  doubts={generation.result?.answer_review?.doubts || []}
+                />
                 {generation.result?.answer_review?.second_reading === 'unavailable' && (
                   <Notice text="A segunda leitura dos gabaritos não foi concluída. Confira todos." />
                 )}

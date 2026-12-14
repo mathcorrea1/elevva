@@ -57,3 +57,17 @@ Navegador de computador **não** valida Android, TalkBack, teclado virtual, Safe
 - Ícone: usa o Lumi (conceito do `ORIGEM.md`, "logo oficial pendente de fornecimento"). Se existir arte oficial, basta substituir os três PNG.
 - Login em 320×640 ainda rola (esperado); com texto máximo também.
 - UC011 preservado: vínculo por estudante e convites em Estudantes continuam; só saíram os atalhos genéricos do perfil.
+
+## Adendo — dois achados finais (sobre `b6533dc`)
+
+1. **Nome digitado apagado ao trocar/remover foto** (`ProfileCard`): o efeito reaplicava o nome do servidor a cada leitura de `/me`, inclusive a causada pela foto (e pelo retorno do seletor, quando o recurso é limpo e relido). Agora o campo só acompanha o servidor se não foi editado ou se a conta mudou. Teste `ProfileCard.test.tsx` (recarga só de avatar preserva o digitado; campo intocado segue o servidor; outra conta substitui).
+2. **Alertas de gabarito numa caixa enorme** (`GenerateScreen`): novo `AnswerDoubts.tsx` mostra "Revise o gabarito de N questões antes de usar." (caixa de alerta, sempre visível) e "Ver os alertas (M)", que expande **todos** os avisos agrupados por questão. "Revisar e editar aula" continua sendo a ação; nada é publicado automaticamente. O aviso de segunda leitura não concluída ficou como estava. Teste `AnswerDoubts.test.tsx`.
+
+`role=dialog`: nada alterado no `Sheet`, conforme conferência do Codex.
+
+Resultados exatos deste adendo:
+- `npx tsc --noEmit`: sem erros. `npx eslint src --ext .ts,.tsx`: sem erros.
+- `npx jest`: **35 suítes, 80 testes** aprovados.
+- `npx expo export --platform web --output-dir .export-check`: `Exported: .export-check` (pasta removida em seguida).
+- Navegador 360×800, API local: reabri uma proposta **já salva** (nenhuma chamada nova de geração; 0 POSTs), com 2 questões e 4 alertas, sem overflow. Capturas `fechamento-20261214-ia-alertas-360-resumo.png` e `-detalhes.png`.
+- A preservação do nome foi verificada por teste automatizado, não no seletor de fotos de um aparelho.

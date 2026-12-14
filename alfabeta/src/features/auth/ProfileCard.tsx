@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Camera, Trash2 } from 'lucide-react-native';
 import { Copy, Field, Action, Notice } from '@/shared/ui';
@@ -27,8 +27,17 @@ export function ProfileCard({
   const photo = useCommand();
   const [name, setName] = useState('');
   const [pickError, setPickError] = useState('');
+  // The resource is read again after a photo change (and after the picker returns); a name typed
+  // and not yet saved must survive that.
+  const seeded = useRef({ id: '', name: '' });
   useEffect(() => {
-    if (result.data) setName(result.data.display_name);
+    const me = result.data;
+    if (!me) return;
+    const previous = seeded.current;
+    seeded.current = { id: me.id, name: me.display_name };
+    setName((typed) =>
+      me.id !== previous.id || typed === previous.name ? me.display_name : typed,
+    );
   }, [result.data]);
   async function choose() {
     setPickError('');
