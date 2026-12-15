@@ -6,6 +6,7 @@ Use os slides por cerca de 8 minutos, o app por 9 minutos e deixe 3 minutos para
 
 - Conta adulta: seu Matheus já existente, entrada **Escola**, mesma senha. **Perfil → Trocar espaço de trabalho** alterna Gestor e Professor, sem conta master que ignore permissões.
 - Aluna principal: **Alice Martins**, **Escola Horizonte → Turma Descobertas**. Credenciais de estudante na folha local ignorada [APRESENTACAO-MATHEUS.local.md](../identity/APRESENTACAO-MATHEUS.local.md). Não projete a folha nem a envie ao repositório. No app, entre pela aba **Estudante**.
+- O mapa da Alice pode aparecer como lista pela preferência de acessibilidade já configurada; é uma adaptação preservada, não perda de progresso.
 - Faça um ensaio de navegação sem concluir a aula principal. Cada resposta confirmada e conclusão muda os registros reais. Não há reset para fabricar os mesmos números.
 - Prefira **Railway**: o APK aponta para a mesma API remota. Localhost é desenvolvimento e seus dados podem diferir dos preparados na nuvem. Tenha as capturas como contingência.
 
@@ -19,7 +20,7 @@ Use os slides por cerca de 8 minutos, o app por 9 minutos e deixe 3 minutos para
 | 3:40–5:40 | Sair → Estudante/Alice → Trilhas → Caminho das palavras → Palavras do quintal | Retomar a associação já em andamento. Relacionar GATO → G e PATO → P; confirmar e concluir se quiser mostrar uma entrega real. A aula seguinte será liberada pela sequência. Evite abrir Aprender para este passo: ele pode sugerir uma aula anterior que também está em andamento. |
 | 5:40–6:40 | Sair → Matheus/Professor → Alunos → filtro Horizonte/Descobertas → Alice → Registros → Relatório | Mostrar o registro persistido. Consultar um dia do gráfico: ponto, setas ou **Escolher dia**, sem lista extensa. Se concluiu uma aula, o contador muda; não recite números antigos como fixos. |
 | 6:40–8:00 | Perfil → Configurações e acessibilidade; depois Perfil → Apoio em Libras | Alternar tema/contraste/texto e usar **Ouvir instrução / Parar / Repetir**. Em Libras: guia Aulas → consentir → Abrir tradução → aguardar avatar → Traduzir trecho. No estudante, o acesso fica em **Meu espaço → Libras**. |
-| 8:00–9:00 | Professor → Alice → Registros → Análise assistida por IA | Mostrar evidências e uma análise salva/revisão humana. Se fizer uma chamada ao vivo, faça só uma; não dependa dela para fechar a apresentação. Falha de rede/cota: mostrar resultado salvo e sua data/origem. |
+| 8:00–9:00 | Professor → Alice → Registros → Análise assistida por IA | Mostrar evidências, uma análise salva e os controles para revisão humana. As quatro análises existentes da Alice são live/Groq, mas ainda não têm revisão registrada; não dizer que já foram aprovadas. Se fizer uma chamada ao vivo, faça só uma; não dependa dela para fechar a apresentação. Falha de rede/cota: mostrar resultado salvo e sua data/origem. |
 
 Para cinco minutos: gestor 30 s, aula/trilha 1 min, Alice retomando 1 min, relatório 1 min, acessibilidade/Libras 1 min e conclusão 30 s. IA pode ser mostrada como resultado salvo, sem geração demorada.
 
@@ -37,4 +38,4 @@ Para cinco minutos: gestor 30 s, aula/trilha 1 min, Alice retomando 1 min, relat
 
 Instale o APK novo, teste login de Matheus e Alice, abra a trilha principal, ajuste áudio PT-BR e valide o avatar em Wi-Fi/dados. Mantenha bateria e internet. Abra o link publicado como alternativa ao APK. A prova técnica é de um cenário funcional controlado; não declare uso em produção com crianças reais ou ganhos de alfabetização medidos.
 
-As bases técnicas destas afirmações são [React Native Text](https://reactnative.dev/docs/0.79/text), [AccessibilityInfo](https://reactnative.dev/docs/accessibilityinfo), [Expo Speech](https://docs.expo.dev/versions/latest/sdk/speech/) e [integração oficial do VLibras](https://www.vlibras.gov.br/doc/widget/installation/webpageintegration.html). A validação da aplicação desta rodada será registrada no documento64.
+As bases técnicas destas afirmações são [React Native Text](https://reactnative.dev/docs/0.79/text), [AccessibilityInfo](https://reactnative.dev/docs/accessibilityinfo), [Expo Speech](https://docs.expo.dev/versions/latest/sdk/speech/) e [integração oficial do VLibras](https://www.vlibras.gov.br/doc/widget/installation/webpageintegration.html). A validação da aplicação desta rodada está registrada no documento64.

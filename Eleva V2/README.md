@@ -1,5 +1,7 @@
 # Eleva V2 — documentação e implementação
 
+**Entrega vigente — 1.0.8 (9):** [aplicativo online](https://web-production-56933b0d.up.railway.app/) · [APK completo](https://expo.dev/artifacts/eas/Ys1S2ueECbYtvVCXC2DVBPeCxpDgxOuON9ezvAaPN9g.apk) · [fechamento e limites](64-entrega-mobile-banca.md) · [roteiro Matheus/Alice](63-roteiro-mobile-matheus-alice.md). **341 testes automatizados aprovados e 44 verificações HTTP remotas**; APK gerado/inspecionado, aceite físico pendente. O link atende à apresentação controlada, sem declaração de prontidão irrestrita de produção. Autodeploy desligado. Registros anteriores abaixo são históricos.
+
 **Revisão de UX 1.0.7 (8):** [coordenação 56](56-ux-percursos-apresentacao.md), [Claude 57](57-ux-docente-acompanhamento.md), [Antigravity 58](58-ux-gestor-estudante.md) e [galeria dos percursos](evidencias/ux-percursos-galeria.html). Base 1.0.6 já publicada e APK obtido pelo usuário: [publicação 54](54-publicacao-106.md). Os parágrafos antigos abaixo preservam checkpoints históricos. [Prompt de seis slides / 20 min](55-prompt-slides-20min.md).
 
 **Integração concluída e web publicada:** [relatório 59](59-integracao-ux-percursos.md), 148 testes/53 suítes, tipos/lint/exports aprovados e conferência online do docente. APK 1.0.7 não solicitado; o instalado 1.0.6 não muda com a publicação web.

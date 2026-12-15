@@ -1,5 +1,7 @@
 # Eleva
 
+**Entrega vigente — 1.0.8 (9):** [aplicativo online](https://web-production-56933b0d.up.railway.app/) · [APK completo](https://expo.dev/artifacts/eas/Ys1S2ueECbYtvVCXC2DVBPeCxpDgxOuON9ezvAaPN9g.apk) · [fechamento e limites](Eleva%20V2/64-entrega-mobile-banca.md) · [roteiro Matheus/Alice](Eleva%20V2/63-roteiro-mobile-matheus-alice.md). **341 testes automatizados aprovados e 44 verificações HTTP remotas**; APK gerado/inspecionado, aceite físico pendente. O link atende à apresentação controlada, sem declaração de prontidão irrestrita de produção. Autodeploy desligado. Registros anteriores abaixo são históricos.
+
 ## Estado atual — 14/12/2026
 
 **Web 1.0.7 publicada:** [revisão de UX dos perfis](Eleva%20V2/59-integracao-ux-percursos.md) · [galeria das telas](Eleva%20V2/evidencias/ux-percursos-galeria.html). **148 testes frontend em 53 suítes**, tipos/lint e exports web/Android JS aprovados. Fonte `7109f52`, Railway web `SUCCESS`, login docente e acompanhamento conferidos online. API/banco preservados. O APK baixado continua sendo 1.0.6; próximo build preparado como 1.0.7 (8), ainda não solicitado.
@@ -61,4 +63,4 @@ Atalhos fixos de IA e Libras: [implementação e prova técnica web](Eleva%20V2/
 - [Verificações e limites](Eleva%20V2/evidencias/ux-final-verificacao.json).
 - [Documentação, FRDs e rastreabilidade do TCC](Eleva%20V2/README.md).
 
-Há persistência e identidade reais locais e remotas. A carga sintética e os fluxos de autoria, compartilhamento, execução por código, retomada, relatório e revogação foram conferidos também no Railway/Neon. IA usa chamadas reais Groq no backend, com instrumento artificial de teste e revisão humana separada. Permanecem pendentes envio de e-mail a outros destinatários, novo APK/aceite no aparelho e revisões pedagógica/Libras/infantil. Não se declara conformidade integral ou validação com estudantes reais.
+Há persistência e identidade reais locais e remotas. A carga sintética e os fluxos de autoria, compartilhamento, execução por código, retomada, relatório e revogação foram conferidos também no Railway/Neon. IA usa chamadas reais Groq no backend, com instrumento artificial de teste e revisão humana separada. Permanecem pendentes envio de e-mail a outros destinatários e aceite físico do APK final, além dos limites pedagógicos/Libras/infantis detalhados no documento64. Não se declara conformidade integral ou validação com estudantes reais.

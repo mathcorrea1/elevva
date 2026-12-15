@@ -1,5 +1,7 @@
 # Matriz de rastreabilidade
 
+**Fechamento mobile 1.0.8:** [integração64](64-entrega-mobile-banca.md) e [cenário62](62-cenario-principal-banca.md): UX de distribuição e relatórios, resumo institucional seguro e acesso explícito a Libras. Sem nova modelagem de banco, novos níveis/rubricas ou alteração das prioridades originais.
+
 **Percursos após o APK 1.0.6:** [rodada 56](56-ux-percursos-apresentacao.md), [docente/acompanhamento 57](57-ux-docente-acompanhamento.md) e [gestor/estudante/perfil 58](58-ux-gestor-estudante.md). Reorganização de apresentação, mantendo contratos, persistência e permissões. RF009 continua em Orientações, UC011 em Cadastro/Adultos autorizados e vínculo por código; avaliação, autoria, distribuição, histórico e relatórios permanecem acessíveis. Não muda prioridade acadêmica nem equivale a aceite em aparelho.
 
 **Nova rodada de estabilização (14/12):** requisitos afetados, origens e evidências reais estão no [adendo 53](53-validacao-estabilizacao-20261214.md#requisitos-preservados-e-origem). Não altera prioridades originais nem converte provas locais em aceite físico/produção.

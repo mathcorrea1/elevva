@@ -43,4 +43,3 @@ Codex solicita avaliação do contrato GET /institutional/overview sem school_id
 - Sem nenhuma escola gerida: `summary: null` (manter o estado de acesso não liberado), `scope` presente, sem `series`.
 - Com `school_id`: contrato anterior preservado, mais `scope: "school"` (sem `school_count`). Escola não gerida continua 404.
 - Na UI, tratar `scope`, `school_count` e `series` como opcionais (API publicada anterior não os envia).
-

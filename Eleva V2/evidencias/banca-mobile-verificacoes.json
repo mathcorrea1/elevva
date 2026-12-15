@@ -2,7 +2,7 @@
   "version": "1.0.8",
   "android_version_code": 9,
   "frontend": {
-    "passed": 160,
+    "passed": 161,
     "suites": 55,
     "failed": 0
   },
@@ -36,5 +36,62 @@
   },
   "backup_sha256": "4ab85172be123992f203905816f6f2b66b0738fd5e31762c97b51b10b1071afc",
   "production_readiness_certified": false,
-  "new_apk": "not requested yet"
+  "new_apk": {
+    "id": "92c132bb-bb12-4e11-8f61-33a590a686bb",
+    "state": "FINISHED",
+    "version": "1.0.8",
+    "code": 9,
+    "download": "https://expo.dev/artifacts/eas/Ys1S2ueECbYtvVCXC2DVBPeCxpDgxOuON9ezvAaPN9g.apk",
+    "sha256": "193cc8770150058aac6d3b014030deed67e556b775305710b959e61c0b63d513",
+    "physical_device_tested": false
+  },
+  "publication": {
+    "source": "8404b49692b84cc36998d42a065976d457b8f6c6",
+    "api_deployment": "a6b7498d-b3ff-46ae-90b8-9d316f699470",
+    "web_deployment": "52d38427-50e1-4b2b-9f43-151518b4633c",
+    "statuses": "SUCCESS",
+    "remote_http_checks": 44,
+    "autodeploy": "disabled",
+    "web_source": "6c3f667613beeec33cc8130ba6a486b6bc6c46ab",
+    "api_source": "8404b49692b84cc36998d42a065976d457b8f6c6",
+    "apk_source": "8404b49692b84cc36998d42a065976d457b8f6c6"
+  },
+  "main_student_browser": {
+    "synthetic": "Alice Martins",
+    "trail": "Caminho das palavras",
+    "states": [
+      "completed",
+      "in_progress",
+      "locked"
+    ],
+    "resume": "Palavras do quintal, screen 3/4 matching",
+    "browser_real_login": true,
+    "bottom_tabs_hidden_in_player": true,
+    "answered_or_finished_during_visual_check": false
+  },
+  "total_automated_passed": 341,
+  "web_sheet_regression": {
+    "fixed": true,
+    "platform": "web only",
+    "case": "close Libras, change system theme/reduced motion, settings remain clickable",
+    "local_browser_passed": true,
+    "published_browser_passed": true,
+    "closed_dialogs": 0,
+    "viewport_width": 320,
+    "document_scroll_width": 320,
+    "app_font_scale": 1.5,
+    "high_contrast": true,
+    "physical_android_verified": false,
+    "escape_closes": true,
+    "opener_focus_restored": true
+  },
+  "main_student_ai_readback": {
+    "http": 200,
+    "completed_results": 4,
+    "origin": "live",
+    "model": "openai/gpt-oss-120b",
+    "newest_date": "2026-12-13",
+    "all_reviews_pending": true,
+    "new_provider_calls": 0
+  }
 }

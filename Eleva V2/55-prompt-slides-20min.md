@@ -7,10 +7,10 @@ Data: 14/12/2026. Apresentação: 16/12. Este arquivo traz **um prompt pronto**;
 | Anexo | Arquivo | Para quê |
 |---|---|---|
 | TCC | o PDF final do TCC; sem ele, `TCC-Eleva-md/TCC-Eleva.md` | origem: problema, objetivo, público, requisitos |
-| Validação técnica | `Eleva V2/53-validacao-estabilizacao-20261214.md` | o que foi de fato feito, testado e o que falta |
+| Validação técnica | `Eleva V2/64-entrega-mobile-banca.md` | o que foi de fato feito, testado e o que falta |
 | Lumi | `alfabeta/src/assets/mascot/lumi-welcome-v1.png` | mascote (use sobre fundo claro e confira a borda) |
 | Logo/ícone | sua logo oficial, se tiver; senão `alfabeta/src/assets/images/icon.png` | identidade. O repositório não tem arquivo de logo oficial |
-| Capturas | os seis PNG de `TCC Imagens/2026-12-14-estabilizacao/` | telas reais (web responsiva, dados sintéticos) |
+| Capturas | os PNG selecionados de `TCC Imagens/2026-12-14-banca-final/` | telas reais (web responsiva, dados sintéticos) |
 | Exemplo de slides | o seu modelo | **somente estilo** |
 
 Não anexe `.eleva-local/`, `.env`, folhas de acesso ou qualquer arquivo com senha.
@@ -26,7 +26,7 @@ Não anexe `.eleva-local/`, `.env`, folhas de acesso ou qualquer arquivo com sen
 ```text
 Crie a apresentação de defesa do meu TCC sobre o Elevva, um aplicativo educacional de apoio à alfabetização infantil. Escreva tudo em português do Brasil.
 
-SITUAÇÃO DA PUBLICAÇÃO: versão 1.0.6 publicada em API/web/Libras, migration aplicada e 44 verificações remotas aprovadas em 14/12. APK 1.0.6 obtido e testado pelo usuário, que pediu outra rodada de UX. Consulte também os documentos 56–58 e use as capturas mais recentes fornecidas. Não apresente mudanças locais posteriores como já incluídas no APK 1.0.6.
+SITUAÇÃO DA PUBLICAÇÃO: API/web 1.0.8 publicadas no Railway; APK 1.0.8 (9) concluído e inspecionado, ainda sem aceite físico desta versão. 341 testes automatizados e 44 verificações HTTP remotas aprovados. Consulte os documentos 63/64 e as capturas móveis finais. Não declarar produção irrestrita, certificação de acessibilidade ou testes Android não executados.
 
 ENTREGÁVEIS
 - PPTX 16:9 editável: textos, caixas e diagramas como objetos nativos, nunca o slide inteiro como imagem.
@@ -37,7 +37,7 @@ Antes de entregar, renderize os slides, confira cortes, sobreposições, legibil
 
 FONTES, EM ORDEM
 1. O TCC anexado é a origem do problema, do objetivo, do público e dos requisitos.
-2. Os documentos 53 (base 1.0.6) e 59 (revisão UX 1.0.7) informam o que foi implementado, testado e o que falta. Use o 59 para os caminhos atuais e o 54 para a publicação da base. Onde o TCC divergir, não converta promessa em teste executado.
+2. Os documentos 53 (base), 59 (revisão anterior) e 64 (fechamento mobile 1.0.8) informam o que foi implementado, testado e o que falta. Use os documentos63/64 para os caminhos atuais e o 54 para a publicação da base. Onde o TCC divergir, não converta promessa em teste executado.
 3. O exemplo de slides anexado serve apenas como referência de estilo (composição, ritmo, hierarquia). Não copie textos, números, nomes, logos, imagens nem contexto dele.
 Se algo não estiver nas fontes, não inclua. Pergunte ou marque como [confirmar].
 
@@ -67,7 +67,7 @@ Acessibilidade: tema claro/escuro, alto contraste, texto ampliado, movimento, le
 IA: apoia a criação de aulas e a análise de evidências, com contexto da BNCC recuperado pelo servidor; valida a saída; o adulto revisa. A análise coletiva usa dados agregados, sem nomes. A IA não diagnostica, não define nível sozinha e não publica nada. O recorte da BNCC usado não é a BNCC inteira.
 
 Slide 5 — Resultados e limites (1:20)
-Revisão de UX: "148 testes do aplicativo aprovados, em 53 suítes" (documento 59). A base 1.0.6 também teve 170 testes backend e 8 de identidade aprovados (documento 53); não diga que foram todos reexecutados nesta revisão visual nem some medições históricas como testes adicionais. Tipos, lint e exportações web e Android (JS/Hermes) aprovados. Percursos sintéticos verificados no navegador; 44 verificações remotas da publicação 1.0.6 estão no documento 54.
+Fechamento mobile 1.0.8: "341 testes aprovados: 161 do aplicativo em 55 suítes, 172 backend e 8 identidade", todos reexecutados nesta rodada (documento64). Não some a esse número as medições históricas dos documentos53/59. Tipos, lint e exportações web e Android (JS/Hermes) aprovados. Percursos sintéticos verificados no navegador; 44 verificações remotas da rodada 1.0.8 estão no recibo banca-mobile-smoke-remoto.json (documento64).
 Na mesma tela, com o mesmo destaque, os limites: quantidade de testes não é cobertura; sem auditoria WCAG; TalkBack e VoiceOver não verificados; execução no Android da nova versão pendente, salvo confirmação minha; qualidade pedagógica das sugestões da IA e da tradução em Libras não comprovada.
 O TCC registra 92 testes em 19/11/2026: é uma medição anterior; não some nem misture os dois números.
 Validação com pedagoga (TCC, seção 9.4): o usuário informou que o app foi avaliado de forma geral. Apresente como relato qualitativo, sem nome no slide, percentual, número inventado de participantes ou alegação de ganho de aprendizagem. Não extrapole para qualidade comprovada de toda geração da IA.
