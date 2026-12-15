@@ -1,5 +1,6 @@
 import React from 'react';
 import * as RN from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import { LessonLibraryScreen } from './LibraryScreen';
@@ -157,8 +158,12 @@ beforeEach(() => {
   mockUsageReload.mockReset();
   mockNavigate.mockReset();
   lastUsagePath = null;
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
   jest
     .spyOn(RN.Dimensions, 'get')
+    .mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
+  jest
+    .spyOn(RN, 'useWindowDimensions')
     .mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
   mockPagedState = {
     items: [availableLesson, draftLesson],
@@ -198,7 +203,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test('lesson card keeps a compact single-row action bar and moves secondary actions to the labeled More menu', async () => {
+test('lesson actions sheet highlights a single primary Disponibilizar CTA with short description and opens usage in a dedicated separate sheet', async () => {
   const view = render(
     <ThemeProvider>
       <LessonLibraryScreen {...screenProps} />
@@ -211,7 +216,7 @@ test('lesson card keeps a compact single-row action bar and moves secondary acti
   expect(view.getByRole('tab', { name: 'Recebidas' })).toBeTruthy();
   expect(view.getByRole('tab', { name: 'Explorar' })).toBeTruthy();
 
-  // Available lesson card: primary CTA + Edit + More only (no loose Archive / Usage icons).
+  // Available lesson card: primary CTA + Edit + More only.
   expect(
     view.getByRole('button', { name: 'Disponibilizar aula As letras ao nosso redor para turmas' }),
   ).toBeTruthy();
@@ -220,20 +225,64 @@ test('lesson card keeps a compact single-row action bar and moves secondary acti
     view.getByRole('button', { name: 'Mais ações para As letras ao nosso redor' }),
   ).toBeTruthy();
   expect(view.queryByRole('button', { name: /Arquivar aula As letras/ })).toBeNull();
-  expect(view.queryByRole('button', { name: /Consultar onde está sendo usada/ })).toBeNull();
 
-  // Open More menu: labeled actions are preserved.
+  // Open Actions sheet: single primary Disponibilizar with short description + separated secondary sections.
   fireEvent.press(view.getByRole('button', { name: 'Mais ações para As letras ao nosso redor' }));
+  expect(
+    view.getByText('Envie esta versão para turmas ou estudantes com vínculo ativo.'),
+  ).toBeTruthy();
+  expect(
+    view.getByRole('button', { name: 'Disponibilizar aula aos estudantes e turmas' }),
+  ).toBeTruthy();
+  expect(view.getByRole('button', { name: 'Ver uso e destinatários' })).toBeTruthy();
   expect(view.getByRole('button', { name: 'Visualizar telas desta versão' })).toBeTruthy();
-  expect(view.getByRole('button', { name: 'Onde está sendo usada' })).toBeTruthy();
   expect(view.getByRole('button', { name: 'Compartilhar com outro professor' })).toBeTruthy();
   expect(view.getByRole('button', { name: 'Arquivar aula' })).toBeTruthy();
 
-  // Navigate to usage details inside the labeled menu.
-  fireEvent.press(view.getByRole('button', { name: 'Onde está sendo usada' }));
-  await waitFor(() => expect(view.getByText(/1º Ano A \(EMEF Aurora\)/)).toBeTruthy());
-  expect(view.getByText(/Alice · Concluída/)).toBeTruthy();
+  // Open dedicated Usage sheet: no competing edit/archive/share CTAs mixed in.
+  fireEvent.press(view.getByRole('button', { name: 'Ver uso e destinatários' }));
+  await waitFor(() => expect(view.getByText('Uso e destinatários')).toBeTruthy());
+  expect(view.queryByRole('button', { name: 'Arquivar aula' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Compartilhar com outro professor' })).toBeNull();
+  expect(view.getByText('Alice')).toBeTruthy();
+  expect(view.getByText('Concluída')).toBeTruthy();
+
+  // Switch to Turmas and Vínculos tabs inside dedicated usage sheet.
+  fireEvent.press(view.getByRole('tab', { name: 'Turmas' }));
+  expect(view.getByText('1º Ano A')).toBeTruthy();
+  expect(view.getByText('EMEF Aurora')).toBeTruthy();
+  expect(view.getByText('1/2 concluídas')).toBeTruthy();
+
+  fireEvent.press(view.getByRole('tab', { name: 'Vínculos' }));
   expect(view.getByText(/Compartilhamentos com professores: 1/)).toBeTruthy();
+});
+
+test('share with teacher opens a dedicated subview without competing with Disponibilizar', async () => {
+  mockRun.mockImplementation(async (_path, _body, onSuccess) => {
+    onSuccess?.({});
+  });
+  const view = render(
+    <ThemeProvider>
+      <LessonLibraryScreen {...screenProps} />
+    </ThemeProvider>,
+  );
+
+  fireEvent.press(view.getByRole('button', { name: 'Mais ações para As letras ao nosso redor' }));
+  fireEvent.press(view.getByRole('button', { name: 'Compartilhar com outro professor' }));
+
+  // Share subview isolates the form and puts submit CTA in footer; Disponibilizar is not competing.
+  expect(view.queryByRole('button', { name: 'Disponibilizar aula aos estudantes e turmas' })).toBeNull();
+  fireEvent.changeText(view.getByLabelText('Identificador da conta do professor'), 'prof-2');
+  fireEvent.press(view.getByRole('button', { name: 'Enviar aula ao professor' }));
+
+  await waitFor(() => expect(mockRun).toHaveBeenCalledTimes(1));
+  expect(mockRun.mock.calls[0][0]).toBe('/lessons/lesson-1/shares');
+  expect(mockRun.mock.calls[0][1]).toEqual({
+    revision_id: 'rev-1',
+    recipient_id: 'prof-2',
+    can_copy: true,
+    can_redistribute: false,
+  });
 });
 
 test('draft lesson deletes only via labeled More menu and respects usage.delete.allowed', async () => {
@@ -247,7 +296,6 @@ test('draft lesson deletes only via labeled More menu and respects usage.delete.
     </ThemeProvider>,
   );
 
-  // Draft card shows Continuar edição + Mais ações (no loose Trash icon).
   expect(
     view.getByRole('button', { name: 'Continuar edição da aula Rascunho de sílabas' }),
   ).toBeTruthy();
@@ -272,7 +320,7 @@ test('cached lessons still render alongside a background revalidation error noti
   expect(view.getByText('Sem conexão agora.')).toBeTruthy();
 });
 
-test('usage tab shows partial-list warning and navigates pages with Próximos and Anteriores', () => {
+test('dedicated usage sheet shows partial-list notice and paginates via pinned footer Próximos / Anteriores', () => {
   mockUsageResponse = {
     loading: false,
     error: '',
@@ -301,7 +349,7 @@ test('usage tab shows partial-list warning and navigates pages with Próximos an
   );
 
   fireEvent.press(view.getByRole('button', { name: 'Mais ações para As letras ao nosso redor' }));
-  fireEvent.press(view.getByRole('button', { name: 'Onde está sendo usada' }));
+  fireEvent.press(view.getByRole('button', { name: 'Ver uso e destinatários' }));
 
   expect(lastUsagePath).toBe('/lessons/lesson-1/usage?offset=0&limit=20');
   expect(view.getByText(/Lista parcial: exibindo 1 a 20 de 35 destinatários/)).toBeTruthy();
@@ -342,7 +390,7 @@ test('draft delete confirmation waits for usage.delete.allowed and shows error +
   fireEvent.press(view.getByRole('button', { name: 'Tentar novamente' }));
   expect(mockUsageReload).toHaveBeenCalledTimes(1);
 
-  // Once usage.delete.allowed is loaded as true, confirm button appears.
+  // Once usage.delete.allowed is loaded as true, confirm button appears in footer.
   mockUsageResponse = {
     loading: false,
     error: '',
@@ -385,7 +433,6 @@ test('restoring an archived published lesson warns that it returns as draft and 
     </ThemeProvider>,
   );
 
-  // Upfront notice inside More menu before restoring.
   fireEvent.press(
     view.getByRole('button', { name: 'Mais ações para Aula Arquivada Publicada' }),
   );
@@ -401,4 +448,31 @@ test('restoring an archived published lesson warns that it returns as draft and 
       /Aula “Aula Arquivada Publicada” restaurada como rascunho.*publique novamente/,
     ),
   ).toBeTruthy();
+});
+
+test('renders cleanly at 320px width with 1.5x font scale and high contrast mode', async () => {
+  jest
+    .spyOn(RN.Dimensions, 'get')
+    .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 1.5 });
+  jest
+    .spyOn(RN, 'useWindowDimensions')
+    .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 1.5 });
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+    JSON.stringify({ theme: 'light', contrast: true, font_scale: 1.5 }),
+  );
+
+  const view = render(
+    <ThemeProvider>
+      <LessonLibraryScreen {...screenProps} />
+    </ThemeProvider>,
+  );
+
+  await waitFor(() => expect(view.getByText('As letras ao nosso redor')).toBeTruthy());
+  fireEvent.press(view.getByRole('button', { name: 'Mais ações para As letras ao nosso redor' }));
+  expect(
+    view.getByRole('button', { name: 'Disponibilizar aula aos estudantes e turmas' }),
+  ).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Ver uso e destinatários' }));
+  expect(view.getByText('Uso e destinatários')).toBeTruthy();
+  expect(view.getByText('Concluída')).toBeTruthy();
 });

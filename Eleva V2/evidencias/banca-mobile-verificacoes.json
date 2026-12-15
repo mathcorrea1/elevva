@@ -1,0 +1,40 @@
+{
+  "version": "1.0.8",
+  "android_version_code": 9,
+  "frontend": {
+    "passed": 160,
+    "suites": 55,
+    "failed": 0
+  },
+  "backend": {
+    "passed": 172,
+    "failed": 0
+  },
+  "identity": {
+    "passed": 8,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "web_export": "passed",
+  "android_js_export": "passed",
+  "libras_web": {
+    "translate_http": 200,
+    "avatar_canvas": true,
+    "physical_android_verified": false
+  },
+  "scenario": {
+    "synthetic": true,
+    "trail": "Caminho das palavras",
+    "students_assigned": 3,
+    "main_student_case": "alice",
+    "ai_called": false,
+    "identity_changed": false,
+    "grants_changed": false,
+    "history_deleted": false,
+    "pedagogical_approval_fabricated": false
+  },
+  "backup_sha256": "4ab85172be123992f203905816f6f2b66b0738fd5e31762c97b51b10b1071afc",
+  "production_readiness_certified": false,
+  "new_apk": "not requested yet"
+}

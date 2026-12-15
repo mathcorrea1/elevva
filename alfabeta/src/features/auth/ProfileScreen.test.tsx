@@ -146,3 +146,9 @@ test('identifier sheet preserves UC011 link action and logout sheet requires con
   fireEvent.press(logoutButtons[logoutButtons.length - 1]);
   expect(mockLogout).toHaveBeenCalled();
 });
+
+test('Libras is directly discoverable on the profile without opening help', () => {
+  const view = renderProfile();
+  fireEvent.press(view.getByRole('button', { name: 'Apoio em Libras' }));
+  expect(mockOpenLibras).toHaveBeenCalled();
+});

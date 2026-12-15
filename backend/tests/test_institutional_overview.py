@@ -68,3 +68,47 @@ def test_authorized_manager_can_create_school_after_family_context_without_globa
     assert created.status_code == 200 and created.json()['owner_id'] == 'test-Q'
     assert client.get('/students/synthetic-lia', headers=headers('Q')).status_code == 404
     assert client.post('/schools', json={'name': 'Sem autorização'}, headers=headers('B', 'guardian-new-school')).status_code == 403
+
+
+def test_summary_of_all_authorized_schools_is_unique_and_isolated(client):
+    """Two schools sharing people and one student count each of them once."""
+    from app.features import models as m
+    empty = client.get('/institutional/overview', headers=headers('Q')).json()
+    assert empty['summary'] is None and empty['scope'] == 'all_authorized_schools'
+    single = client.get('/institutional/overview', headers=headers('P')).json()
+    assert single['summary']['school_count'] == 1
+    scoped = client.get('/institutional/overview?school_id=synthetic-school', headers=headers('P')).json()
+    assert scoped['scope'] == 'school' and 'school_count' not in scoped['summary']
+    assert {**scoped['summary'], 'school_count': 1} == single['summary']
+
+    override = app.dependency_overrides[session]
+    with next(override()) as db:
+        first_room = db.query(m.Classroom).filter_by(school_id='synthetic-school').first()
+        student_id = db.query(m.Enrollment).filter_by(classroom_id=first_room.id).first().student_id
+        second = m.School(name='Segunda escola fictícia', owner_id='test-P')
+        db.add(second)
+        db.flush()
+        room = m.Classroom(name='Turma compartilhada', school_id=second.id, teacher_id=first_room.teacher_id)
+        db.add(room)
+        db.flush()
+        db.add(m.Enrollment(student_id=student_id, classroom_id=room.id))
+        # A school managed by someone else must never enter the totals.
+        foreign = m.School(name='Escola alheia fictícia', owner_id='test-Q')
+        db.add(foreign)
+        db.flush()
+        db.add(m.Classroom(name='Turma alheia', school_id=foreign.id, teacher_id='test-Q'))
+        db.commit()
+
+    combined = client.get('/institutional/overview', headers=headers('P')).json()
+    assert combined['pagination']['total'] == 2
+    assert combined['school_count'] == combined['summary']['school_count'] == 2
+    assert combined['summary']['classrooms'] == single['summary']['classrooms'] + 1
+    for field in ('students', 'team_members', 'completed_tasks', 'finished_attempts', 'observations', 'pending_followups'):
+        assert combined['summary'][field] == single['summary'][field], field
+    assert combined['series'] == single['series']
+    # Totals describe every managed school, not only the returned page.
+    paged = client.get('/institutional/overview?offset=20', headers=headers('P')).json()
+    assert paged['schools'] == [] and paged['summary'] == combined['summary']
+    other = client.get('/institutional/overview', headers=headers('Q')).json()
+    assert other['summary']['school_count'] == 1 and other['summary']['students'] == 0
+    assert other['summary']['classrooms'] == 1 and other['summary']['completed_tasks'] == 0

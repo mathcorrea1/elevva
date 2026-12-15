@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import * as RN from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import { CatalogScreen } from './CatalogScreen';
 import type { TrailSummary } from './types';
@@ -120,13 +122,19 @@ beforeEach(() => {
   mockRun.mockReset();
   mockUsageReload.mockReset();
   lastUsagePath = null;
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
+  jest
+    .spyOn(RN, 'useWindowDimensions')
+    .mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
   mockUsageState = {
     loading: false,
     refreshing: false,
     error: '',
     data: {
       recipients: { total: 25, completed: 10, in_progress: 10, not_started: 5, pending_assessment: 0 },
-      classrooms: [],
+      classrooms: [
+        { id: 'c-1', name: '1º Ano A', school_name: 'EMEF Aurora', students: 15, completed: 8 },
+      ],
       students: Array.from({ length: 20 }, (_, i) => ({
         id: 's-' + (i + 1),
         name: 'Estudante ' + (i + 1),
@@ -141,7 +149,11 @@ beforeEach(() => {
   };
 });
 
-test('trail usage shows partial-list warning and supports Próximos / Anteriores pagination', () => {
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+test('trail options sheet puts Disponibilizar first with short description and opens usage in a dedicated separate sheet with pagination', () => {
   const view = render(
     <ThemeProvider>
       <CatalogScreen navigation={{ navigate: jest.fn() }} />
@@ -149,9 +161,22 @@ test('trail usage shows partial-list warning and supports Próximos / Anteriores
   );
 
   fireEvent.press(view.getByRole('button', { name: 'Mais opções da trilha Trilha das Letras' }));
-  fireEvent.press(view.getByRole('button', { name: 'Onde está sendo usada' }));
+  expect(
+    view.getByText('Envie esta trilha para turmas ou estudantes com vínculo ativo.'),
+  ).toBeTruthy();
+  expect(
+    view.getByRole('button', { name: 'Disponibilizar trilha para turmas e estudantes' }),
+  ).toBeTruthy();
+  expect(view.getByRole('button', { name: 'Ver uso e destinatários' })).toBeTruthy();
+
+  fireEvent.press(view.getByRole('button', { name: 'Ver uso e destinatários' }));
 
   expect(lastUsagePath).toBe('/trails/trail-1/usage?offset=0&limit=20');
+  // Dedicated usage sheet does not mix edit/archive actions.
+  expect(view.queryByRole('button', { name: 'Editar trilha' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Arquivar trilha' })).toBeNull();
+  expect(view.getByText('Estudante 1')).toBeTruthy();
+  expect(view.getAllByText('Em andamento').length).toBeGreaterThan(0);
   expect(view.getByText(/Lista parcial: exibindo 1 a 20 de 25 destinatários/)).toBeTruthy();
 
   fireEvent.press(view.getByRole('button', { name: 'Próximos' }));
@@ -160,6 +185,11 @@ test('trail usage shows partial-list warning and supports Próximos / Anteriores
 
   fireEvent.press(view.getByRole('button', { name: 'Anteriores' }));
   expect(lastUsagePath).toBe('/trails/trail-1/usage?offset=0&limit=20');
+
+  // Switch to Turmas tab inside dedicated usage sheet.
+  fireEvent.press(view.getByRole('tab', { name: 'Turmas' }));
+  expect(view.getByText('1º Ano A')).toBeTruthy();
+  expect(view.getByText('8/15 concluídas')).toBeTruthy();
 });
 
 test('trail draft delete confirmation stays hidden during loading or usage error and offers retry', () => {
@@ -190,4 +220,27 @@ test('trail draft delete confirmation stays hidden during loading or usage error
   expect(view.queryByRole('button', { name: 'Confirmar exclusão do rascunho' })).toBeNull();
   fireEvent.press(view.getByRole('button', { name: 'Tentar novamente' }));
   expect(mockUsageReload).toHaveBeenCalledTimes(1);
+});
+
+test('renders trail catalog and dedicated usage sheet cleanly at 320px high contrast 1.5x font', async () => {
+  jest
+    .spyOn(RN, 'useWindowDimensions')
+    .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 1.5 });
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+    JSON.stringify({ theme: 'dark', contrast: true, font_scale: 1.5 }),
+  );
+
+  const view = render(
+    <ThemeProvider>
+      <CatalogScreen navigation={{ navigate: jest.fn() }} />
+    </ThemeProvider>,
+  );
+
+  await waitFor(() => expect(view.getByText('Trilha das Letras')).toBeTruthy());
+  fireEvent.press(view.getByRole('button', { name: 'Mais opções da trilha Trilha das Letras' }));
+  expect(
+    view.getByRole('button', { name: 'Disponibilizar trilha para turmas e estudantes' }),
+  ).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Ver uso e destinatários' }));
+  expect(view.getByText('Uso e destinatários')).toBeTruthy();
 });

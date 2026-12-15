@@ -1,7 +1,7 @@
 /** Public product instructions only. Never register lesson, profile or report content here. */
 export const publicLibrasHelp: Record<string, string> = {
   navigation:
-    'Vamos começar. Em Trilhas, escolha um caminho e continue suas aulas. Perfil reúne sua conta e as configurações. Voltar retorna à tela anterior sem encerrar sua conta.',
+    'Use a barra inferior para abrir as áreas do seu acesso. Perfil reúne sua conta, as configurações e o apoio em Libras. Voltar retorna à tela anterior sem encerrar sua conta.',
   learner:
     'Vamos começar. Em Aprender, continue sua próxima atividade. Em Trilhas, escolha um caminho. Meu espaço reúne suas preferências e permite sair deste acesso.',
   lessons:

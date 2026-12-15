@@ -48,8 +48,8 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
   const [invites, setInvites] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
-  const availableJourneys = (data.data?.available_journeys || []).filter((j): j is AdultJourney =>
-    j in journeyLabels,
+  const availableJourneys = (data.data?.available_journeys || []).filter(
+    (j): j is AdultJourney => j in journeyLabels,
   );
   const canSwitchJourney = availableJourneys.length > 1;
 
@@ -88,6 +88,12 @@ export function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
         title="Configurações e acessibilidade"
         detail="Tema, contraste, tamanho do texto, leitura e Libras"
         onPress={() => navigation.navigate('Settings')}
+      />
+      <MenuRow
+        icon={Hand}
+        title="Apoio em Libras"
+        detail="Abrir o VLibras para instruções · precisa de internet"
+        onPress={openLibras}
       />
       {canSwitchJourney && (
         <MenuRow

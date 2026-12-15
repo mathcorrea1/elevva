@@ -705,6 +705,9 @@ function Root() {
   );
 }
 export function ElevaRoot() {
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.lang = 'pt-BR';
+  }, []);
   const [fontsLoaded, fontError] = useFonts({
     Poppins_400Regular,
     Poppins_500Medium,

@@ -1,4 +1,6 @@
 import React from 'react';
+import * as RN from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import { AssignSheet, MAX_CLASSROOMS, MAX_STUDENTS } from './AssignSheet';
@@ -72,6 +74,10 @@ jest.mock('@/shared/data/paged', () => ({
 
 beforeEach(() => {
   mockRun.mockReset();
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
+  jest
+    .spyOn(RN, 'useWindowDimensions')
+    .mockReturnValue({ width: 390, height: 844, scale: 2, fontScale: 1 });
   mockClassrooms = [
     {
       id: 'room-1',
@@ -83,6 +89,10 @@ beforeEach(() => {
     },
   ];
   mockDirectStudents = [];
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 test('selecting a whole classroom sends classroom_ids; choosing specific students sends only student_ids and shows pending assessment feedback', async () => {
@@ -98,6 +108,11 @@ test('selecting a whole classroom sends classroom_ids; choosing specific student
       />
     </ThemeProvider>,
   );
+
+  // Short clear description before recipients and concise mode tabs.
+  expect(view.getByText(/Escolha turmas ou estudantes com vínculo ativo/)).toBeTruthy();
+  expect(view.getByRole('tab', { name: 'Por turma' })).toBeTruthy();
+  expect(view.getByRole('tab', { name: 'Por estudante' })).toBeTruthy();
 
   fireEvent.press(view.getByRole('button', { name: 'Selecionar turma 1º Ano A' }));
   fireEvent.press(
@@ -180,7 +195,7 @@ test('enforces the 100-student UI limit with explicit prevention and message', a
     </ThemeProvider>,
   );
 
-  fireEvent.press(view.getByRole('tab', { name: 'Estudantes avulsos' }));
+  fireEvent.press(view.getByRole('tab', { name: 'Por estudante' }));
 
   for (let i = 1; i <= MAX_STUDENTS; i++) {
     // Press through the visible text; resolving the entire accessible tree 100 times is costly.
@@ -202,3 +217,62 @@ test('enforces the 100-student UI limit with explicit prevention and message', a
   // This integration scenario performs 101 complete RN interactions; it is not a latency test.
   // Keep every limit assertion and give only this high-volume scenario a Windows CI budget.
 }, 20000);
+
+test('preserves school -> classroom filtering, trail version payload, and renders cleanly at 320px high contrast 1.5x font', async () => {
+  jest
+    .spyOn(RN, 'useWindowDimensions')
+    .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 1.5 });
+  (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+    JSON.stringify({ theme: 'dark', contrast: true, font_scale: 1.5 }),
+  );
+  mockClassrooms = [
+    {
+      id: 'room-1',
+      name: '1º Ano A',
+      school_id: 'school-1',
+      school_name: 'EMEF Aurora',
+      students: 12,
+      pending_assessment: 0,
+    },
+    {
+      id: 'room-2',
+      name: '2º Ano B',
+      school_id: 'school-2',
+      school_name: 'EMEF Horizonte',
+      students: 10,
+      pending_assessment: 0,
+    },
+  ];
+  mockRun.mockImplementation(async (_path, _body, onSuccess) => {
+    onSuccess?.({ assigned: 10, created: 10, already_assigned: 0, pending_assessment: 0 });
+  });
+
+  const view = render(
+    <ThemeProvider>
+      <AssignSheet
+        trail
+        lesson={{ id: 't-1', title: 'Trilha das Letras', version: 3 }}
+        close={jest.fn()}
+      />
+    </ThemeProvider>,
+  );
+
+  await waitFor(() => expect(view.getByText('1. Escola')).toBeTruthy());
+  expect(view.getByText('VERSÃO 3')).toBeTruthy();
+
+  fireEvent.press(view.getByRole('button', { name: 'EMEF Horizonte' }));
+  expect(view.queryByText('1º Ano A')).toBeNull();
+  expect(view.getByText('2º Ano B')).toBeTruthy();
+
+  fireEvent.press(view.getByRole('button', { name: 'Selecionar turma 2º Ano B' }));
+  fireEvent.press(view.getByRole('button', { name: 'Disponibilizar trilha' }));
+
+  await waitFor(() => expect(mockRun).toHaveBeenCalledTimes(1));
+  expect(mockRun.mock.calls[0][0]).toBe('/trails/t-1/assign');
+  expect(mockRun.mock.calls[0][1]).toEqual({
+    version: 3,
+    student_ids: [],
+    classroom_ids: ['room-2'],
+    school_ids: [],
+  });
+});

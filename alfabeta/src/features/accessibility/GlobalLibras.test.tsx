@@ -51,6 +51,8 @@ test('adult translator requires explicit consent and blocks private contact data
     </LibrasProvider>,
   );
   fireEvent.press(view.getByRole('button', { name: 'Abrir Libras' }));
+  expect(view.queryByLabelText(/Instrução para traduzir/)).toBeNull();
+  fireEvent.press(view.getByRole('tab', { name: 'Digitar instrução' }));
   const input = view.getByLabelText(/Instrução para traduzir/);
   const consentBtn = view.getByRole('button', {
     name: 'Revisei o trecho e autorizo o envio ao VLibras',

@@ -4,7 +4,7 @@ import { Hand, RotateCcw } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
 import { Action, Copy, Field, Notice } from '@/shared/ui';
 import { Sheet } from '@/shared/ui/Sheet';
-import { Badge, Pills, SegmentedTabs } from '@/shared/ui/learning';
+import { Badge, Pills, SegmentedTabs, Disclosure } from '@/shared/ui/learning';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { allowedFragment, isolatedFrameURL } from './translation';
 import { Libras } from './Libras';
@@ -29,10 +29,12 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
   const frame = useRef<HTMLIFrameElement>(null);
   const nativeFrame = useRef<WebView>(null);
 
-  const activeText = adult && mode === 'custom' ? customText.trim() : help[topic] || help.navigation;
-  const canSendText = adult && mode === 'custom'
-    ? activeText.length <= ADULT_CUSTOM_LIMIT && allowedFragment(activeText)
-    : isPublicLibrasHelp(activeText);
+  const activeText =
+    adult && mode === 'custom' ? customText.trim() : help[topic] || help.navigation;
+  const canSendText =
+    adult && mode === 'custom'
+      ? activeText.length <= ADULT_CUSTOM_LIMIT && allowedFragment(activeText)
+      : isPublicLibrasHelp(activeText);
   const customBlocked =
     adult &&
     mode === 'custom' &&
@@ -45,7 +47,7 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
     setFailed('');
     setFrameStatus('');
     setConsent(false);
-    setMode(adult ? 'custom' : 'preset');
+    setMode('preset');
     setTopic(learner ? 'learner' : 'navigation');
   }, [adult, learner]);
 
@@ -204,7 +206,10 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
                   onMessage={(event) => {
                     try {
                       const parsed = JSON.parse(event.nativeEvent.data);
-                      if (parsed?.type === 'elevva-libras-status' && typeof parsed.message === 'string')
+                      if (
+                        parsed?.type === 'elevva-libras-status' &&
+                        typeof parsed.message === 'string'
+                      )
                         setFrameStatus(parsed.message);
                     } catch {
                       /* Ignore malformed postMessage payloads from external widget. */
@@ -335,7 +340,9 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
               Somente o trecho autorizado acima vai ao serviço externo. Aulas privadas, respostas,
               perfis e relatórios nunca são enviados automaticamente.
             </Copy>
-            <Libras showLauncher={false} />
+            <Disclosure title="Sobre o apoio em Libras">
+              <Libras showLauncher={false} />
+            </Disclosure>
           </>
         )}
       </Sheet>

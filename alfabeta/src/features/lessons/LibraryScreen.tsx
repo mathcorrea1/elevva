@@ -14,6 +14,7 @@ import {
   Users,
   MoreHorizontal,
   Eye,
+  ArrowLeft,
 } from 'lucide-react-native';
 import { Action, Card, Copy, Field, Notice } from '@/shared/ui';
 import { Badge, Pills, Disclosure, SegmentedTabs } from '@/shared/ui/learning';
@@ -64,6 +65,9 @@ type LessonUsage = {
   delete: { allowed: boolean; reason?: string };
 };
 
+type ActionView = 'menu' | 'share' | 'archive' | 'delete';
+type UsageSection = 'students' | 'classrooms' | 'links';
+
 const statusLabels: Record<string, string> = {
   '': 'Todas',
   available: 'Disponíveis',
@@ -77,13 +81,39 @@ const studentStateLabel: Record<string, string> = {
   not_started: 'Não iniciada',
 };
 
+function StatusPill({ state }: { state: 'completed' | 'in_progress' | 'not_started' }) {
+  const { colors, preferences } = useTheme();
+  const label = studentStateLabel[state] || state;
+  const borderColor =
+    state === 'completed'
+      ? colors.success
+      : state === 'in_progress'
+        ? colors.primary
+        : colors.border;
+  const backgroundColor =
+    state === 'completed' || state === 'in_progress' ? colors.primarySoft : colors.mutedSurface;
+  return (
+    <View
+      style={{
+        alignSelf: 'flex-start',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 999,
+        borderWidth: preferences.contrast ? 2 : 1,
+        borderColor,
+        backgroundColor,
+      }}
+    >
+      <Copy size="caption">{label}</Copy>
+    </View>
+  );
+}
+
 export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLibrary'>) {
-  const { colors } = useTheme();
+  const { colors, preferences } = useTheme();
   const save = useCommand();
   const [scope, setScope] = useState('mine');
   const [status, setStatus] = useState('');
-  const [confirmArchive, setConfirmArchive] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('');
   const [filters, setFilters] = useState(false);
@@ -96,20 +126,25 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
       (level ? '&level=' + level : '') +
       (scope === 'mine' && status ? '&status=' + status : ''),
   );
+
+  // Separate sheets/views: Actions panel vs dedicated Usage & Recipients panel.
   const [selected, setSelected] = useState<Lesson | null>(null);
-  const [sheetTab, setSheetTab] = useState<'actions' | 'usage'>('actions');
+  const [actionView, setActionView] = useState<ActionView>('menu');
+  const [usageLesson, setUsageLesson] = useState<Lesson | null>(null);
+  const [usageSection, setUsageSection] = useState<UsageSection>('students');
   const [usageOffset, setUsageOffset] = useState(0);
+
   const [restoreNotice, setRestoreNotice] = useState('');
   const [assign, setAssign] = useState<Lesson | null>(null);
-  const [sharing, setSharing] = useState(false);
   const [recipient, setRecipient] = useState('');
   const [canCopy, setCanCopy] = useState(true);
   const [redistribute, setRedistribute] = useState(false);
   const [preview, setPreview] = useState<Lesson | null>(null);
 
+  const usageTarget = usageLesson || (selected && actionView === 'delete' ? selected : null);
   const usage = useResource<LessonUsage>(
-    selected && (sheetTab === 'usage' || confirmDelete)
-      ? '/lessons/' + selected.id + '/usage?offset=' + usageOffset + '&limit=20'
+    usageTarget
+      ? '/lessons/' + usageTarget.id + '/usage?offset=' + usageOffset + '&limit=20'
       : null,
   );
 
@@ -128,13 +163,32 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
 
   const activeFilterCount = (level ? 1 : 0) + (scope === 'mine' && status ? 1 : 0);
 
-  function openLessonSheet(lesson: Lesson, initialTab: 'actions' | 'usage' = 'actions') {
+  function openLessonActions(lesson: Lesson) {
+    setUsageLesson(null);
     setSelected(lesson);
-    setSheetTab(initialTab);
+    setActionView('menu');
     setUsageOffset(0);
-    setSharing(false);
-    setConfirmArchive(false);
-    setConfirmDelete(false);
+    setRecipient('');
+  }
+
+  function closeLessonActions() {
+    setSelected(null);
+    setActionView('menu');
+    setUsageOffset(0);
+  }
+
+  function openLessonUsage(lesson: Lesson) {
+    setSelected(null);
+    setActionView('menu');
+    setUsageLesson(lesson);
+    setUsageSection('students');
+    setUsageOffset(0);
+  }
+
+  function closeLessonUsage() {
+    setUsageLesson(null);
+    setUsageSection('students');
+    setUsageOffset(0);
   }
 
   function restoreLesson(lesson: Lesson, closeSheet = false) {
@@ -145,8 +199,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
       { version: lesson.version },
       async (restored) => {
         if (closeSheet) {
-          setSelected(null);
-          setUsageOffset(0);
+          closeLessonActions();
         }
         if (wasPublished || restored?.status === 'draft') {
           setRestoreNotice(
@@ -159,6 +212,148 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
       },
     );
   }
+
+  const actionsSheetTitle =
+    actionView === 'share'
+      ? 'Compartilhar com professor'
+      : actionView === 'archive'
+        ? 'Arquivar aula'
+        : actionView === 'delete'
+          ? 'Excluir rascunho'
+          : selected?.title || 'Aula';
+
+  const actionsSheetFooter = (() => {
+    if (!selected) return undefined;
+    if (actionView === 'share') {
+      return (
+        <Action
+          icon={Share2}
+          title="Enviar aula ao professor"
+          disabled={!recipient.trim() || save.busy}
+          onPress={() =>
+            void save.run(
+              '/lessons/' + selected.id + '/shares',
+              {
+                revision_id: selected.revision_id,
+                recipient_id: recipient,
+                can_copy: canCopy,
+                can_redistribute: redistribute,
+              },
+              () => {
+                setActionView('menu');
+                setRecipient('');
+              },
+            )
+          }
+        />
+      );
+    }
+    if (actionView === 'archive') {
+      return (
+        <View style={{ gap: 8 }}>
+          <Action
+            destructive
+            icon={Archive}
+            title="Confirmar arquivamento"
+            disabled={save.busy}
+            onPress={() =>
+              void save.run(
+                '/lessons/' + selected.id + '/archive',
+                { version: selected.version },
+                async () => {
+                  closeLessonActions();
+                  await lessons.reload();
+                },
+              )
+            }
+          />
+          <Action quiet title="Cancelar" onPress={() => setActionView('menu')} />
+        </View>
+      );
+    }
+    if (actionView === 'delete') {
+      const canConfirmDelete =
+        !usage.loading && !usage.refreshing && !usage.error && !!usage.data?.delete.allowed;
+      return (
+        <View style={{ gap: 8 }}>
+          {canConfirmDelete && (
+            <Action
+              destructive
+              icon={Trash2}
+              title="Confirmar exclusão do rascunho"
+              disabled={save.busy}
+              onPress={() =>
+                void save.run(
+                  '/lessons/' + selected.id + '/delete',
+                  { version: selected.version },
+                  async () => {
+                    closeLessonActions();
+                    await lessons.reload();
+                  },
+                )
+              }
+            />
+          )}
+          <Action quiet title="Cancelar" onPress={() => setActionView('menu')} />
+        </View>
+      );
+    }
+    return undefined;
+  })();
+
+  const usageFooter = (() => {
+    if (!usageLesson || !usage.data) return undefined;
+    const studentPage = usage.data.students;
+    const totalRecipients = usage.data.recipients.total;
+    const pageStart = studentPage.length ? usageOffset + 1 : 0;
+    const pageEnd = usageOffset + studentPage.length;
+    const hasMore = usage.data.next_offset !== null;
+    const isPartial = usageOffset > 0 || hasMore || studentPage.length < totalRecipients;
+    const showPagination = usageSection === 'students' && (usageOffset > 0 || hasMore);
+
+    if (showPagination) {
+      return (
+        <View style={{ gap: 10 }}>
+          <Copy muted size="caption">
+            {isPartial
+              ? `Lista parcial: exibindo ${pageStart} a ${pageEnd} de ${totalRecipients} destinatários. Os totais acima consideram todos.`
+              : `Exibindo ${pageStart}–${pageEnd} de ${totalRecipients} destinatários.`}
+          </Copy>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {usageOffset > 0 && (
+              <View style={{ flex: 1, minWidth: 120 }}>
+                <Action
+                  secondary
+                  title="Anteriores"
+                  disabled={usage.loading || usage.refreshing}
+                  onPress={() => setUsageOffset(Math.max(0, usageOffset - 20))}
+                />
+              </View>
+            )}
+            {hasMore && (
+              <View style={{ flex: 1, minWidth: 120 }}>
+                <Action
+                  secondary
+                  title="Próximos"
+                  disabled={usage.loading || usage.refreshing}
+                  onPress={() => setUsageOffset(usage.data!.next_offset!)}
+                />
+              </View>
+            )}
+          </View>
+        </View>
+      );
+    }
+
+    return (
+      <Action
+        secondary
+        icon={ArrowLeft}
+        title="Voltar às ações da aula"
+        onPress={() => openLessonActions(usageLesson)}
+      />
+    );
+  })();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -328,7 +523,7 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                 <IconAction
                   icon={MoreHorizontal}
                   label={'Mais ações para ' + l.title}
-                  onPress={() => openLessonSheet(l, 'actions')}
+                  onPress={() => openLessonActions(l)}
                 />
               </View>
             )}
@@ -361,377 +556,230 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
           </View>
         }
       />
+
+      {/* Dedicated Sheet 1: Actions & separated subviews (share / archive / protected delete) */}
       <Sheet
         visible={!!selected}
-        title={selected?.title || 'Aula'}
-        close={() => {
-          setSelected(null);
-          setUsageOffset(0);
-          setConfirmArchive(false);
-          setConfirmDelete(false);
-        }}
+        title={actionsSheetTitle}
+        close={closeLessonActions}
+        footer={actionsSheetFooter}
       >
         {selected && (
           <>
             <Copy muted size="caption">
-              Versão {selected.version} · autor {selected.author_name || selected.author_id}
+              {selected.title} · versão {selected.version} · autor{' '}
+              {selected.author_name || selected.author_id}
             </Copy>
-            <SegmentedTabs
-              label="Detalhes da aula"
-              value={sheetTab}
-              onChange={(v) => setSheetTab(v as 'actions' | 'usage')}
-              options={[
-                { value: 'actions', label: 'Ações' },
-                { value: 'usage', label: 'Onde está em uso' },
-              ]}
-            />
-            {sheetTab === 'usage' ? (
-              <>
-                {usage.loading && <Skeleton />}
-                {!!usage.error && (
-                  <>
-                    <Notice
-                      error
-                      text="A consulta detalhada de uso não respondeu agora. Tente novamente em instantes."
-                    />
+
+            {actionView === 'menu' && (
+              <View style={{ gap: 16 }}>
+                {/* Primary action block at the top with short description before recipients */}
+                {selected.status !== 'draft' && !selected.archived_at ? (
+                  <View
+                    style={{
+                      padding: 14,
+                      borderRadius: 16,
+                      backgroundColor: colors.primarySoft,
+                      borderWidth: preferences.contrast ? 2 : 1,
+                      borderColor: colors.primary,
+                      gap: 10,
+                    }}
+                  >
+                    <Copy size="caption">
+                      Envie esta versão para turmas ou estudantes com vínculo ativo.
+                    </Copy>
                     <Action
-                      secondary
-                      title="Tentar novamente"
-                      disabled={usage.loading}
-                      onPress={() => void usage.reload()}
+                      icon={Send}
+                      title="Disponibilizar"
+                      accessibilityLabel="Disponibilizar aula aos estudantes e turmas"
+                      onPress={() => {
+                        const target = selected;
+                        closeLessonActions();
+                        setAssign(target);
+                      }}
                     />
-                  </>
-                )}
-                {usage.data && (() => {
-                  const studentPage = usage.data.students;
-                  const totalRecipients = usage.data.recipients.total;
-                  const pageStart = studentPage.length ? usageOffset + 1 : 0;
-                  const pageEnd = usageOffset + studentPage.length;
-                  const hasMore = usage.data.next_offset !== null;
-                  const isPartial =
-                    usageOffset > 0 || hasMore || studentPage.length < totalRecipients;
-                  return (
-                    <>
-                      <Metrics
-                        items={[
-                          { value: totalRecipients, label: 'Destinatários' },
-                          { value: usage.data.recipients.completed, label: 'Concluídas' },
-                          { value: usage.data.recipients.in_progress, label: 'Em andamento' },
-                          { value: usage.data.recipients.not_started, label: 'Não iniciadas' },
-                        ]}
+                  </View>
+                ) : selected.archived_at ? (
+                  <View style={{ gap: 10 }}>
+                    {selected.status === 'published' && (
+                      <Notice text="Ao restaurar uma aula que estava publicada, ela volta como rascunho e precisará ser publicada novamente antes de novas atribuições." />
+                    )}
+                    {scope === 'mine' && selected.permissions?.edit && (
+                      <Action
+                        icon={ArchiveRestore}
+                        title="Restaurar aula"
+                        disabled={save.busy}
+                        onPress={() => restoreLesson(selected, true)}
                       />
-                      {usage.data.recipients.pending_assessment > 0 && (
-                        <Notice
-                          text={`${plural(usage.data.recipients.pending_assessment, 'estudante aguarda', 'estudantes aguardam')} avaliação inicial para liberar a aula.`}
-                        />
-                      )}
-                      {!!usage.data.classrooms.length && (
-                        <Card>
-                          <Copy heading>Turmas</Copy>
-                          {usage.data.classrooms.map((c) => (
-                            <Copy key={c.id}>
-                              {c.name} ({c.school_name}) · {c.completed}/{c.students} concluídas
-                            </Copy>
-                          ))}
-                        </Card>
-                      )}
-                      {!!studentPage.length && (
-                        <Card>
-                          <Copy heading>Estudantes vinculados</Copy>
-                          <Copy muted size="caption">
-                            Exibindo {pageStart}–{pageEnd} de {totalRecipients} estudantes
-                            vinculados.
-                          </Copy>
-                          {isPartial && (
-                            <Notice
-                              text={`Lista parcial: exibindo ${pageStart} a ${pageEnd} de ${totalRecipients} destinatários (até 20 por página). Os totais acima consideram todos os destinatários vinculados.`}
-                            />
-                          )}
-                          {studentPage.map((s) => (
-                            <Copy key={s.id}>
-                              {s.name} · {studentStateLabel[s.state] || s.state}
-                              {s.pending_assessment ? ' · avaliação inicial pendente' : ''}
-                            </Copy>
-                          ))}
-                          {(usageOffset > 0 || hasMore) && (
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                              {usageOffset > 0 && (
-                                <Action
-                                  secondary
-                                  title="Anteriores"
-                                  disabled={usage.loading || usage.refreshing}
-                                  onPress={() => setUsageOffset(Math.max(0, usageOffset - 20))}
-                                />
-                              )}
-                              {hasMore && (
-                                <Action
-                                  secondary
-                                  title="Próximos"
-                                  disabled={usage.loading || usage.refreshing}
-                                  onPress={() => setUsageOffset(usage.data!.next_offset!)}
-                                />
-                              )}
-                            </View>
-                          )}
-                        </Card>
-                      )}
-                      {!!usage.data.trails.length && (
-                        <Card>
-                          <Copy heading>Trilhas que usam esta aula</Copy>
-                          {usage.data.trails.map((t) => (
-                            <Copy key={t.id}>
-                              {t.title} {t.archived ? '(arquivada)' : ''}
-                            </Copy>
-                          ))}
-                        </Card>
-                      )}
-                      {!totalRecipients && !usage.data.trails.length && (
-                        <Copy muted>
-                          Esta aula ainda não foi disponibilizada para turmas ou estudantes.
-                        </Copy>
-                      )}
-                      <Copy muted size="caption">
-                        Compartilhamentos com professores: {usage.data.shares}.
-                      </Copy>
-                    </>
-                  );
-                })()}
-              </>
-            ) : (
-              <>
-                <Action
-                  secondary
-                  icon={Eye}
-                  title="Visualizar telas desta versão"
-                  onPress={() => {
-                    setPreview(selected);
-                    setSelected(null);
-                  }}
-                />
-                <Action
-                  secondary
-                  icon={Users}
-                  title="Onde está sendo usada"
-                  onPress={() => setSheetTab('usage')}
-                />
-                {selected.status !== 'draft' && !selected.archived_at && (
-                  <Action
-                    icon={Send}
-                    title="Disponibilizar aos estudantes e turmas"
-                    onPress={() => {
-                      setAssign(selected);
-                      setSelected(null);
+                    )}
+                  </View>
+                ) : (
+                  <View
+                    style={{
+                      padding: 14,
+                      borderRadius: 16,
+                      backgroundColor: colors.mutedSurface,
+                      borderWidth: preferences.contrast ? 2 : 1,
+                      borderColor: colors.divider,
+                      gap: 10,
                     }}
-                  />
+                  >
+                    <Copy muted size="caption">
+                      Rascunho em edição. Publique a aula para disponibilizá-la aos estudantes.
+                    </Copy>
+                    {selected.permissions?.edit && (
+                      <Action
+                        icon={Pencil}
+                        title="Continuar edição"
+                        onPress={() => {
+                          const id = selected.id;
+                          closeLessonActions();
+                          navigation.navigate('LessonBuilder', { lessonId: id });
+                        }}
+                      />
+                    )}
+                  </View>
                 )}
-                {selected.permissions?.edit && !selected.archived_at && (
+
+                {/* Dedicated Usage & Recipients entry point */}
+                <View style={{ gap: 8 }}>
+                  <Copy muted size="caption">
+                    Acompanhamento
+                  </Copy>
                   <Action
                     secondary
-                    icon={Pencil}
-                    title="Editar em nova versão"
-                    onPress={() => {
-                      const id = selected.id;
-                      setSelected(null);
-                      navigation.navigate('LessonBuilder', { lessonId: id });
-                    }}
+                    icon={Users}
+                    title="Ver uso e destinatários"
+                    onPress={() => openLessonUsage(selected)}
                   />
-                )}
-                {selected.permissions?.copy && (
+                </View>
+
+                {/* Secondary content & collaboration actions */}
+                <View style={{ gap: 8 }}>
+                  <Copy muted size="caption">
+                    Conteúdo e equipe
+                  </Copy>
                   <Action
                     secondary
-                    icon={CopyIcon}
-                    title="Duplicar para personalizar"
-                    disabled={save.busy}
-                    onPress={() =>
-                      void save.run<Lesson>(
-                        '/lessons/' + selected.id + '/copy',
-                        { version: selected.version },
-                        (l) => {
-                          setSelected(null);
-                          navigation.navigate('LessonBuilder', { lessonId: l.id });
-                        },
-                      )
-                    }
+                    icon={Eye}
+                    title="Visualizar telas desta versão"
+                    onPress={() => {
+                      const target = selected;
+                      closeLessonActions();
+                      setPreview(target);
+                    }}
                   />
-                )}
-                {selected.permissions?.redistribute &&
-                  selected.status !== 'draft' &&
-                  !selected.archived_at && (
+                  {selected.permissions?.edit && !selected.archived_at && selected.status !== 'draft' && (
                     <Action
                       secondary
-                      icon={Share2}
-                      title="Compartilhar com outro professor"
-                      onPress={() => setSharing(!sharing)}
+                      icon={Pencil}
+                      title="Editar em nova versão"
+                      onPress={() => {
+                        const id = selected.id;
+                        closeLessonActions();
+                        navigation.navigate('LessonBuilder', { lessonId: id });
+                      }}
                     />
                   )}
-                {sharing && (
-                  <Card>
-                    <Copy muted size="caption">
-                      Compartilhar conteúdo com outro professor nunca libera acesso aos seus
-                      estudantes ou relatórios.
-                    </Copy>
-                    <Field
-                      label="Identificador da conta do professor"
-                      value={recipient}
-                      onChangeText={setRecipient}
-                      maxLength={128}
-                      autoCapitalize="none"
-                    />
-                    <Copy muted size="caption">
-                      O professor encontra o identificador em Perfil → Meu identificador e aceita na
-                      aba Recebidas.
-                    </Copy>
+                  {selected.permissions?.copy && (
                     <Action
                       secondary
-                      selected={canCopy}
-                      title={'Permitir cópia: ' + (canCopy ? 'sim' : 'não')}
-                      onPress={() => setCanCopy(!canCopy)}
-                    />
-                    <Action
-                      secondary
-                      selected={redistribute}
-                      title={'Permitir redistribuição: ' + (redistribute ? 'sim' : 'não')}
-                      onPress={() => setRedistribute(!redistribute)}
-                    />
-                    <Action
-                      title="Enviar aula ao professor"
-                      disabled={!recipient.trim() || save.busy}
+                      icon={CopyIcon}
+                      title="Duplicar para personalizar"
+                      disabled={save.busy}
                       onPress={() =>
-                        void save.run(
-                          '/lessons/' + selected.id + '/shares',
-                          {
-                            revision_id: selected.revision_id,
-                            recipient_id: recipient,
-                            can_copy: canCopy,
-                            can_redistribute: redistribute,
-                          },
-                          () => {
-                            setSharing(false);
-                            setRecipient('');
+                        void save.run<Lesson>(
+                          '/lessons/' + selected.id + '/copy',
+                          { version: selected.version },
+                          (l) => {
+                            closeLessonActions();
+                            navigation.navigate('LessonBuilder', { lessonId: l.id });
                           },
                         )
                       }
                     />
-                  </Card>
-                )}
-                {scope === 'mine' && selected.permissions?.edit && (
-                  <>
-                    {selected.archived_at ? (
-                      <>
-                        {selected.status === 'published' && (
-                          <Notice text="Ao restaurar uma aula que estava publicada, ela volta como rascunho e precisará ser publicada novamente antes de novas atribuições." />
-                        )}
-                        <Action
-                          secondary
-                          icon={ArchiveRestore}
-                          title="Restaurar aula"
-                          disabled={save.busy}
-                          onPress={() => restoreLesson(selected, true)}
-                        />
-                      </>
-                    ) : confirmArchive ? (
-                      <>
-                        <Notice text="A aula sai da lista ativa e não poderá receber novas atribuições. Tentativas, relatórios e atribuições anteriores continuam salvos." />
-                        <Action
-                          secondary
-                          destructive
-                          icon={Archive}
-                          title="Confirmar arquivamento"
-                          disabled={save.busy}
-                          onPress={() =>
-                            void save.run(
-                              '/lessons/' + selected.id + '/archive',
-                              { version: selected.version },
-                              async () => {
-                                setConfirmArchive(false);
-                                setSelected(null);
-                                await lessons.reload();
-                              },
-                            )
-                          }
-                        />
-                        <Action quiet title="Cancelar" onPress={() => setConfirmArchive(false)} />
-                      </>
-                    ) : (
+                  )}
+                  {selected.permissions?.redistribute &&
+                    selected.status !== 'draft' &&
+                    !selected.archived_at && (
                       <Action
                         secondary
-                        icon={Archive}
-                        title="Arquivar aula"
+                        icon={Share2}
+                        title="Compartilhar com outro professor"
+                        onPress={() => setActionView('share')}
+                      />
+                    )}
+                </View>
+
+                {/* Separated lifecycle / protection actions */}
+                {scope === 'mine' && selected.permissions?.edit && !selected.archived_at && (
+                  <View
+                    style={{
+                      gap: 8,
+                      paddingTop: 12,
+                      borderTopWidth: 1,
+                      borderColor: colors.divider,
+                    }}
+                  >
+                    <Copy muted size="caption">
+                      Organização
+                    </Copy>
+                    <Action
+                      secondary
+                      icon={Archive}
+                      title="Arquivar aula"
+                      onPress={() => setActionView('archive')}
+                    />
+                    {selected.status === 'draft' && (
+                      <Action
+                        secondary
+                        destructive
+                        icon={Trash2}
+                        title="Excluir rascunho"
                         onPress={() => {
-                          setConfirmDelete(false);
-                          setConfirmArchive(true);
+                          setUsageOffset(0);
+                          setActionView('delete');
                         }}
                       />
                     )}
-                    {selected.status === 'draft' && !selected.archived_at && (
-                      confirmDelete ? (
-                        <>
-                          {usage.loading || (!usage.data && !usage.error) ? (
-                            <Copy muted>Conferindo vínculos e utilização desta aula…</Copy>
-                          ) : usage.error ? (
-                            <>
-                              <Notice
-                                error
-                                text="Não foi possível confirmar se este rascunho pode ser excluído. Tente novamente antes de excluir."
-                              />
-                              <Action
-                                secondary
-                                title="Tentar novamente"
-                                disabled={usage.loading}
-                                onPress={() => void usage.reload()}
-                              />
-                            </>
-                          ) : !usage.data?.delete.allowed ? (
-                            <Notice
-                              error
-                              text={
-                                usage.data?.delete.reason ||
-                                'Esta aula já possui vínculos ou histórico e não pode ser excluída. Use Arquivar para preservá-la.'
-                              }
-                            />
-                          ) : (
-                            <>
-                              <Notice
-                                error
-                                text="Excluir remove permanentemente este rascunho sem uso. Aulas já disponibilizadas ou com histórico só podem ser arquivadas."
-                              />
-                              <Action
-                                destructive
-                                icon={Trash2}
-                                title="Confirmar exclusão do rascunho"
-                                disabled={save.busy || usage.loading || !!usage.refreshing}
-                                onPress={() =>
-                                  void save.run(
-                                    '/lessons/' + selected.id + '/delete',
-                                    { version: selected.version },
-                                    async () => {
-                                      setConfirmDelete(false);
-                                      setSelected(null);
-                                      setUsageOffset(0);
-                                      await lessons.reload();
-                                    },
-                                  )
-                                }
-                              />
-                            </>
-                          )}
-                          <Action quiet title="Cancelar" onPress={() => setConfirmDelete(false)} />
-                        </>
-                      ) : (
-                        <Action
-                          secondary
-                          destructive
-                          icon={Trash2}
-                          title="Excluir rascunho"
-                          onPress={() => {
-                            setConfirmArchive(false);
-                            setConfirmDelete(true);
-                          }}
-                        />
-                      )
-                    )}
-                  </>
+                  </View>
                 )}
+                <SaveState command={save} />
+              </View>
+            )}
+
+            {actionView === 'share' && (
+              <View style={{ gap: 12 }}>
+                <Action
+                  quiet
+                  icon={ArrowLeft}
+                  title="Voltar às ações"
+                  onPress={() => setActionView('menu')}
+                />
+                <Notice text="Compartilhar conteúdo com outro professor nunca libera acesso aos seus estudantes ou relatórios." />
+                <Field
+                  label="Identificador da conta do professor"
+                  value={recipient}
+                  onChangeText={setRecipient}
+                  maxLength={128}
+                  autoCapitalize="none"
+                />
+                <Copy muted size="caption">
+                  O professor encontra o identificador em Perfil → Meu identificador e aceita na aba
+                  Recebidas.
+                </Copy>
+                <Action
+                  secondary
+                  selected={canCopy}
+                  title={'Permitir cópia: ' + (canCopy ? 'sim' : 'não')}
+                  onPress={() => setCanCopy(!canCopy)}
+                />
+                <Action
+                  secondary
+                  selected={redistribute}
+                  title={'Permitir redistribuição: ' + (redistribute ? 'sim' : 'não')}
+                  onPress={() => setRedistribute(!redistribute)}
+                />
                 <SaveState command={save} />
                 {!!outgoing.total && (
                   <Disclosure title="Compartilhamentos enviados">
@@ -776,11 +824,270 @@ export function LessonLibraryScreen({ route, navigation }: ScreenProps<'LessonLi
                     </Copy>
                   </Disclosure>
                 )}
-              </>
+              </View>
+            )}
+
+            {actionView === 'archive' && (
+              <View style={{ gap: 12 }}>
+                <Action
+                  quiet
+                  icon={ArrowLeft}
+                  title="Voltar às ações"
+                  onPress={() => setActionView('menu')}
+                />
+                <Notice text="A aula sai da lista ativa e não poderá receber novas atribuições. Tentativas, relatórios e atribuições anteriores continuam salvos." />
+                <SaveState command={save} />
+              </View>
+            )}
+
+            {actionView === 'delete' && (
+              <View style={{ gap: 12 }}>
+                <Action
+                  quiet
+                  icon={ArrowLeft}
+                  title="Voltar às ações"
+                  onPress={() => setActionView('menu')}
+                />
+                {usage.loading || (!usage.data && !usage.error) ? (
+                  <Copy muted>Conferindo vínculos e utilização desta aula…</Copy>
+                ) : usage.error ? (
+                  <>
+                    <Notice
+                      error
+                      text="Não foi possível confirmar se este rascunho pode ser excluído. Tente novamente antes de excluir."
+                    />
+                    <Action
+                      secondary
+                      title="Tentar novamente"
+                      disabled={usage.loading}
+                      onPress={() => void usage.reload()}
+                    />
+                  </>
+                ) : !usage.data?.delete.allowed ? (
+                  <Notice
+                    error
+                    text={
+                      usage.data?.delete.reason ||
+                      'Esta aula já possui vínculos ou histórico e não pode ser excluída. Use Arquivar para preservá-la.'
+                    }
+                  />
+                ) : (
+                  <Notice
+                    error
+                    text="Excluir remove permanentemente este rascunho sem uso. Aulas já disponibilizadas ou com histórico só podem ser arquivadas."
+                  />
+                )}
+                <SaveState command={save} />
+              </View>
             )}
           </>
         )}
       </Sheet>
+
+      {/* Dedicated Sheet 2: Compact Usage & Recipients View (no editing forms or competing CTAs) */}
+      <Sheet
+        visible={!!usageLesson}
+        title="Uso e destinatários"
+        close={closeLessonUsage}
+        footer={usageFooter}
+      >
+        {usageLesson && (
+          <View style={{ gap: 14 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <Copy heading>{usageLesson.title}</Copy>
+              <Badge text={'VERSÃO ' + usageLesson.version} />
+            </View>
+
+            {usage.loading && <Skeleton />}
+            {!!usage.error && (
+              <View style={{ gap: 10 }}>
+                <Notice
+                  error
+                  text="A consulta detalhada de uso não respondeu agora. Tente novamente em instantes."
+                />
+                <Action
+                  secondary
+                  title="Tentar novamente"
+                  disabled={usage.loading}
+                  onPress={() => void usage.reload()}
+                />
+              </View>
+            )}
+
+            {usage.data && (() => {
+              const studentPage = usage.data.students;
+              const totalRecipients = usage.data.recipients.total;
+              const pageStart = studentPage.length ? usageOffset + 1 : 0;
+              const pageEnd = usageOffset + studentPage.length;
+              const hasMore = usage.data.next_offset !== null;
+              const isPartial =
+                usageOffset > 0 || hasMore || studentPage.length < totalRecipients;
+
+              return (
+                <>
+                  <Metrics
+                    items={[
+                      { value: totalRecipients, label: 'Destinatários' },
+                      { value: usage.data.recipients.completed, label: 'Concluídas' },
+                      { value: usage.data.recipients.in_progress, label: 'Em andamento' },
+                      { value: usage.data.recipients.not_started, label: 'Não iniciadas' },
+                    ]}
+                  />
+                  {usage.data.recipients.pending_assessment > 0 && (
+                    <Notice
+                      text={`${plural(usage.data.recipients.pending_assessment, 'estudante aguarda', 'estudantes aguardam')} avaliação inicial para liberar a aula.`}
+                    />
+                  )}
+
+                  {!totalRecipients && !usage.data.trails.length && !usage.data.shares ? (
+                    <Notice text="Esta aula ainda não foi disponibilizada para turmas ou estudantes." />
+                  ) : (
+                    <>
+                      <SegmentedTabs
+                        label="Categorias de uso da aula"
+                        value={usageSection}
+                        onChange={(v) => setUsageSection(v as UsageSection)}
+                        options={[
+                          { value: 'students', label: 'Estudantes' },
+                          { value: 'classrooms', label: 'Turmas' },
+                          { value: 'links', label: 'Vínculos' },
+                        ]}
+                      />
+
+                      {usageSection === 'students' && (
+                        <View style={{ gap: 8 }}>
+                          {studentPage.length > 0 ? (
+                            <>
+                              <Copy muted size="caption">
+                                Exibindo {pageStart}–{pageEnd} de {totalRecipients} estudantes
+                                vinculados
+                                {isPartial ? ' (até 20 por página)' : ''}.
+                              </Copy>
+                              {studentPage.map((s) => (
+                                <View
+                                  key={s.id}
+                                  style={{
+                                    padding: 12,
+                                    borderRadius: 14,
+                                    borderWidth: preferences.contrast ? 2 : 1,
+                                    borderColor: colors.divider,
+                                    backgroundColor: colors.surface,
+                                    flexDirection: 'row',
+                                    flexWrap: 'wrap',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 8,
+                                  }}
+                                >
+                                  <View style={{ flex: 1, minWidth: 140, gap: 2 }}>
+                                    <Copy>{s.name}</Copy>
+                                    {s.pending_assessment && (
+                                      <Copy muted size="caption">
+                                        Avaliação inicial pendente
+                                      </Copy>
+                                    )}
+                                  </View>
+                                  <StatusPill state={s.state} />
+                                </View>
+                              ))}
+                            </>
+                          ) : (
+                            <Copy muted>Nenhum estudante vinculado a esta aula.</Copy>
+                          )}
+                        </View>
+                      )}
+
+                      {usageSection === 'classrooms' && (
+                        <View style={{ gap: 8 }}>
+                          {usage.data.classrooms.length > 0 ? (
+                            usage.data.classrooms.map((c) => (
+                              <View
+                                key={c.id}
+                                style={{
+                                  padding: 12,
+                                  borderRadius: 14,
+                                  borderWidth: preferences.contrast ? 2 : 1,
+                                  borderColor: colors.divider,
+                                  backgroundColor: colors.surface,
+                                  flexDirection: 'row',
+                                  flexWrap: 'wrap',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: 8,
+                                }}
+                              >
+                                <View style={{ flex: 1, minWidth: 140, gap: 2 }}>
+                                  <Copy>{c.name}</Copy>
+                                  <Copy muted size="caption">
+                                    {c.school_name}
+                                  </Copy>
+                                </View>
+                                <Badge text={`${c.completed}/${c.students} concluídas`} />
+                              </View>
+                            ))
+                          ) : (
+                            <Copy muted>Nenhuma turma vinculada a esta aula.</Copy>
+                          )}
+                        </View>
+                      )}
+
+                      {usageSection === 'links' && (
+                        <View style={{ gap: 10 }}>
+                          <View
+                            style={{
+                              padding: 12,
+                              borderRadius: 14,
+                              borderWidth: preferences.contrast ? 2 : 1,
+                              borderColor: colors.divider,
+                              backgroundColor: colors.surface,
+                              gap: 6,
+                            }}
+                          >
+                            <Copy heading>Trilhas que usam esta aula</Copy>
+                            {usage.data.trails.length > 0 ? (
+                              usage.data.trails.map((t) => (
+                                <Copy key={t.id}>
+                                  {t.title} {t.archived ? '(arquivada)' : ''}
+                                </Copy>
+                              ))
+                            ) : (
+                              <Copy muted size="caption">
+                                Esta aula não está incluída em nenhuma trilha.
+                              </Copy>
+                            )}
+                          </View>
+                          <View
+                            style={{
+                              padding: 12,
+                              borderRadius: 14,
+                              borderWidth: preferences.contrast ? 2 : 1,
+                              borderColor: colors.divider,
+                              backgroundColor: colors.surface,
+                            }}
+                          >
+                            <Copy muted size="caption">
+                              Compartilhamentos com professores: {usage.data.shares}.
+                            </Copy>
+                          </View>
+                        </View>
+                      )}
+                    </>
+                  )}
+                </>
+              );
+            })()}
+          </View>
+        )}
+      </Sheet>
+
       <Sheet
         visible={filters}
         title="Filtrar aulas"

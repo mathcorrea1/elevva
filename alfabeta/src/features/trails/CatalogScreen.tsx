@@ -13,6 +13,7 @@ import {
   Archive,
   ArchiveRestore,
   Trash2,
+  ArrowLeft,
 } from 'lucide-react-native';
 import { Page, Card, Copy, Action, Notice, Field } from '@/shared/ui';
 import { usePaged, useDebounced } from '@/shared/data/paged';
@@ -62,12 +63,49 @@ type TrailUsage = {
   delete: { allowed: boolean; reason?: string };
 };
 
+type ToolView = 'menu' | 'archive' | 'delete';
+type UsageSection = 'students' | 'classrooms';
+
 const statusLabels: Record<string, string> = {
   '': 'Todas',
   available: 'Disponíveis',
   draft: 'Rascunhos',
   archived: 'Arquivadas',
 };
+
+const studentStateLabel: Record<string, string> = {
+  completed: 'Concluída',
+  in_progress: 'Em andamento',
+  not_started: 'Não iniciada',
+};
+
+function StatusPill({ state }: { state: 'completed' | 'in_progress' | 'not_started' }) {
+  const { colors, preferences } = useTheme();
+  const label = studentStateLabel[state] || state;
+  const borderColor =
+    state === 'completed'
+      ? colors.success
+      : state === 'in_progress'
+        ? colors.primary
+        : colors.border;
+  const backgroundColor =
+    state === 'completed' || state === 'in_progress' ? colors.primarySoft : colors.mutedSurface;
+  return (
+    <View
+      style={{
+        alignSelf: 'flex-start',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 999,
+        borderWidth: preferences.contrast ? 2 : 1,
+        borderColor,
+        backgroundColor,
+      }}
+    >
+      <Copy size="caption">{label}</Copy>
+    </View>
+  );
+}
 
 export function CatalogScreen({
   navigation,
@@ -77,14 +115,17 @@ export function CatalogScreen({
   student?: Student;
 }) {
   const { profession, value, update } = useWorkspace();
-  const { colors } = useTheme();
+  const { colors, preferences } = useTheme();
   const teacherMode = profession === 'teacher' && !provided;
   const [pendingTrail, setPendingTrail] = useState<TrailSummary | null>(null);
+
+  // Separate sheets: Actions sheet (`tools`) vs dedicated Usage & Recipients sheet (`usageTrail`).
   const [tools, setTools] = useState<TrailSummary | null>(null);
-  const [toolsTab, setToolsTab] = useState<'actions' | 'usage'>('actions');
+  const [toolView, setToolView] = useState<ToolView>('menu');
+  const [usageTrail, setUsageTrail] = useState<TrailSummary | null>(null);
+  const [usageSection, setUsageSection] = useState<UsageSection>('students');
   const [usageOffset, setUsageOffset] = useState(0);
-  const [confirmArchive, setConfirmArchive] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+
   const [focusedTrail, setFocusedTrail] = useState('');
   const [openError, setOpenError] = useState('');
   const opening = useRef(false);
@@ -100,11 +141,14 @@ export function CatalogScreen({
       (level ? '&level=' + level : '') +
       (teacherMode && status ? '&status=' + status : ''),
   );
+
+  const usageTarget = usageTrail || (tools && toolView === 'delete' ? tools : null);
   const usage = useResource<TrailUsage>(
-    tools && (toolsTab === 'usage' || confirmDelete)
-      ? '/trails/' + tools.id + '/usage?offset=' + usageOffset + '&limit=20'
+    usageTarget
+      ? '/trails/' + usageTarget.id + '/usage?offset=' + usageOffset + '&limit=20'
       : null,
   );
+
   const save = useCommand();
   const [picker, setPicker] = useState(false);
   const [newVersion, setNewVersion] = useState<TrailSummary | null>(null);
@@ -122,17 +166,36 @@ export function CatalogScreen({
     selected ? '/students/' + selected.id + '/trails' : null,
   );
 
-  function openTools(trail: TrailSummary, tab: 'actions' | 'usage' = 'actions') {
+  function openTools(trail: TrailSummary) {
+    setUsageTrail(null);
     setTools(trail);
-    setToolsTab(tab);
+    setToolView('menu');
     setUsageOffset(0);
-    setConfirmArchive(false);
-    setConfirmDelete(false);
+  }
+
+  function closeTools() {
+    setTools(null);
+    setToolView('menu');
+    setUsageOffset(0);
+  }
+
+  function openUsage(trail: TrailSummary) {
+    setTools(null);
+    setToolView('menu');
+    setUsageTrail(trail);
+    setUsageSection('students');
+    setUsageOffset(0);
+  }
+
+  function closeUsage() {
+    setUsageTrail(null);
+    setUsageSection('students');
+    setUsageOffset(0);
   }
 
   async function open(trail: TrailSummary, forceNew = false, target = selected) {
     if (teacherMode) {
-      openTools(trail, 'actions');
+      openTools(trail);
       return;
     }
     if (!target) {
@@ -171,6 +234,122 @@ export function CatalogScreen({
   const visibleTrails = catalog.items?.filter((t) =>
     teacherMode && status === 'archived' ? !!t.archived_at : !t.archived_at,
   );
+
+  const toolsSheetTitle =
+    toolView === 'archive'
+      ? 'Arquivar trilha'
+      : toolView === 'delete'
+        ? 'Excluir rascunho'
+        : tools?.title || 'Opções da trilha';
+
+  const toolsSheetFooter = (() => {
+    if (!tools) return undefined;
+    if (toolView === 'archive') {
+      return (
+        <View style={{ gap: 8 }}>
+          <Action
+            destructive
+            icon={Archive}
+            title="Confirmar arquivamento"
+            disabled={save.busy}
+            onPress={() =>
+              void save.run(
+                '/trails/' + tools.id + '/archive',
+                { version: tools.version },
+                async () => {
+                  closeTools();
+                  await catalog.reload();
+                },
+              )
+            }
+          />
+          <Action quiet title="Cancelar" onPress={() => setToolView('menu')} />
+        </View>
+      );
+    }
+    if (toolView === 'delete') {
+      const canConfirmDelete =
+        !usage.loading && !usage.refreshing && !usage.error && !!usage.data?.delete.allowed;
+      return (
+        <View style={{ gap: 8 }}>
+          {canConfirmDelete && (
+            <Action
+              destructive
+              icon={Trash2}
+              title="Confirmar exclusão do rascunho"
+              disabled={save.busy}
+              onPress={() =>
+                void save.run(
+                  '/trails/' + tools.id + '/delete',
+                  { version: tools.version },
+                  async () => {
+                    closeTools();
+                    await catalog.reload();
+                  },
+                )
+              }
+            />
+          )}
+          <Action quiet title="Cancelar" onPress={() => setToolView('menu')} />
+        </View>
+      );
+    }
+    return undefined;
+  })();
+
+  const usageFooter = (() => {
+    if (!usageTrail || !usage.data) return undefined;
+    const studentPage = usage.data.students;
+    const totalRecipients = usage.data.recipients.total;
+    const pageStart = studentPage.length ? usageOffset + 1 : 0;
+    const pageEnd = usageOffset + studentPage.length;
+    const hasMore = usage.data.next_offset !== null;
+    const isPartial = usageOffset > 0 || hasMore || studentPage.length < totalRecipients;
+    const showPagination = usageSection === 'students' && (usageOffset > 0 || hasMore);
+
+    if (showPagination) {
+      return (
+        <View style={{ gap: 10 }}>
+          <Copy muted size="caption">
+            {isPartial
+              ? `Lista parcial: exibindo ${pageStart} a ${pageEnd} de ${totalRecipients} destinatários. Os totais acima consideram todos.`
+              : `Exibindo ${pageStart}–${pageEnd} de ${totalRecipients} destinatários.`}
+          </Copy>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {usageOffset > 0 && (
+              <View style={{ flex: 1, minWidth: 120 }}>
+                <Action
+                  secondary
+                  title="Anteriores"
+                  disabled={usage.loading || usage.refreshing}
+                  onPress={() => setUsageOffset(Math.max(0, usageOffset - 20))}
+                />
+              </View>
+            )}
+            {hasMore && (
+              <View style={{ flex: 1, minWidth: 120 }}>
+                <Action
+                  secondary
+                  title="Próximos"
+                  disabled={usage.loading || usage.refreshing}
+                  onPress={() => setUsageOffset(usage.data!.next_offset!)}
+                />
+              </View>
+            )}
+          </View>
+        </View>
+      );
+    }
+
+    return (
+      <Action
+        secondary
+        icon={ArrowLeft}
+        title="Voltar às opções da trilha"
+        onPress={() => openTools(usageTrail)}
+      />
+    );
+  })();
 
   return (
     <Page>
@@ -238,6 +417,12 @@ export function CatalogScreen({
             <FilterChip label={'Nível: ' + levelLabel(level)} remove={() => setLevel('')} />
           )}
         </View>
+      )}
+      {teacherMode && !catalog.loading && (
+        <Copy muted size="caption">
+          {plural(visibleTrails.length, 'trilha', 'trilhas')}
+          {status ? ' · ' + (statusLabels[status] || status) : ''}
+        </Copy>
       )}
       <Sheet
         visible={filters}
@@ -321,22 +506,22 @@ export function CatalogScreen({
               onFocus={() => setFocusedTrail(trail.id)}
               onBlur={() => setFocusedTrail('')}
               style={{
-                gap: 12,
+                gap: 10,
                 borderRadius: 18,
                 borderWidth: 2,
                 borderColor: focusedTrail === trail.id ? colors.focus : 'transparent',
               }}
             >
-              <View style={{ borderRadius: 18, overflow: 'hidden' }}>
+              <View style={{ borderRadius: 16, overflow: 'hidden' }}>
                 <Illustration
                   image={trail.cover || { builtin: trail.scenario, alt: '' }}
-                  height={180}
+                  height={teacherMode ? 132 : 180}
                   cover
                 />
               </View>
               <Copy heading>{trail.title}</Copy>
               <Copy muted>{trail.description}</Copy>
-              <Copy>
+              <Copy size="caption" muted>
                 {plural(trail.lesson_count, 'aula', 'aulas')}
                 {enrolled
                   ? ' · ' +
@@ -390,7 +575,7 @@ export function CatalogScreen({
                 <IconAction
                   icon={MoreHorizontal}
                   label={'Mais opções da trilha ' + trail.title}
-                  onPress={() => openTools(trail, 'actions')}
+                  onPress={() => openTools(trail)}
                 />
               </View>
             ) : (
@@ -416,35 +601,192 @@ export function CatalogScreen({
         );
       })}
       {!!openError && <Notice error text={openError} />}
+
+      {/* Dedicated Sheet 1: Trail Actions & separated archive/delete confirmation */}
       <Sheet
         visible={!!tools}
-        title={tools?.title || 'Opções da trilha'}
-        close={() => {
-          setTools(null);
-          setUsageOffset(0);
-          setConfirmArchive(false);
-          setConfirmDelete(false);
-        }}
+        title={toolsSheetTitle}
+        close={closeTools}
+        footer={toolsSheetFooter}
       >
         {tools && (
           <>
-            <SegmentedTabs
-              label="Detalhes da trilha"
-              value={toolsTab}
-              onChange={(v) => setToolsTab(v as 'actions' | 'usage')}
-              options={[
-                { value: 'actions', label: 'Ações' },
-                { value: 'usage', label: 'Onde está em uso' },
-              ]}
-            />
-            {toolsTab === 'usage' ? (
-              <>
-                {usage.loading && <Skeleton />}
-                {!!usage.error && (
+            <Copy muted size="caption">
+              {tools.title} · versão {tools.version} · {plural(tools.lesson_count, 'aula', 'aulas')}
+            </Copy>
+
+            {toolView === 'menu' && (
+              <View style={{ gap: 16 }}>
+                {/* Primary action block at the top with short description before recipients */}
+                {['published', 'synthetic'].includes(tools.status) && !tools.archived_at ? (
+                  <View
+                    style={{
+                      padding: 14,
+                      borderRadius: 16,
+                      backgroundColor: colors.primarySoft,
+                      borderWidth: preferences.contrast ? 2 : 1,
+                      borderColor: colors.primary,
+                      gap: 10,
+                    }}
+                  >
+                    <Copy size="caption">
+                      Envie esta trilha para turmas ou estudantes com vínculo ativo.
+                    </Copy>
+                    <Action
+                      icon={Send}
+                      title="Disponibilizar"
+                      accessibilityLabel="Disponibilizar trilha para turmas e estudantes"
+                      onPress={() => {
+                        const target = tools;
+                        closeTools();
+                        setGroupTrail(target);
+                      }}
+                    />
+                  </View>
+                ) : tools.archived_at ? (
+                  tools.author_id === me.data?.id ? (
+                    <Action
+                      icon={ArchiveRestore}
+                      title="Restaurar trilha"
+                      disabled={save.busy}
+                      onPress={() =>
+                        void save.run(
+                          '/trails/' + tools.id + '/restore',
+                          { version: tools.version },
+                          async () => {
+                            closeTools();
+                            await catalog.reload();
+                          },
+                        )
+                      }
+                    />
+                  ) : null
+                ) : (
+                  <View
+                    style={{
+                      padding: 14,
+                      borderRadius: 16,
+                      backgroundColor: colors.mutedSurface,
+                      borderWidth: preferences.contrast ? 2 : 1,
+                      borderColor: colors.divider,
+                      gap: 10,
+                    }}
+                  >
+                    <Copy muted size="caption">
+                      Rascunhos ainda não podem ser disponibilizados. Edite a trilha e torne-a
+                      disponível antes.
+                    </Copy>
+                    {tools.author_id === me.data?.id && (
+                      <Action
+                        icon={Pencil}
+                        title="Continuar edição"
+                        onPress={() => {
+                          const trail = tools;
+                          closeTools();
+                          navigation.navigate('TrailAuthor', { trailId: trail.id });
+                        }}
+                      />
+                    )}
+                  </View>
+                )}
+
+                {/* Dedicated Usage & Recipients entry point */}
+                <View style={{ gap: 8 }}>
+                  <Copy muted size="caption">
+                    Acompanhamento
+                  </Copy>
+                  <Action
+                    secondary
+                    icon={Users}
+                    title="Ver uso e destinatários"
+                    onPress={() => openUsage(tools)}
+                  />
+                </View>
+
+                {/* Secondary authoring action */}
+                {tools.author_id === me.data?.id && !tools.archived_at && tools.status !== 'draft' && (
+                  <View style={{ gap: 8 }}>
+                    <Copy muted size="caption">
+                      Edição
+                    </Copy>
+                    <Action
+                      secondary
+                      icon={Pencil}
+                      title="Editar trilha"
+                      onPress={() => {
+                        const trail = tools;
+                        closeTools();
+                        navigation.navigate('TrailAuthor', { trailId: trail.id });
+                      }}
+                    />
+                  </View>
+                )}
+
+                {/* Separated lifecycle / protection actions */}
+                {tools.author_id === me.data?.id && !tools.archived_at && (
+                  <View
+                    style={{
+                      gap: 8,
+                      paddingTop: 12,
+                      borderTopWidth: 1,
+                      borderColor: colors.divider,
+                    }}
+                  >
+                    <Copy muted size="caption">
+                      Organização
+                    </Copy>
+                    <Action
+                      secondary
+                      icon={Archive}
+                      title="Arquivar trilha"
+                      onPress={() => setToolView('archive')}
+                    />
+                    {tools.status === 'draft' && (
+                      <Action
+                        secondary
+                        destructive
+                        icon={Trash2}
+                        title="Excluir rascunho"
+                        onPress={() => {
+                          setUsageOffset(0);
+                          setToolView('delete');
+                        }}
+                      />
+                    )}
+                  </View>
+                )}
+                <SaveState command={save} />
+              </View>
+            )}
+
+            {toolView === 'archive' && (
+              <View style={{ gap: 12 }}>
+                <Action
+                  quiet
+                  icon={ArrowLeft}
+                  title="Voltar às opções"
+                  onPress={() => setToolView('menu')}
+                />
+                <Notice text="Arquivar retira a trilha de novas atribuições, preservando percursos, respostas e relatórios já registrados." />
+                <SaveState command={save} />
+              </View>
+            )}
+
+            {toolView === 'delete' && (
+              <View style={{ gap: 12 }}>
+                <Action
+                  quiet
+                  icon={ArrowLeft}
+                  title="Voltar às opções"
+                  onPress={() => setToolView('menu')}
+                />
+                {usage.loading || (!usage.data && !usage.error) ? (
+                  <Copy muted>Conferindo vínculos e utilização desta trilha…</Copy>
+                ) : usage.error ? (
                   <>
                     <Notice
                       error
-                      text="A consulta detalhada de uso não respondeu agora. Tente novamente em instantes."
+                      text="Não foi possível confirmar se este rascunho pode ser excluído. Tente novamente antes de excluir."
                     />
                     <Action
                       secondary
@@ -453,256 +795,193 @@ export function CatalogScreen({
                       onPress={() => void usage.reload()}
                     />
                   </>
-                )}
-                {usage.data && (() => {
-                  const studentPage = usage.data.students;
-                  const totalRecipients = usage.data.recipients.total;
-                  const pageStart = studentPage.length ? usageOffset + 1 : 0;
-                  const pageEnd = usageOffset + studentPage.length;
-                  const hasMore = usage.data.next_offset !== null;
-                  const isPartial =
-                    usageOffset > 0 || hasMore || studentPage.length < totalRecipients;
-                  return (
-                    <>
-                      <Metrics
-                        items={[
-                          { value: totalRecipients, label: 'Destinatários' },
-                          { value: usage.data.recipients.completed, label: 'Concluídas' },
-                          { value: usage.data.recipients.in_progress, label: 'Em andamento' },
-                          { value: usage.data.recipients.not_started, label: 'Não iniciadas' },
-                        ]}
-                      />
-                      {usage.data.recipients.pending_assessment > 0 && (
-                        <Notice
-                          text={`${plural(usage.data.recipients.pending_assessment, 'estudante aguarda', 'estudantes aguardam')} avaliação inicial para liberar a trilha.`}
-                        />
-                      )}
-                      {!!usage.data.classrooms.length && (
-                        <Card>
-                          <Copy heading>Turmas</Copy>
-                          {usage.data.classrooms.map((c) => (
-                            <Copy key={c.id}>
-                              {c.name} ({c.school_name}) · {c.completed}/{c.students} concluídas
-                            </Copy>
-                          ))}
-                        </Card>
-                      )}
-                      {!!studentPage.length && (
-                        <Card>
-                          <Copy heading>Estudantes vinculados</Copy>
-                          <Copy muted size="caption">
-                            Exibindo {pageStart}–{pageEnd} de {totalRecipients} estudantes
-                            vinculados.
-                          </Copy>
-                          {isPartial && (
-                            <Notice
-                              text={`Lista parcial: exibindo ${pageStart} a ${pageEnd} de ${totalRecipients} destinatários (até 20 por página). Os totais acima consideram todos os destinatários vinculados.`}
-                            />
-                          )}
-                          {studentPage.map((s) => (
-                            <Copy key={s.id}>
-                              {s.name}
-                              {s.total_lessons
-                                ? ` · ${s.completed_lessons || 0}/${s.total_lessons} aulas`
-                                : ''}
-                              {s.pending_assessment ? ' · avaliação inicial pendente' : ''}
-                            </Copy>
-                          ))}
-                          {(usageOffset > 0 || hasMore) && (
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                              {usageOffset > 0 && (
-                                <Action
-                                  secondary
-                                  title="Anteriores"
-                                  disabled={usage.loading || usage.refreshing}
-                                  onPress={() => setUsageOffset(Math.max(0, usageOffset - 20))}
-                                />
-                              )}
-                              {hasMore && (
-                                <Action
-                                  secondary
-                                  title="Próximos"
-                                  disabled={usage.loading || usage.refreshing}
-                                  onPress={() => setUsageOffset(usage.data!.next_offset!)}
-                                />
-                              )}
-                            </View>
-                          )}
-                        </Card>
-                      )}
-                      {!totalRecipients && (
-                        <Copy muted>
-                          Esta trilha ainda não foi disponibilizada para turmas ou estudantes.
-                        </Copy>
-                      )}
-                    </>
-                  );
-                })()}
-              </>
-            ) : (
-              <>
-                <Action
-                  secondary
-                  icon={Users}
-                  title="Onde está sendo usada"
-                  onPress={() => setToolsTab('usage')}
-                />
-                {['published', 'synthetic'].includes(tools.status) && !tools.archived_at && (
-                  <Action
-                    icon={Send}
-                    title="Disponibilizar para turmas e estudantes"
-                    onPress={() => {
-                      setGroupTrail(tools);
-                      setTools(null);
-                    }}
+                ) : !usage.data?.delete.allowed ? (
+                  <Notice
+                    error
+                    text={
+                      usage.data?.delete.reason ||
+                      'Esta trilha possui vínculos ou histórico e não pode ser excluída. Use Arquivar.'
+                    }
                   />
-                )}
-                {tools.author_id === me.data?.id && !tools.archived_at && (
-                  <Action
-                    secondary
-                    icon={Pencil}
-                    title="Editar trilha"
-                    onPress={() => {
-                      const trail = tools;
-                      setTools(null);
-                      navigation.navigate('TrailAuthor', { trailId: trail.id });
-                    }}
+                ) : (
+                  <Notice
+                    error
+                    text="Excluir remove permanentemente este rascunho sem uso. Trilhas já utilizadas só podem ser arquivadas."
                   />
-                )}
-                {tools.status === 'draft' && (
-                  <Copy muted size="caption">
-                    Rascunhos ainda não podem ser disponibilizados. Edite a trilha e torne-a
-                    disponível antes.
-                  </Copy>
-                )}
-                {tools.author_id === me.data?.id && (
-                  <>
-                    {tools.archived_at ? (
-                      <Action
-                        secondary
-                        icon={ArchiveRestore}
-                        title="Restaurar trilha"
-                        disabled={save.busy}
-                        onPress={() =>
-                          void save.run(
-                            '/trails/' + tools.id + '/restore',
-                            { version: tools.version },
-                            async () => {
-                              setTools(null);
-                              await catalog.reload();
-                            },
-                          )
-                        }
-                      />
-                    ) : confirmArchive ? (
-                      <>
-                        <Notice text="Arquivar retira a trilha de novas atribuições, preservando percursos, respostas e relatórios já registrados." />
-                        <Action
-                          secondary
-                          destructive
-                          icon={Archive}
-                          title="Confirmar arquivamento"
-                          disabled={save.busy}
-                          onPress={() =>
-                            void save.run(
-                              '/trails/' + tools.id + '/archive',
-                              { version: tools.version },
-                              async () => {
-                                setConfirmArchive(false);
-                                setTools(null);
-                                await catalog.reload();
-                              },
-                            )
-                          }
-                        />
-                        <Action quiet title="Cancelar" onPress={() => setConfirmArchive(false)} />
-                      </>
-                    ) : (
-                      <Action
-                        secondary
-                        icon={Archive}
-                        title="Arquivar trilha"
-                        onPress={() => {
-                          setConfirmDelete(false);
-                          setConfirmArchive(true);
-                        }}
-                      />
-                    )}
-                    {tools.status === 'draft' && !tools.archived_at && (
-                      confirmDelete ? (
-                        <>
-                          {usage.loading || (!usage.data && !usage.error) ? (
-                            <Copy muted>Conferindo vínculos e utilização desta trilha…</Copy>
-                          ) : usage.error ? (
-                            <>
-                              <Notice
-                                error
-                                text="Não foi possível confirmar se este rascunho pode ser excluído. Tente novamente antes de excluir."
-                              />
-                              <Action
-                                secondary
-                                title="Tentar novamente"
-                                disabled={usage.loading}
-                                onPress={() => void usage.reload()}
-                              />
-                            </>
-                          ) : !usage.data?.delete.allowed ? (
-                            <Notice
-                              error
-                              text={
-                                usage.data?.delete.reason ||
-                                'Esta trilha possui vínculos ou histórico e não pode ser excluída. Use Arquivar.'
-                              }
-                            />
-                          ) : (
-                            <>
-                              <Notice
-                                error
-                                text="Excluir remove permanentemente este rascunho sem uso. Trilhas já utilizadas só podem ser arquivadas."
-                              />
-                              <Action
-                                destructive
-                                icon={Trash2}
-                                title="Confirmar exclusão do rascunho"
-                                disabled={save.busy || usage.loading || !!usage.refreshing}
-                                onPress={() =>
-                                  void save.run(
-                                    '/trails/' + tools.id + '/delete',
-                                    { version: tools.version },
-                                    async () => {
-                                      setConfirmDelete(false);
-                                      setTools(null);
-                                      setUsageOffset(0);
-                                      await catalog.reload();
-                                    },
-                                  )
-                                }
-                              />
-                            </>
-                          )}
-                          <Action quiet title="Cancelar" onPress={() => setConfirmDelete(false)} />
-                        </>
-                      ) : (
-                        <Action
-                          secondary
-                          destructive
-                          icon={Trash2}
-                          title="Excluir rascunho"
-                          onPress={() => {
-                            setConfirmArchive(false);
-                            setConfirmDelete(true);
-                          }}
-                        />
-                      )
-                    )}
-                  </>
                 )}
                 <SaveState command={save} />
-              </>
+              </View>
             )}
           </>
         )}
       </Sheet>
+
+      {/* Dedicated Sheet 2: Compact Usage & Recipients View (no editing forms or competing CTAs) */}
+      <Sheet
+        visible={!!usageTrail}
+        title="Uso e destinatários"
+        close={closeUsage}
+        footer={usageFooter}
+      >
+        {usageTrail && (
+          <View style={{ gap: 14 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <Copy heading>{usageTrail.title}</Copy>
+              <Badge text={'VERSÃO ' + usageTrail.version} />
+            </View>
+
+            {usage.loading && <Skeleton />}
+            {!!usage.error && (
+              <View style={{ gap: 10 }}>
+                <Notice
+                  error
+                  text="A consulta detalhada de uso não respondeu agora. Tente novamente em instantes."
+                />
+                <Action
+                  secondary
+                  title="Tentar novamente"
+                  disabled={usage.loading}
+                  onPress={() => void usage.reload()}
+                />
+              </View>
+            )}
+
+            {usage.data && (() => {
+              const studentPage = usage.data.students;
+              const totalRecipients = usage.data.recipients.total;
+              const pageStart = studentPage.length ? usageOffset + 1 : 0;
+              const pageEnd = usageOffset + studentPage.length;
+              const hasMore = usage.data.next_offset !== null;
+              const isPartial =
+                usageOffset > 0 || hasMore || studentPage.length < totalRecipients;
+
+              return (
+                <>
+                  <Metrics
+                    items={[
+                      { value: totalRecipients, label: 'Destinatários' },
+                      { value: usage.data.recipients.completed, label: 'Concluídas' },
+                      { value: usage.data.recipients.in_progress, label: 'Em andamento' },
+                      { value: usage.data.recipients.not_started, label: 'Não iniciadas' },
+                    ]}
+                  />
+                  {usage.data.recipients.pending_assessment > 0 && (
+                    <Notice
+                      text={`${plural(usage.data.recipients.pending_assessment, 'estudante aguarda', 'estudantes aguardam')} avaliação inicial para liberar a trilha.`}
+                    />
+                  )}
+
+                  {!totalRecipients ? (
+                    <Notice text="Esta trilha ainda não foi disponibilizada para turmas ou estudantes." />
+                  ) : (
+                    <>
+                      <SegmentedTabs
+                        label="Categorias de uso da trilha"
+                        value={usageSection}
+                        onChange={(v) => setUsageSection(v as UsageSection)}
+                        options={[
+                          { value: 'students', label: 'Estudantes' },
+                          { value: 'classrooms', label: 'Turmas' },
+                        ]}
+                      />
+
+                      {usageSection === 'students' && (
+                        <View style={{ gap: 8 }}>
+                          {studentPage.length > 0 ? (
+                            <>
+                              <Copy muted size="caption">
+                                Exibindo {pageStart}–{pageEnd} de {totalRecipients} estudantes
+                                vinculados
+                                {isPartial ? ' (até 20 por página)' : ''}.
+                              </Copy>
+                              {studentPage.map((s) => (
+                                <View
+                                  key={s.id}
+                                  style={{
+                                    padding: 12,
+                                    borderRadius: 14,
+                                    borderWidth: preferences.contrast ? 2 : 1,
+                                    borderColor: colors.divider,
+                                    backgroundColor: colors.surface,
+                                    flexDirection: 'row',
+                                    flexWrap: 'wrap',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: 8,
+                                  }}
+                                >
+                                  <View style={{ flex: 1, minWidth: 140, gap: 2 }}>
+                                    <Copy>{s.name}</Copy>
+                                    {(!!s.total_lessons || s.pending_assessment) && (
+                                      <Copy muted size="caption">
+                                        {s.total_lessons
+                                          ? `${s.completed_lessons || 0}/${s.total_lessons} aulas`
+                                          : ''}
+                                        {s.total_lessons && s.pending_assessment ? ' · ' : ''}
+                                        {s.pending_assessment ? 'Avaliação inicial pendente' : ''}
+                                      </Copy>
+                                    )}
+                                  </View>
+                                  <StatusPill state={s.state} />
+                                </View>
+                              ))}
+                            </>
+                          ) : (
+                            <Copy muted>Nenhum estudante vinculado a esta trilha.</Copy>
+                          )}
+                        </View>
+                      )}
+
+                      {usageSection === 'classrooms' && (
+                        <View style={{ gap: 8 }}>
+                          {usage.data.classrooms.length > 0 ? (
+                            usage.data.classrooms.map((c) => (
+                              <View
+                                key={c.id}
+                                style={{
+                                  padding: 12,
+                                  borderRadius: 14,
+                                  borderWidth: preferences.contrast ? 2 : 1,
+                                  borderColor: colors.divider,
+                                  backgroundColor: colors.surface,
+                                  flexDirection: 'row',
+                                  flexWrap: 'wrap',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: 8,
+                                }}
+                              >
+                                <View style={{ flex: 1, minWidth: 140, gap: 2 }}>
+                                  <Copy>{c.name}</Copy>
+                                  <Copy muted size="caption">
+                                    {c.school_name}
+                                  </Copy>
+                                </View>
+                                <Badge text={`${c.completed}/${c.students} concluídas`} />
+                              </View>
+                            ))
+                          ) : (
+                            <Copy muted>Nenhuma turma vinculada a esta trilha.</Copy>
+                          )}
+                        </View>
+                      )}
+                    </>
+                  )}
+                </>
+              );
+            })()}
+          </View>
+        )}
+      </Sheet>
+
       {!teacherMode &&
         enrollments.data
           ?.filter((e) => !catalog.items.some((t) => t.id === e.trail_id && !t.archived_at))

@@ -5,7 +5,7 @@ import { HeaderBackButton } from '@react-navigation/elements';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookOpen, Route, Settings, LogOut, Play } from 'lucide-react-native';
+import { BookOpen, Route, Settings, LogOut, Play, Hand } from 'lucide-react-native';
 import { Page, Card, Copy, Action } from '@/shared/ui';
 import { Badge, Mascot, MenuRow, SectionTitle } from '@/shared/ui/learning';
 import { ScreenTitle } from '@/shared/ui/presentation';
@@ -23,6 +23,7 @@ import { ExecuteScreen } from '@/features/activities/ExecuteScreen';
 import { TabNavigation } from '@/app/TabNavigation';
 import { AndroidHeader } from '@/app/AndroidHeader';
 import { goTo } from '@/app/go';
+import { LibrasContext } from '@/features/accessibility/libras-context';
 import { Sheet } from '@/shared/ui/Sheet';
 import type { Routes, ScreenProps } from '@/app/routes';
 import type { Assignment } from '@/shared/contracts';
@@ -181,6 +182,7 @@ function LearnerSettings() {
 }
 function LearnerProfile({ navigation, exit }: ScreenProps<'Profile'> & { exit: () => void }) {
   const { student } = useLearner();
+  const { open: openLibras } = useContext(LibrasContext);
   const [confirm, setConfirm] = useState(false);
   return (
     <Page>
@@ -200,6 +202,12 @@ function LearnerProfile({ navigation, exit }: ScreenProps<'Profile'> & { exit: (
         title="Configurações"
         detail="Texto, cores, leitura em voz alta e Libras"
         onPress={() => navigation.navigate('Settings')}
+      />
+      <MenuRow
+        icon={Hand}
+        title="Libras"
+        detail="Um guia com sinais · precisa de internet"
+        onPress={openLibras}
       />
       <MenuRow
         icon={BookOpen}

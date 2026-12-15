@@ -6,6 +6,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(async () => null),
   setItem: jest.fn(async () => {}),
 }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
 
 const mockUpdate = jest.fn();
 let mockWorkspace = { schoolId: 's1', classroomId: '', studentId: '' };
@@ -44,87 +47,86 @@ beforeEach(() => {
   mockWorkspace = { schoolId: 's1', classroomId: '', studentId: '' };
 });
 
-test('guides school setup first when classrooms or students are empty without repeating CTAs', () => {
-  mockOverview = {
-    schools: [{ id: 's1', name: 'Escola Horizonte' }],
-    school: { name: 'Escola Horizonte' },
-    summary: {
-      classrooms: 0,
-      team_members: 1,
-      students: 0,
-      completed_tasks: 0,
-      pending_followups: 0,
-    },
-    pagination: { next_offset: null },
-    note: 'Dados consolidados em tempo real.',
-  };
-
-  const view = renderScreen();
-  expect(view.getByText('Escola Horizonte')).toBeTruthy();
-  expect(view.getByText('Organize turmas e equipe')).toBeTruthy();
-  expect(view.queryAllByText('Gerenciar turmas e equipe')).toHaveLength(1);
-  expect(view.queryByLabelText('Trocar escola')).toBeNull();
-
-  fireEvent.press(view.getByRole('button', { name: 'Gerenciar turmas e equipe' }));
-  expect(mockGoTo).toHaveBeenCalledWith(navigation, 'Schools');
-
-  fireEvent.press(view.getByRole('button', { name: 'Relatórios da escola' }));
-  expect(mockGoTo).toHaveBeenCalledWith(navigation, 'Reports');
-});
-
-test('prioritizes reports and pending followups for an active school with clear team entry', () => {
-  mockOverview = {
-    schools: [
-      { id: 's1', name: 'Escola Horizonte' },
-      { id: 's2', name: 'Escola Aurora' },
-    ],
-    school: { name: 'Escola Horizonte' },
-    summary: {
-      classrooms: 3,
-      team_members: 5,
-      students: 42,
-      completed_tasks: 120,
-      pending_followups: 2,
-    },
-    pagination: { next_offset: null },
-    note: 'Visão institucional sem exposição de dados sensíveis.',
-  };
-
-  const view = renderScreen();
-  expect(view.getByText('2 acompanhamentos em aberto')).toBeTruthy();
-  expect(view.getByText('3 turmas · 5 membros na equipe · editar na aba Escolas')).toBeTruthy();
-  expect(view.getByRole('button', { name: 'Trocar escola' })).toBeTruthy();
-
-  fireEvent.press(view.getByRole('button', { name: 'Ver relatórios da escola' }));
-  expect(mockGoTo).toHaveBeenCalledWith(navigation, 'Reports');
-
-  fireEvent.press(view.getByRole('button', { name: 'Revisar acompanhamentos' }));
-  expect(mockGoTo).toHaveBeenCalledWith(navigation, 'Children');
-
-  fireEvent.press(view.getByRole('button', { name: 'Turmas e equipe' }));
-  expect(mockGoTo).toHaveBeenCalledWith(navigation, 'Schools');
-});
-
-test('auto-selects the only available school and shows empty-access card when none exist', () => {
+test('unfiltered management opens a real summary instead of the school directory', () => {
   mockWorkspace = { schoolId: '', classroomId: '', studentId: '' };
   mockOverview = {
-    schools: [{ id: 's1', name: 'Escola Única' }],
-    summary: null,
-    pagination: { next_offset: null },
+    schools: [
+      { id: 's1', name: 'Horizonte' },
+      { id: 's2', name: 'Aurora' },
+    ],
+    school_count: 3,
+    scope: 'all_authorized_schools',
+    summary: {
+      students: 12,
+      completed_tasks: 20,
+      classrooms: 4,
+      team_members: 6,
+      pending_followups: 0,
+    },
+    pagination: { total: 3, next_offset: null },
     note: '',
   };
-  renderScreen();
-  expect(mockUpdate).toHaveBeenCalledWith({ schoolId: 's1', classroomId: '', studentId: '' });
+  const view = renderScreen();
+  expect(view.getByText('Visão geral')).toBeTruthy();
+  expect(view.getByText(/3 escolas autorizadas/)).toBeTruthy();
+  expect(view.getByLabelText('Alunos vinculados: 12')).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Horizonte' })).toBeNull();
+  expect(mockUpdate).not.toHaveBeenCalled();
+  fireEvent.press(view.getByRole('button', { name: 'Ver relatórios' }));
+  expect(mockGoTo).toHaveBeenLastCalledWith(navigation, 'Reports');
+  fireEvent.press(view.getByRole('button', { name: 'Gerenciar escolas e turmas' }));
+  expect(mockGoTo).toHaveBeenLastCalledWith(navigation, 'Schools');
+});
 
-  mockUpdate.mockReset();
+test('school selection is optional and explicit inside a bounded filter, never an automatic student choice', () => {
+  mockWorkspace = { schoolId: '', classroomId: '', studentId: '' };
+  mockOverview = {
+    schools: [{ id: 's1', name: 'Horizonte' }],
+    summary: null,
+    pagination: { total: 1, next_offset: null },
+    note: '',
+  };
+  const view = renderScreen();
+  expect(mockUpdate).not.toHaveBeenCalled();
+  fireEvent.press(view.getByRole('button', { name: 'Filtrar resumo por escola' }));
+  fireEvent.press(view.getByRole('button', { name: 'Horizonte' }));
+  expect(mockUpdate).toHaveBeenCalledWith({ schoolId: 's1', classroomId: '', studentId: '' });
+});
+
+test('school summary retains follow-up and structural management as distinct destinations', () => {
+  mockOverview = {
+    schools: [{ id: 's1', name: 'Horizonte' }],
+    school: { name: 'Horizonte' },
+    summary: {
+      students: 12,
+      completed_tasks: 20,
+      classrooms: 4,
+      team_members: 6,
+      pending_followups: 2,
+    },
+    pagination: { total: 1, next_offset: null },
+    note: '',
+  };
+  const view = renderScreen();
+  expect(view.getByText('2 acompanhamentos em aberto')).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Ver relatórios da escola' }));
+  expect(mockGoTo).toHaveBeenLastCalledWith(navigation, 'Reports');
+  fireEvent.press(view.getByRole('button', { name: 'Revisar acompanhamentos' }));
+  expect(mockGoTo).toHaveBeenLastCalledWith(navigation, 'Children');
+});
+
+test('no authorized school displays an access state instead of made-up statistics', () => {
+  mockWorkspace = { schoolId: '', classroomId: '', studentId: '' };
   mockOverview = {
     schools: [],
     summary: null,
-    pagination: { next_offset: null },
+    school_count: 0,
+    pagination: { total: 0, next_offset: null },
     note: '',
   };
-  const emptyView = renderScreen();
-  expect(emptyView.getByText('Seu acesso ainda não está liberado')).toBeTruthy();
-  fireEvent.press(emptyView.getByRole('button', { name: 'Abrir meu perfil' }));
+  const view = renderScreen();
+  expect(view.getByText('Seu acesso ainda não está liberado')).toBeTruthy();
+  expect(view.queryByLabelText(/Alunos vinculados:/)).toBeNull();
+  fireEvent.press(view.getByRole('button', { name: 'Abrir meu perfil' }));
   expect(mockGoTo).toHaveBeenCalledWith(navigation, 'Profile');
 });

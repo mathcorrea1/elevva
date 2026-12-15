@@ -45,11 +45,11 @@ export function Libras({ showLauncher = true }: { showLauncher?: boolean }) {
         </Card>
       )}
       <Card>
-        <Copy heading>Vídeos essenciais em Libras</Copy>
+        <Copy heading>Sobre o apoio em Libras</Copy>
         <Copy>
           {librasManifest.length
             ? 'Conteúdos essenciais com vídeos revisados.'
-            : 'Os vídeos essenciais em Libras ainda aguardam produção e revisão linguística. O player está preparado para recebê-los.'}
+            : 'Vídeos com interpretação humana ainda não estão disponíveis. O avatar automático requer internet e não substitui um intérprete.'}
         </Copy>
         {librasManifest.map((v) => (
           <ReviewedVideo key={v.id} video={v} />

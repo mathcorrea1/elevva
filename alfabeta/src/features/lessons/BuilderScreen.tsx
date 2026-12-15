@@ -12,14 +12,16 @@ import {
   Save,
   ArrowLeft,
   ArrowRight,
+  Send,
 } from 'lucide-react-native';
 import { Page, Card, Copy, Action, Field, Notice } from '@/shared/ui';
-import { Pills, Eyebrow, Badge, Disclosure } from '@/shared/ui/learning';
+import { Pills, Eyebrow, Badge, Disclosure, SegmentedTabs } from '@/shared/ui/learning';
 import { Sheet } from '@/shared/ui/Sheet';
 import { useResource, useCommand } from '@/shared/data/hooks';
 import { LoadState } from '@/shared/ui/ResourceState';
 import { IconAction } from '@/shared/ui/IconAction';
 import { useTheme } from '@/shared/theme/ThemeProvider';
+import { plural } from '@/shared/ui/plural';
 import type { ScreenProps } from '@/app/routes';
 import { ImageSelector } from '@/features/trails/ImageSelector';
 import { Activity } from './Activity';
@@ -30,6 +32,7 @@ import type { Lesson, LessonBody, LessonScreenData, ResponseValue } from './type
 import { emptyValue } from './types';
 import { ScreenThumbnail } from './ScreenThumbnail';
 import { literacyOptions } from '@/features/assessments/levels';
+
 const screenTypes = [
   { value: 'text', label: 'Texto' },
   { value: 'image', label: 'Imagem' },
@@ -39,6 +42,7 @@ const screenTypes = [
   { value: 'activity', label: 'Atividade' },
   { value: 'completion', label: 'Conclusão' },
 ];
+
 const screen = (type: LessonScreenData['type'] = 'text'): LessonScreenData => ({
   id: 's' + Date.now() + Math.floor(Math.random() * 100),
   type,
@@ -51,6 +55,7 @@ const screen = (type: LessonScreenData['type'] = 'text'): LessonScreenData => ({
   media_reviewed: false,
   question: type === 'activity' ? newQuestion('q' + Date.now()) : null,
 });
+
 const initial: LessonBody = {
   description: '',
   objective: '',
@@ -63,6 +68,7 @@ const initial: LessonBody = {
   visibility: 'private',
   require_review_for_advance: false,
 };
+
 export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'>) {
   const lid = route.params?.lessonId;
   const resource = useResource<Lesson>(lid ? '/lessons/' + lid : null);
@@ -86,6 +92,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
   const scroll = useRef<ScrollView | null>(null);
   const thumbnails = useRef<FlatList<LessonScreenData> | null>(null);
   const thumbnailWidth = width < 500 ? 150 : 180;
+
   useEffect(() => {
     if (index < body.screens.length)
       thumbnails.current?.scrollToOffset({
@@ -93,14 +100,17 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
         animated: false,
       });
   }, [index, body.screens.length, thumbnailWidth]);
-  function selectScreen(index: number) {
-    setIndex(index);
+
+  function selectScreen(nextIndex: number) {
+    setIndex(nextIndex);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+
   function changeStep(value: string) {
     setStep(value);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+
   useEffect(
     () =>
       navigation.addListener('beforeRemove', (e) => {
@@ -115,6 +125,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
       }),
     [navigation, modified, preview],
   );
+
   useEffect(() => {
     const l = resource.data;
     if (!l || loaded === l.id) return;
@@ -131,20 +142,25 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
     setSaved(l);
     setModified(false);
   }, [resource.data, loaded]);
+
   function patch(p: Partial<LessonBody>) {
     setBody((b) => ({ ...b, ...p }));
     setModified(true);
   }
+
   const current = body.screens[index];
+
   function patchScreen(p: Partial<LessonScreenData>) {
     patch({ screens: body.screens.map((s, i) => (i === index ? { ...s, ...p } : s)) });
   }
+
   function move(delta: number) {
     const s = [...body.screens];
     [s[index], s[index + delta]] = [s[index + delta], s[index]];
     patch({ screens: s });
     setIndex(index + delta);
   }
+
   async function persist() {
     await save.run<Lesson>(
       saved ? '/lesson-drafts/' + saved.id + '/revisions' : '/lesson-drafts',
@@ -160,7 +176,10 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
       },
     );
   }
+
   const p = body.screens[previewIndex];
+  const activityCount = body.screens.filter((s) => s.type === 'activity').length;
+
   // Existing content must hydrate before editing; a late response cannot replace typed text.
   if (lid && saved?.id !== lid)
     return (
@@ -174,14 +193,16 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
         />
       </Page>
     );
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View
         style={{
-          padding: 16,
+          padding: 14,
           gap: 10,
           borderBottomWidth: 1,
           borderColor: colors.divider,
+          backgroundColor: colors.surface,
         }}
       >
         <View
@@ -196,6 +217,15 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
           <IconAction icon={ArrowLeft} label="Voltar" onPress={() => navigation.goBack()} />
           <View style={{ flex: 1, minWidth: 80 * preferences.font_scale }}>
             <Copy heading>Ateliê</Copy>
+            <View accessibilityLiveRegion="polite">
+              <Copy muted size="caption">
+                {modified
+                  ? 'Alterações não salvas'
+                  : saved
+                    ? `Versão ${saved.version} salva · ${saved.status === 'draft' ? 'rascunho' : 'disponível'}`
+                    : 'Novo rascunho'}
+              </Copy>
+            </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <IconAction
@@ -217,7 +247,8 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
             />
           </View>
         </View>
-        <Pills
+        <SegmentedTabs
+          label="Etapas do construtor"
           value={step}
           options={[
             { value: 'about', label: '1. Sobre' },
@@ -257,30 +288,18 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
           </View>
         )}
         {!!save.error && <Notice error text={save.error} />}
-        {!modified && !!saved && (
-          <View accessibilityLiveRegion="polite">
-            <Copy muted size="caption">
-              Versão {saved.version} salva ·{' '}
-              {saved.status === 'draft'
-                ? 'rascunho'
-                : 'disponível'}
-            </Copy>
-          </View>
-        )}
-        {modified && (
-          <Copy muted size="caption">
-            Alterações ainda não salvas no servidor.
-          </Copy>
-        )}
       </View>
+
       <Page scrollRef={scroll}>
         <LoadState resource={resource} />
         {step === 'about' ? (
           <>
-            <Eyebrow>UMA IDEIA, MUITAS DESCOBERTAS</Eyebrow>
-            <Copy heading headingLevel={1} size="display">
-              O que vamos aprender?
-            </Copy>
+            <View style={{ gap: 4 }}>
+              <Eyebrow>ETAPA 1 DE 3</Eyebrow>
+              <Copy heading headingLevel={1} size="title">
+                O que vamos aprender?
+              </Copy>
+            </View>
             <Card>
               <Field
                 label="Título da aula"
@@ -291,12 +310,6 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                 }}
                 maxLength={120}
               />
-              <Copy>Nível do público-alvo</Copy>
-              <Pills
-                value={body.literacy_level || ''}
-                options={[{ value: '', label: 'Não definido' }, ...literacyOptions]}
-                onChange={(v) => patch({ literacy_level: v || null })}
-              />
               <Field
                 label="Descrição breve"
                 value={body.description}
@@ -304,6 +317,15 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                 multiline
                 maxLength={600}
               />
+              <View style={{ gap: 6 }}>
+                <Copy>Nível do público-alvo</Copy>
+                <Pills
+                  scrollable
+                  value={body.literacy_level || ''}
+                  options={[{ value: '', label: 'Não definido' }, ...literacyOptions]}
+                  onChange={(v) => patch({ literacy_level: v || null })}
+                />
+              </View>
               <Field
                 label="Objetivos pedagógicos"
                 value={body.objective}
@@ -311,17 +333,20 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                 multiline
                 maxLength={1000}
               />
-              <Copy>Dificuldade indicada pelo autor</Copy>
-              <Pills
-                value={body.difficulty}
-                options={[
-                  { value: 'not_defined', label: 'Não definida' },
-                  { value: 'initial', label: 'Introdução' },
-                  { value: 'practice', label: 'Prática' },
-                  { value: 'extension', label: 'Ampliação' },
-                ]}
-                onChange={(v) => patch({ difficulty: v as LessonBody['difficulty'] })}
-              />
+              <View style={{ gap: 6 }}>
+                <Copy>Dificuldade indicada pelo autor</Copy>
+                <Pills
+                  scrollable
+                  value={body.difficulty}
+                  options={[
+                    { value: 'not_defined', label: 'Não definida' },
+                    { value: 'initial', label: 'Introdução' },
+                    { value: 'practice', label: 'Prática' },
+                    { value: 'extension', label: 'Ampliação' },
+                  ]}
+                  onChange={(v) => patch({ difficulty: v as LessonBody['difficulty'] })}
+                />
+              </View>
               <Field
                 label="Habilidades (separe por vírgula)"
                 value={body.skills.join(', ')}
@@ -352,19 +377,21 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                   onChangeText={(adaptations) => patch({ adaptations })}
                 />
               </Disclosure>
-              <Copy muted>
-                A aula é reutilizável. Depois de disponibilizar uma versão, ela pode ser incluída em
-                uma ou mais trilhas.
+              <Copy muted size="caption">
+                A aula é reutilizável. Depois de publicar uma versão, ela pode ser disponibilizada a
+                turmas e incluída em trilhas.
               </Copy>
               <Action title="Montar as telas" onPress={() => changeStep('screens')} />
             </Card>
           </>
         ) : step === 'screens' ? (
           <>
-            <Eyebrow>CONTE UMA HISTÓRIA, PASSO A PASSO</Eyebrow>
-            <Copy heading headingLevel={1}>
-              As telas da aula
-            </Copy>
+            <View style={{ gap: 4 }}>
+              <Eyebrow>ETAPA 2 DE 3</Eyebrow>
+              <Copy heading headingLevel={1} size="title">
+                As telas da aula
+              </Copy>
+            </View>
             <FlatList
               ref={thumbnails}
               horizontal
@@ -413,7 +440,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                   label="Título da tela"
                   value={current.title}
                   maxLength={160}
-                  onChangeText={(title) => patchScreen({ title })}
+                  onChangeText={(nextTitle) => patchScreen({ title: nextTitle })}
                 />
                 {current.type !== 'activity' && (
                   <Field
@@ -457,7 +484,7 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                       }
                       onPress={() => patchScreen({ media_reviewed: !current.media_reviewed })}
                     />
-                    <Copy muted>
+                    <Copy muted size="caption">
                       Vídeos dependem de rede e revisão de direitos/termos para uso infantil. A
                       alternativa textual permanece disponível.
                     </Copy>
@@ -524,67 +551,121 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
             <Action title="Preparar disponibilização" onPress={() => changeStep('publish')} />
           </>
         ) : (
-          <Card>
-            <Copy heading headingLevel={1}>
-              Pronta para novas descobertas?
-            </Copy>
-            <Copy>
-              {body.screens.length} telas ·{' '}
-              {body.screens.filter((s) => s.type === 'activity').length} atividades
-            </Copy>
-            <Notice text="Revise antes de disponibilizar à turma. Disponibilizar não substitui a revisão pedagógica da escola." />
-            <Copy>Visibilidade após publicação revisada</Copy>
-            <Pills
-              value={body.visibility}
-              options={[
-                { value: 'private', label: 'Privada / compartilhada' },
-                { value: 'public', label: 'Biblioteca pública' },
-              ]}
-              onChange={(v) => patch({ visibility: v as 'private' | 'public' })}
-            />
-            <Action
-              secondary
-              title={
-                'Aguardar revisão escrita para concluir: ' +
-                (body.require_review_for_advance ? 'sim' : 'não')
-              }
-              selected={body.require_review_for_advance}
-              onPress={() =>
-                patch({ require_review_for_advance: !body.require_review_for_advance })
-              }
-            />
-            <Action
-              title="Disponibilizar à turma"
-              disabled={!saved || modified || save.busy}
-              onPress={() =>
-                void save.run<Lesson>(
-                  '/lessons/' + saved?.id + '/publish?synthetic=true',
-                  { version: saved?.version },
-                  (l) => {
-                    setSaved(l);
-                    navigation.replace('LessonLibrary');
-                  },
-                )
-              }
-            />
-            <Action
-              secondary
-              title="Publicar versão revisada"
-              disabled={!saved || modified || save.busy}
-              onPress={() =>
-                void save.run<Lesson>(
-                  '/lessons/' + saved?.id + '/publish',
-                  { version: saved?.version },
-                  () => navigation.replace('LessonLibrary'),
-                )
-              }
-            />
-            {(!saved || modified) && (
-              <Copy muted>Salve o rascunho no botão do cabeçalho antes de disponibilizar.</Copy>
-            )}
-          </Card>
+          <View style={{ gap: 16 }}>
+            <View style={{ gap: 4 }}>
+              <Eyebrow>ETAPA 3 DE 3</Eyebrow>
+              <Copy heading headingLevel={1} size="title">
+                Pronta para novas descobertas?
+              </Copy>
+            </View>
+            <Card>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                <Copy heading>{title.trim() || 'Aula sem título'}</Copy>
+                <Badge text={saved ? 'VERSÃO ' + saved.version : 'RASCUNHO'} />
+              </View>
+              <Copy muted size="caption">
+                {plural(body.screens.length, 'tela', 'telas')} ·{' '}
+                {plural(activityCount, 'atividade', 'atividades')}. Versões já publicadas e
+                respostas anteriores permanecem preservadas.
+              </Copy>
+              {(!saved || modified) && (
+                <View style={{ gap: 10 }}>
+                  <Notice text="Salve o rascunho antes de publicar esta versão." />
+                  <Action
+                    secondary
+                    icon={Save}
+                    title={save.busy ? 'Salvando…' : 'Salvar rascunho agora'}
+                    disabled={title.trim().length < 2 || save.busy || (!!lid && !saved)}
+                    onPress={() => void persist()}
+                  />
+                </View>
+              )}
+              <Notice text="Revise antes de disponibilizar à turma. Disponibilizar não substitui a revisão pedagógica da escola." />
+              <View style={{ gap: 6 }}>
+                <Copy>Visibilidade após publicação revisada</Copy>
+                <Pills
+                  value={body.visibility}
+                  options={[
+                    { value: 'private', label: 'Privada / compartilhada' },
+                    { value: 'public', label: 'Biblioteca pública' },
+                  ]}
+                  onChange={(v) => patch({ visibility: v as 'private' | 'public' })}
+                />
+              </View>
+              <Action
+                secondary
+                title={
+                  'Aguardar revisão escrita para concluir: ' +
+                  (body.require_review_for_advance ? 'sim' : 'não')
+                }
+                selected={body.require_review_for_advance}
+                onPress={() =>
+                  patch({ require_review_for_advance: !body.require_review_for_advance })
+                }
+              />
+            </Card>
+
+            {/* Primary publish action block */}
+            <View
+              style={{
+                padding: 16,
+                borderRadius: 18,
+                backgroundColor: colors.primarySoft,
+                borderWidth: preferences.contrast ? 2 : 1,
+                borderColor: colors.primary,
+                gap: 10,
+              }}
+            >
+              <Copy size="caption">
+                Torne esta versão disponível na biblioteca para enviar às turmas e estudantes.
+              </Copy>
+              <Action
+                icon={Send}
+                title="Disponibilizar à turma"
+                disabled={!saved || modified || save.busy}
+                onPress={() =>
+                  void save.run<Lesson>(
+                    '/lessons/' + saved?.id + '/publish?synthetic=true',
+                    { version: saved?.version },
+                    (l) => {
+                      setSaved(l);
+                      navigation.replace('LessonLibrary');
+                    },
+                  )
+                }
+              />
+            </View>
+
+            {/* Separated secondary publish action */}
+            <Card>
+              <Copy muted size="caption">
+                Publica como versão revisada usando a visibilidade escolhida acima.
+              </Copy>
+              <Action
+                secondary
+                title="Publicar versão revisada"
+                disabled={!saved || modified || save.busy}
+                onPress={() =>
+                  void save.run<Lesson>(
+                    '/lessons/' + saved?.id + '/publish',
+                    { version: saved?.version },
+                    () => navigation.replace('LessonLibrary'),
+                  )
+                }
+              />
+            </Card>
+          </View>
         )}
       </Page>
+
       <Sheet visible={typePicker} title="Escolher tipo de tela" close={() => setTypePicker(false)}>
         {screenTypes.map((type) => (
           <Action
@@ -605,46 +686,83 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
           />
         ))}
       </Sheet>
+
       <Sheet
         visible={!!exitAction}
         title="Há alterações não salvas"
         close={() => setExitAction(null)}
+        footer={
+          <View style={{ gap: 8 }}>
+            <Action title="Continuar editando" onPress={() => setExitAction(null)} />
+            <Action
+              secondary
+              destructive
+              title="Sair sem salvar as alterações"
+              onPress={() => {
+                allowedExit.current = true;
+                if (exitAction) navigation.dispatch(exitAction);
+              }}
+            />
+          </View>
+        }
       >
         <Copy>
           Salve o rascunho para continuar em outro momento. Sair agora descarta apenas as alterações
           feitas desde o último salvamento.
         </Copy>
-        <Action title="Continuar editando" onPress={() => setExitAction(null)} />
-        <Action
-          secondary
-          destructive
-          title="Sair sem salvar as alterações"
-          onPress={() => {
-            allowedExit.current = true;
-            if (exitAction) navigation.dispatch(exitAction);
-          }}
-        />
       </Sheet>
+
       <Sheet
         visible={confirmDelete}
         title="Excluir tela do rascunho?"
         close={() => setConfirmDelete(false)}
+        footer={
+          <View style={{ gap: 8 }}>
+            <Action
+              destructive
+              title="Excluir esta tela"
+              onPress={() => {
+                patch({ screens: body.screens.filter((_, i) => i !== index) });
+                setIndex(Math.max(0, index - 1));
+                setConfirmDelete(false);
+              }}
+            />
+            <Action quiet title="Cancelar" onPress={() => setConfirmDelete(false)} />
+          </View>
+        }
       >
         <Copy>Versões já atribuídas e respostas anteriores serão preservadas.</Copy>
-        <Action
-          destructive
-          title="Excluir esta tela"
-          onPress={() => {
-            patch({ screens: body.screens.filter((_, i) => i !== index) });
-            setIndex(Math.max(0, index - 1));
-            setConfirmDelete(false);
-          }}
-        />
       </Sheet>
+
       <Sheet
         visible={preview}
-        title={'Prévia · tela ' + (previewIndex + 1)}
+        title={'Prévia · tela ' + (previewIndex + 1) + ' de ' + body.screens.length}
         close={() => setPreview(false)}
+        footer={
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <View style={{ flex: 1, minWidth: 120 }}>
+              <Action
+                secondary
+                title="Prévia anterior"
+                disabled={!previewIndex}
+                onPress={() => {
+                  setPreviewIndex(previewIndex - 1);
+                  setPreviewValue(null);
+                }}
+              />
+            </View>
+            <View style={{ flex: 1, minWidth: 120 }}>
+              <Action
+                title="Próxima prévia"
+                disabled={previewIndex >= body.screens.length - 1}
+                onPress={() => {
+                  setPreviewIndex(previewIndex + 1);
+                  setPreviewValue(null);
+                }}
+              />
+            </View>
+          </View>
+        }
       >
         <Badge text="PRÉVIA DO AUTOR · NÃO GERA TENTATIVAS" />
         {p && (
@@ -662,25 +780,6 @@ export function BuilderScreen({ route, navigation }: ScreenProps<'LessonBuilder'
                 />
               </>
             )}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Action
-                secondary
-                title="Prévia anterior"
-                disabled={!previewIndex}
-                onPress={() => {
-                  setPreviewIndex(previewIndex - 1);
-                  setPreviewValue(null);
-                }}
-              />
-              <Action
-                title="Próxima prévia"
-                disabled={previewIndex >= body.screens.length - 1}
-                onPress={() => {
-                  setPreviewIndex(previewIndex + 1);
-                  setPreviewValue(null);
-                }}
-              />
-            </View>
           </>
         )}
       </Sheet>

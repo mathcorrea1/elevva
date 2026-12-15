@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
-import { Check, School as SchoolIcon, Users, UserCheck } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
+import {
+  ArrowLeft,
+  Check,
+  School as SchoolIcon,
+  Send,
+  UserCheck,
+  Users,
+} from 'lucide-react-native';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Sheet } from '@/shared/ui/Sheet';
-import { Action, Card, Copy, Field, Notice, decorativeProps } from '@/shared/ui';
+import { Action, Copy, Field, Notice, decorativeProps } from '@/shared/ui';
 import { Badge, Pills, SegmentedTabs } from '@/shared/ui/learning';
+import { foldSearch } from '@/shared/ui/FilterChoices';
 import { useCommand, useResource } from '@/shared/data/hooks';
 import { usePaged, useDebounced } from '@/shared/data/paged';
 import { SaveState, LoadState } from '@/shared/ui/ResourceState';
@@ -38,6 +46,75 @@ type AssignResponse = {
   pending_assessment?: number;
 };
 
+function SelectableRow({
+  title,
+  detail,
+  accessibilityLabel,
+  selected,
+  onPress,
+}: {
+  title: string;
+  detail?: string;
+  accessibilityLabel?: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const { colors, preferences } = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
+      accessibilityState={{ selected }}
+      aria-pressed={selected}
+      onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => ({
+        minHeight: 52,
+        paddingHorizontal: 14,
+        paddingVertical: 11,
+        borderRadius: 14,
+        borderWidth: 2,
+        borderColor: focused
+          ? colors.focus
+          : selected
+            ? colors.primary
+            : preferences.contrast
+              ? colors.border
+              : colors.divider,
+        backgroundColor: selected || pressed ? colors.primarySoft : colors.surface,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+      })}
+    >
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 8,
+          borderWidth: 2,
+          borderColor: selected ? colors.primary : colors.border,
+          backgroundColor: selected ? colors.primary : colors.surface,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {selected && <Check size={15} color={colors.onPrimary} {...decorativeProps} />}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Copy>{title}</Copy>
+        {!!detail && (
+          <Copy muted size="caption">
+            {detail}
+          </Copy>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
 export function AssignSheet({
   lesson,
   close,
@@ -49,9 +126,10 @@ export function AssignSheet({
   studentId?: string;
   trail?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, preferences } = useTheme();
   const [mode, setMode] = useState<'classrooms' | 'students'>(studentId ? 'students' : 'classrooms');
   const [schoolId, setSchoolId] = useState('');
+  const [roomSearch, setRoomSearch] = useState('');
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   // Optional per-classroom student subset. When non-empty for a classroom, only those student_ids
   // are sent (and the classroom id is omitted) because the API unions classroom_ids + student_ids.
@@ -114,16 +192,22 @@ export function AssignSheet({
     if (!schoolId && schools.length === 1) setSchoolId(schools[0].id);
   }, [schoolId, schools]);
 
-  const visibleClassrooms = useMemo(
+  const schoolClassrooms = useMemo(
     () => (schoolId ? classrooms.filter((c) => c.school_id === schoolId) : classrooms),
     [classrooms, schoolId],
   );
+
+  const visibleClassrooms = useMemo(() => {
+    const term = foldSearch(roomSearch.trim());
+    if (!term) return schoolClassrooms;
+    return schoolClassrooms.filter((c) => foldSearch(c.name + ' ' + c.school_name).includes(term));
+  }, [schoolClassrooms, roomSearch]);
 
   const save = useCommand();
   const [result, setResult] = useState<AssignResponse | null>(null);
   const [limitNotice, setLimitNotice] = useState('');
 
-  const finalClassroomIds = selectedClasses.filter((cid) => !(classStudents[cid]?.length));
+  const finalClassroomIds = selectedClasses.filter((cid) => !classStudents[cid]?.length);
   const finalStudentIds = Array.from(
     new Set([
       ...directStudents,
@@ -260,35 +344,63 @@ export function AssignSheet({
       title={trail ? 'Disponibilizar trilha' : 'Disponibilizar aula'}
       close={close}
       footer={
-        <Action
-          title={
-            save.busy
-              ? 'Disponibilizando…'
-              : trail
-                ? 'Disponibilizar trilha'
-                : 'Disponibilizar aula'
-          }
-          disabled={!selectionCount || overLimit || save.busy}
-          onPress={() =>
-            void save.run<AssignResponse>(
-              (trail ? '/trails/' : '/lessons/') + lesson?.id + '/assign',
-              {
-                ...(trail ? { version: lesson?.version } : { revision_id: lesson?.revision_id }),
-                student_ids: finalStudentIds,
-                classroom_ids: finalClassroomIds,
-                school_ids: [],
-              },
-              (response) => setResult(response),
-            )
-          }
-        />
+        <View style={{ gap: 10 }}>
+          <Copy muted size="caption">
+            Selecionados: {finalClassroomIds.length}/{MAX_CLASSROOMS}{' '}
+            {finalClassroomIds.length === 1 ? 'turma inteira' : 'turmas inteiras'} ·{' '}
+            {finalStudentIds.length}/{MAX_STUDENTS}{' '}
+            {finalStudentIds.length === 1 ? 'estudante específico' : 'estudantes específicos'}
+          </Copy>
+          <Action
+            icon={Send}
+            title={save.busy ? 'Disponibilizando…' : 'Disponibilizar'}
+            accessibilityLabel={trail ? 'Disponibilizar trilha' : 'Disponibilizar aula'}
+            disabled={!selectionCount || overLimit || save.busy}
+            onPress={() =>
+              void save.run<AssignResponse>(
+                (trail ? '/trails/' : '/lessons/') + lesson?.id + '/assign',
+                {
+                  ...(trail ? { version: lesson?.version } : { revision_id: lesson?.revision_id }),
+                  student_ids: finalStudentIds,
+                  classroom_ids: finalClassroomIds,
+                  school_ids: [],
+                },
+                (response) => setResult(response),
+              )
+            }
+          />
+        </View>
       }
     >
-      <Copy heading>{lesson?.title}</Copy>
-      <Copy muted size="caption">
-        Versão {lesson?.version} · Disponibilizar aos estudantes é diferente de compartilhar a aula
-        com outros professores. Apenas estudantes com vínculo ativo recebem o conteúdo.
-      </Copy>
+      <View
+        style={{
+          padding: 14,
+          borderRadius: 16,
+          backgroundColor: colors.mutedSurface,
+          borderWidth: preferences.contrast ? 2 : 1,
+          borderColor: colors.divider,
+          gap: 6,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          <Copy heading>{lesson?.title}</Copy>
+          {lesson?.version !== undefined && <Badge text={'VERSÃO ' + lesson.version} />}
+        </View>
+        <Copy muted size="caption">
+          {trail
+            ? 'Escolha turmas ou estudantes com vínculo ativo para receber esta trilha.'
+            : 'Escolha turmas ou estudantes com vínculo ativo. Isso não compartilha a aula com outros professores.'}
+        </Copy>
+      </View>
+
       <SegmentedTabs
         label="Forma de disponibilização"
         value={mode}
@@ -297,16 +409,11 @@ export function AssignSheet({
           setCustomizingRoom(null);
         }}
         options={[
-          { value: 'classrooms', label: 'Por escola e turma' },
-          { value: 'students', label: 'Estudantes avulsos' },
+          { value: 'classrooms', label: 'Por turma' },
+          { value: 'students', label: 'Por estudante' },
         ]}
       />
-      <Copy muted size="caption">
-        Selecionados: {finalClassroomIds.length}/{MAX_CLASSROOMS}{' '}
-        {finalClassroomIds.length === 1 ? 'turma inteira' : 'turmas inteiras'} ·{' '}
-        {finalStudentIds.length}/{MAX_STUDENTS}{' '}
-        {finalStudentIds.length === 1 ? 'estudante específico' : 'estudantes específicos'}
-      </Copy>
+
       {limitNotice ? (
         <Notice error text={limitNotice} />
       ) : classroomLimitReached ? (
@@ -322,29 +429,41 @@ export function AssignSheet({
 
       {mode === 'classrooms' ? (
         customizingRoom && activeRoom ? (
-          <>
+          <View style={{ gap: 10 }}>
             <Action
               quiet
-              title="← Voltar às turmas"
+              icon={ArrowLeft}
+              title="Voltar às turmas"
               onPress={() => setCustomizingRoom(null)}
             />
-            <Card>
+            <View
+              style={{
+                padding: 14,
+                borderRadius: 14,
+                backgroundColor: colors.mutedSurface,
+                borderWidth: preferences.contrast ? 2 : 1,
+                borderColor: colors.divider,
+                gap: 4,
+              }}
+            >
               <Copy heading>{activeRoom.name}</Copy>
               <Copy muted size="caption">
-                Marque estudantes específicos desta turma. Se deixar nenhum marcado, a turma inteira
-                recebe o conteúdo.
+                {activeRoom.school_name} · Marque estudantes específicos ou deixe sem marcar para
+                enviar à turma inteira.
               </Copy>
-            </Card>
-            {roomStudents.loading && <Copy>Carregando estudantes da turma…</Copy>}
+            </View>
+            {roomStudents.loading && <Copy muted>Carregando estudantes da turma…</Copy>}
             {activeRoomStudents.map((s) => {
               const checked = (classStudents[customizingRoom] || []).includes(s.id);
               return (
-                <Action
+                <SelectableRow
                   key={s.id}
-                  secondary
-                  icon={checked ? Check : undefined}
                   selected={checked}
-                  title={s.name + (s.pending_assessment ? ' (avaliação inicial pendente)' : '')}
+                  title={s.name}
+                  detail={s.pending_assessment ? 'Avaliação inicial pendente' : undefined}
+                  accessibilityLabel={
+                    s.name + (s.pending_assessment ? ' (avaliação inicial pendente)' : '')
+                  }
                   onPress={() => toggleClassStudent(customizingRoom, s.id)}
                 />
               );
@@ -352,7 +471,7 @@ export function AssignSheet({
             {!roomStudents.loading && !activeRoomStudents.length && (
               <Copy muted>Nenhum estudante com vínculo ativo encontrado nesta turma.</Copy>
             )}
-            {!!(classStudents[customizingRoom]?.length) && (
+            {!!classStudents[customizingRoom]?.length && (
               <Action
                 quiet
                 title="Enviar para a turma inteira (limpar filtro)"
@@ -372,9 +491,9 @@ export function AssignSheet({
                 }}
               />
             )}
-          </>
+          </View>
         ) : (
-          <>
+          <View style={{ gap: 12 }}>
             {distRooms.loading && <LoadState resource={distRooms} />}
             {!!distRooms.error && <LoadState resource={fallbackRooms} />}
             {schools.length > 1 && (
@@ -397,74 +516,125 @@ export function AssignSheet({
                 <Badge text={schools[0].name} />
               </View>
             )}
-            <Copy heading>{schools.length > 1 ? '2. Turmas' : 'Turmas disponíveis'}</Copy>
-            {visibleClassrooms.map((room) => {
-              const selected = selectedClasses.includes(room.id);
-              const subset = classStudents[room.id] || [];
-              return (
-                <Card key={room.id}>
-                  <Action
-                    secondary
-                    icon={selected ? Check : Users}
-                    selected={selected}
-                    title={room.name}
-                    accessibilityLabel={
-                      (selected ? 'Remover turma ' : 'Selecionar turma ') + room.name
-                    }
-                    onPress={() => toggleClass(room.id)}
-                  />
-                  <Copy muted size="caption">
-                    {room.school_name}
-                    {room.students >= 0
-                      ? ' · ' + plural(room.students, 'estudante vinculado', 'estudantes vinculados')
-                      : ''}
-                    {room.pending_assessment > 0
-                      ? ' · ' + room.pending_assessment + ' sem avaliação inicial'
-                      : ''}
-                  </Copy>
-                  {selected && (
-                    <Action
-                      quiet
-                      icon={UserCheck}
-                      title={
-                        subset.length
-                          ? `Filtrado: ${plural(subset.length, 'estudante escolhido', 'estudantes escolhidos')} (alterar)`
-                          : 'Escolher estudantes específicos desta turma (opcional)'
-                      }
-                      onPress={() => setCustomizingRoom(room.id)}
-                    />
-                  )}
-                </Card>
-              );
-            })}
-            {!distRooms.loading && !fallbackRooms.loading && !visibleClassrooms.length && (
-              <Notice text="Nenhuma turma disponível no seu vínculo. Você ainda pode disponibilizar em “Estudantes avulsos”." />
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              <Copy heading>{schools.length > 1 ? '2. Turmas' : 'Turmas disponíveis'}</Copy>
+              {schoolClassrooms.length > 0 && (
+                <Copy muted size="caption">
+                  {plural(visibleClassrooms.length, 'turma', 'turmas')}
+                </Copy>
+              )}
+            </View>
+            {schoolClassrooms.length > 6 && (
+              <Field
+                label="Filtrar turmas"
+                placeholder="Digite o nome da turma"
+                value={roomSearch}
+                onChangeText={setRoomSearch}
+                maxLength={80}
+              />
             )}
-          </>
+            <View style={{ gap: 8 }}>
+              {visibleClassrooms.map((room) => {
+                const selected = selectedClasses.includes(room.id);
+                const subset = classStudents[room.id] || [];
+                const details = [
+                  schools.length > 1 ? room.school_name : '',
+                  room.students >= 0
+                    ? plural(room.students, 'estudante', 'estudantes')
+                    : '',
+                  room.pending_assessment > 0
+                    ? room.pending_assessment + ' sem avaliação inicial'
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return (
+                  <View key={room.id} style={{ gap: 6 }}>
+                    <SelectableRow
+                      selected={selected}
+                      title={room.name}
+                      detail={details || room.school_name}
+                      accessibilityLabel={
+                        (selected ? 'Remover turma ' : 'Selecionar turma ') + room.name
+                      }
+                      onPress={() => toggleClass(room.id)}
+                    />
+                    {selected && (
+                      <View
+                        style={{
+                          paddingLeft: 12,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                        }}
+                      >
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                          <Users size={14} color={colors.secondary} {...decorativeProps} />
+                          <Copy muted size="caption">
+                            {subset.length
+                              ? `Apenas ${plural(subset.length, 'estudante escolhido', 'estudantes escolhidos')}`
+                              : 'Turma inteira selecionada'}
+                          </Copy>
+                        </View>
+                        <Action
+                          quiet
+                          icon={UserCheck}
+                          title={subset.length ? 'Alterar' : 'Filtrar estudantes'}
+                          accessibilityLabel={
+                            subset.length
+                              ? `Alterar estudantes selecionados da turma ${room.name}`
+                              : 'Escolher estudantes específicos desta turma (opcional)'
+                          }
+                          onPress={() => setCustomizingRoom(room.id)}
+                        />
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+            {!distRooms.loading && !fallbackRooms.loading && !visibleClassrooms.length && (
+              <Notice
+                text={
+                  roomSearch.trim()
+                    ? 'Nenhuma turma corresponde ao filtro informado.'
+                    : 'Nenhuma turma disponível no seu vínculo. Você ainda pode disponibilizar em “Por estudante”.'
+                }
+              />
+            )}
+          </View>
         )
       ) : (
-        <>
+        <View style={{ gap: 10 }}>
           <Field
             label="Buscar estudante autorizado"
             value={search}
             onChangeText={setSearch}
             maxLength={120}
           />
-          {directList.loading && <Copy>Buscando estudantes…</Copy>}
+          {directList.loading && <Copy muted>Buscando estudantes…</Copy>}
           {!!directList.error && <Notice error text={directList.error} />}
-          {directList.items.map((s) => {
-            const checked = directStudents.includes(s.id);
-            return (
-              <Action
-                key={s.id}
-                secondary
-                icon={checked ? Check : undefined}
-                selected={checked}
-                title={s.name}
-                onPress={() => toggleDirectStudent(s.id)}
-              />
-            );
-          })}
+          <View style={{ gap: 8 }}>
+            {directList.items.map((s) => {
+              const checked = directStudents.includes(s.id);
+              return (
+                <SelectableRow
+                  key={s.id}
+                  selected={checked}
+                  title={s.name}
+                  onPress={() => toggleDirectStudent(s.id)}
+                />
+              );
+            })}
+          </View>
           {directList.next !== null && (
             <Action
               secondary
@@ -476,7 +646,7 @@ export function AssignSheet({
           {!directList.loading && !directList.items.length && (
             <Copy muted>Nenhum estudante corresponde à busca.</Copy>
           )}
-        </>
+        </View>
       )}
     </Sheet>
   );

@@ -3,8 +3,7 @@ import * as Speech from 'expo-speech';
 import { NavigationContext } from '@react-navigation/native';
 import { View } from 'react-native';
 import { Volume2, Square, RotateCcw } from 'lucide-react-native';
-import { Stack, Notice } from '@/shared/ui';
-import { IconAction } from '@/shared/ui/IconAction';
+import { Stack, Notice, Action } from '@/shared/ui';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 export function Reading({
   text,
@@ -85,10 +84,11 @@ export function Reading({
   }
   return (
     <Stack>
-      <View style={{ alignSelf: 'flex-start' }}>
-        <IconAction
+      <View style={{ width: '100%' }}>
+        <Action
+          secondary
           icon={playing ? Square : read ? RotateCcw : Volume2}
-          label={playing ? 'Parar leitura' : read ? 'Repetir instrução' : 'Ouvir instrução'}
+          title={playing ? 'Parar leitura' : read ? 'Repetir instrução' : 'Ouvir instrução'}
           onPress={() => {
             if (!playing) {
               void speak();
