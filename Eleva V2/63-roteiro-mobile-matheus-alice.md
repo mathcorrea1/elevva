@@ -1,5 +1,7 @@
 # Roteiro de bolso — Matheus e Alice
 
+**Atualização de 15/12:** para destacar criação de aulas com IA, análise e código, use o [guia65 — professor e IA](65-guia-professor-ia-codigo.md): sete slides, professor primeiro, dez minutos de app e contingência com propostas reais. O roteiro abaixo permanece como alternativa mais curta. O acesso da Alice foi simplificado a pedido do titular; a folha privada foi atualizada e as sessões anteriores encerradas, sem apagar progresso.
+
 Use os slides por cerca de 8 minutos, o app por 9 minutos e deixe 3 minutos para fechamento/perguntas. Os dados são fictícios. Use somente o celular ou a web em largura de celular; não tente mostrar o aplicativo inteiro.
 
 ## Preparação

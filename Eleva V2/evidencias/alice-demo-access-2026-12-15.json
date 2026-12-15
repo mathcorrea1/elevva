@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-15T12:28:58.858962+00:00",
+  "synthetic_student": "Alice Martins",
+  "username": "alice.1109",
+  "operator_authorization": "User explicitly requested a simple demonstration password for Alice only",
+  "identity_rows_changed": 1,
+  "new_password_login": true,
+  "previous_session_invalidated": true,
+  "adult_api_denied": true,
+  "lesson_list_retrieved": true,
+  "logout": true,
+  "learning_record_counts_preserved": {
+    "assignments": 23,
+    "attempts": 15,
+    "assessments": 1,
+    "observations": 4,
+    "trail_enrollments": 3,
+    "analyses": 4
+  },
+  "other_accounts_changed": false,
+  "password_or_hash_in_receipt": false
+}
