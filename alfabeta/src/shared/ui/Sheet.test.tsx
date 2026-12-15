@@ -1,9 +1,15 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Text, Platform } from 'react-native';
 import { Sheet } from './Sheet';
 let mockWidth = 320;
 let mockScale: 1 | 1.5 = 1.5;
+let mockReducedMotion = true;
+// Model a library portal that retains its children during/after an interrupted exit.
+jest.mock('react-native/Libraries/Modal/Modal', () => ({
+  __esModule: true,
+  default: ({ children }: { children: React.ReactNode }) => children,
+}));
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
   default: () => ({ width: mockWidth, height: 640, scale: 1, fontScale: 1 }),
@@ -22,7 +28,7 @@ jest.mock('@/shared/theme/ThemeProvider', () => {
     useTheme: () => ({
       colors: actual.palette(false, false),
       preferences: { font_scale: mockScale, contrast: false },
-      reducedMotion: true,
+      reducedMotion: mockReducedMotion,
     }),
   };
 });
@@ -48,4 +54,30 @@ test('normal text keeps the title and close button on one row', () => {
   expect(headerStyle(320, 1)).toContain('"flexDirection":"row"');
   expect(headerStyle(390, 1.5)).toContain('column-reverse');
   expect(headerStyle(800, 1.5)).toContain('"flexDirection":"row"');
+});
+
+test('a closed web sheet removes its portal even when reduced motion changes afterwards', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Platform, 'OS')!;
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: 'web' });
+  try {
+    mockReducedMotion = false;
+    const view = render(
+      <Sheet visible={false} title="Libras" close={jest.fn()}>
+        <Text>Trecho público</Text>
+      </Sheet>,
+    );
+    expect(view.toJSON()).toBeNull();
+    mockReducedMotion = true;
+    view.rerender(
+      <Sheet visible={false} title="Libras" close={jest.fn()}>
+        <Text>Trecho público</Text>
+      </Sheet>,
+    );
+    expect(view.toJSON()).toBeNull();
+    expect(view.queryByLabelText('Fechar painel')).toBeNull();
+    view.unmount();
+  } finally {
+    Object.defineProperty(Platform, 'OS', descriptor);
+    mockReducedMotion = true;
+  }
 });

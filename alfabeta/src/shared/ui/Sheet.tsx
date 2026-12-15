@@ -103,6 +103,9 @@ export function Sheet({
   const desktop = width >= 800;
   // Long titles with enlarged text break inside words next to the close button, so it moves above them.
   const stacked = preferences.font_scale > 1.25 && width < 420;
+  // RN Web can retain an invisible portal when reduced motion cancels an exit animation.
+  // Removing the closed portal also removes its pointer/focus layer. Native behavior is unchanged.
+  if (Platform.OS === 'web' && !visible) return null;
   return (
     <Modal
       transparent
