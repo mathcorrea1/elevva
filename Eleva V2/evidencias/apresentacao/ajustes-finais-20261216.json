@@ -1,0 +1,67 @@
+{
+  "checked_at": "2026-12-16T10:08:09-03:00",
+  "source": "a432e603bd0544855c72297da219e88709d3281d",
+  "web_deployment": "32410689-b8a4-4346-a40c-d668f834fd07",
+  "status": "SUCCESS",
+  "rollback": "ae25d373-b10d-4be5-82c4-27e1e1a26db8",
+  "rollback_performed": false,
+  "frontend_tests": {
+    "passed": 163,
+    "suites": 55,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "web_export": "passed",
+  "android_js_export": "passed",
+  "new_apk_requested": false,
+  "independent_review": {
+    "agent": "Codex read-only reviewer",
+    "blockers": 0,
+    "browser_tested_by_reviewer": false
+  },
+  "preview_and_published_browser": {
+    "student_entry_no_horizontal_overflow_widths": [
+      320,
+      390
+    ],
+    "student_entry_title_single_line": true,
+    "audio_icon_accessible_name": true,
+    "audio_touch_target_px": [
+      52,
+      52
+    ],
+    "teacher_home_class_filter_removed": true,
+    "student_list_filter_preserved": true,
+    "student_list_invite_shortcut_removed": true,
+    "invitation_acceptance_accessible_via_profile": true,
+    "teacher_ai_creation_screen_accessible": true,
+    "lesson_library_accessible": true,
+    "manager_overview_preserved": true,
+    "report_class_period_filter_preserved": true,
+    "adult_libras_default": "custom",
+    "learner_libras_public_presets_only": true,
+    "libras_guides_320_font_1_5_no_overflow": true,
+    "libras_custom_translation_http": 200,
+    "libras_avatar_present": true,
+    "sessions_preserved_after_reload": true,
+    "alice_main_trail_visible": true,
+    "audible_speech_verified": false
+  },
+  "cache_note": "Existing tab needed presentation Reload button; retained session. Direct app Ctrl+F5 also revalidates HTML.",
+  "scope_preserved": {
+    "landing_files_unchanged": true,
+    "api_unchanged": true,
+    "identity_unchanged": true,
+    "libras_service_unchanged": true,
+    "database_operator_writes": false,
+    "seed_or_reset": false,
+    "password_change": false,
+    "ai_provider_calls": 0,
+    "lesson_execution_or_completion": false,
+    "variables_changed": false,
+    "autodeploy_changed": false
+  },
+  "temporary_browser_font_test_restored": true,
+  "personal_Matheus_login_tested_this_round": false
+}

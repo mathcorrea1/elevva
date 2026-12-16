@@ -1,0 +1,111 @@
+{
+  "checked_at": "2026-12-16T13:02:11.313897+00:00",
+  "web_deployment": "32410689-b8a4-4346-a40c-d668f834fd07",
+  "source": "a432e603bd0544855c72297da219e88709d3281d",
+  "base_url": "https://web-production-56933b0d.up.railway.app",
+  "http_checks": [
+    {
+      "path": "/apresentacao/assets/fonts/manrope-400.woff2",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/assets/fonts/manrope-600.woff2",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/assets/fonts/manrope-700.woff2",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/assets/fonts/space-grotesk-700.woff2",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/assets/icon.png",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/assets/lumi.webp",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/assets/sala.webp",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/base.css",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/config.js",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/demo.css",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/demo.html",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/demo.js",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/landing.css",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao/landing.js",
+      "http": 200,
+      "matches_commit_asset": true
+    },
+    {
+      "path": "/apresentacao",
+      "http": 302,
+      "location": "/apresentacao/"
+    },
+    {
+      "path": "/",
+      "http": 200
+    },
+    {
+      "path": "/__eleva/web-health",
+      "http": 200
+    },
+    {
+      "path": "/api/health/ready",
+      "http": 200
+    },
+    {
+      "path": "/apresentacao/not-a-file",
+      "http": 404
+    },
+    {
+      "path": "/libras-frame.html",
+      "http": 404
+    }
+  ],
+  "all_passed": true,
+  "ai_calls": 0,
+  "seed_or_learning_writes": false
+}

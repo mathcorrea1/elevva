@@ -1,5 +1,7 @@
 # Landing e modo apresentação — 16/12/2026
 
+**Adendo vigente:** [últimos ajustes pontuais67](67-ajustes-pontuais-apresentacao.md), web publicada na fonte `a432e60`. Landing preservada; entrada, início docente e Libras receberam somente os retoques solicitados. O registro abaixo documenta a publicação inicial da landing.
+
 Módulo em [`landing/`](../landing/README.md). O código do aplicativo, a API, a identidade, o banco e o
 APK 1.0.8 não mudaram. Só o serviço web ganha os arquivos estáticos (`Dockerfile` e `web.Caddyfile`).
 
