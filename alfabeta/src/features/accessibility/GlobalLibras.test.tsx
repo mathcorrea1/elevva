@@ -27,7 +27,13 @@ jest.mock('@/shared/theme/ThemeProvider', () => {
     useTheme: () => ({
       colors: actual.palette(false, false),
       dark: false,
-      preferences: { font_scale: 1, contrast: false, theme: 'light', read_enabled: true, reduce_motion: false },
+      preferences: {
+        font_scale: 1,
+        contrast: false,
+        theme: 'light',
+        read_enabled: true,
+        reduce_motion: false,
+      },
       preferenceOwner: mockOwner,
       reducedMotion: true,
     }),
@@ -51,8 +57,9 @@ test('adult translator requires explicit consent and blocks private contact data
     </LibrasProvider>,
   );
   fireEvent.press(view.getByRole('button', { name: 'Abrir Libras' }));
-  expect(view.queryByLabelText(/Instrução para traduzir/)).toBeNull();
-  fireEvent.press(view.getByRole('tab', { name: 'Digitar instrução' }));
+  expect(
+    view.getByRole('tab', { name: 'Digitar instrução' }).props.accessibilityState.selected,
+  ).toBe(true);
   const input = view.getByLabelText(/Instrução para traduzir/);
   const consentBtn = view.getByRole('button', {
     name: 'Revisei o trecho e autorizo o envio ao VLibras',
@@ -65,6 +72,18 @@ test('adult translator requires explicit consent and blocks private contact data
 
   fireEvent.changeText(input, 'Leia a frase e marque a palavra correta.');
   expect(consentBtn.props.accessibilityState.disabled).toBe(false);
+  fireEvent.press(view.getByRole('tab', { name: 'Guias prontos' }));
+  expect(view.queryByLabelText(/Instrução para traduzir/)).toBeNull();
+  expect(view.getByRole('button', { name: 'Configurações' })).toBeTruthy();
+  fireEvent.press(view.getByRole('button', { name: 'Fechar painel' }));
+  fireEvent.press(view.getByRole('button', { name: 'Abrir Libras' }));
+  expect(
+    view.getByRole('tab', { name: 'Digitar instrução' }).props.accessibilityState.selected,
+  ).toBe(true);
+  expect(
+    view.getByRole('button', { name: 'Revisei o trecho e autorizo o envio ao VLibras' }).props
+      .accessibilityState.selected,
+  ).toBe(false);
 });
 
 test('learner session stays restricted to safe public help presets without free-text input', () => {

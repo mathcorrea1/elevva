@@ -4,15 +4,18 @@ import { NavigationContext } from '@react-navigation/native';
 import { View } from 'react-native';
 import { Volume2, Square, RotateCcw } from 'lucide-react-native';
 import { Stack, Notice, Action } from '@/shared/ui';
+import { IconAction } from '@/shared/ui/IconAction';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 export function Reading({
   text,
   allowed = true,
   onSpoken,
+  compact = false,
 }: {
   text: string;
   allowed?: boolean;
   onSpoken?: () => void;
+  compact?: boolean;
 }) {
   const { preferences } = useTheme();
   const [playing, setPlaying] = useState(false);
@@ -82,25 +85,29 @@ export function Reading({
       }
     }
   }
+  const label = playing ? 'Parar leitura' : read ? 'Repetir instrução' : 'Ouvir instrução';
+  const icon = playing ? Square : read ? RotateCcw : Volume2;
+  function toggle() {
+    if (!playing) {
+      void speak();
+      return;
+    }
+    playback.current++;
+    void Speech.stop();
+    setPlaying(false);
+  }
   return (
-    <Stack>
-      <View style={{ width: '100%' }}>
-        <Action
-          secondary
-          icon={playing ? Square : read ? RotateCcw : Volume2}
-          title={playing ? 'Parar leitura' : read ? 'Repetir instrução' : 'Ouvir instrução'}
-          onPress={() => {
-            if (!playing) {
-              void speak();
-              return;
-            }
-            playback.current++;
-            void Speech.stop();
-            setPlaying(false);
-          }}
-        />
-      </View>
-      {error ? <Notice text={error} /> : null}
-    </Stack>
+    <View style={compact && error ? { width: '100%' } : undefined}>
+      <Stack>
+        <View style={compact ? { alignSelf: 'flex-start' } : { width: '100%' }}>
+          {compact ? (
+            <IconAction label={label} icon={icon} onPress={toggle} active={playing} />
+          ) : (
+            <Action secondary icon={icon} title={label} onPress={toggle} />
+          )}
+        </View>
+        {error ? <Notice text={error} /> : null}
+      </Stack>
+    </View>
   );
 }

@@ -201,13 +201,6 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
                 {plural(data.total, one, many)}
                 {data.items.length < data.total ? ` · ${data.items.length} na tela` : ''}
               </Copy>
-              <Action
-                secondary
-                quiet
-                title="Vincular por código"
-                accessibilityLabel={'Vincular ' + one + ' por código'}
-                onPress={() => setAccepting(true)}
-              />
               {profession === 'teacher' && (
                 <Action
                   secondary
@@ -259,7 +252,7 @@ export function ManagementScreen({ navigation, route }: ScreenProps<'Children'>)
                   ? 'Experimente outro nome.'
                   : filtered
                     ? `Remova o filtro para ver todos ou adicione um ${one}.`
-                    : `Adicione um ${one} ou vincule por código para começar.`}
+                    : `Adicione um ${one} para começar. Para aceitar um convite, acesse Perfil → Meu identificador.`}
               </Copy>
             </Card>
           )

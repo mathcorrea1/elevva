@@ -61,3 +61,20 @@ test('PT-BR speech and stop use the platform adapter without pause claims', asyn
   fireEvent.press(view.getByRole('button', { name: 'Parar leitura' }));
   expect(Speech.stop).toHaveBeenCalled();
 });
+
+test('compact reading keeps an accessible icon and the full speak, stop and repeat flow', async () => {
+  (Speech.getAvailableVoicesAsync as jest.Mock).mockResolvedValue([
+    { language: 'pt-BR', identifier: 'test-voice' },
+  ]);
+  const view = render(
+    <ThemeProvider>
+      <Reading compact text="Digite seu usuário e senha." />
+    </ThemeProvider>,
+  );
+  expect(view.queryByText('Ouvir instrução')).toBeNull();
+  fireEvent.press(view.getByRole('button', { name: 'Ouvir instrução' }));
+  await waitFor(() => expect(Speech.speak).toHaveBeenCalled());
+  fireEvent.press(view.getByRole('button', { name: 'Parar leitura' }));
+  fireEvent.press(view.getByRole('button', { name: 'Repetir instrução' }));
+  await waitFor(() => expect(Speech.speak).toHaveBeenCalledTimes(2));
+});

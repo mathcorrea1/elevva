@@ -34,13 +34,13 @@ export function LearnerEntry({ onBusyChange }: { onBusyChange?: (busy: boolean) 
   }
   return (
     <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Copy heading>Vamos aprender?</Copy>
-          <Copy muted>{guidance}</Copy>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 140 }}>
+          <Copy heading>Seu espaço</Copy>
         </View>
-        <Reading text={guidance + ' Se precisar, peça ajuda.'} />
+        <Reading compact text={guidance + ' Se precisar, peça ajuda.'} />
       </View>
+      <Copy muted>{guidance}</Copy>
       <Field
         label="Usuário"
         value={username}

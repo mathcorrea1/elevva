@@ -19,7 +19,7 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
   const learner = preferenceOwner?.startsWith('learner:');
   const adult = !!preferenceOwner && !learner;
   const [visible, setVisible] = useState(false);
-  const [mode, setMode] = useState<'preset' | 'custom'>('preset');
+  const [mode, setMode] = useState<'preset' | 'custom'>('custom');
   const [topic, setTopic] = useState('navigation');
   const [customText, setCustomText] = useState('');
   const [consent, setConsent] = useState(false);
@@ -47,7 +47,7 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
     setFailed('');
     setFrameStatus('');
     setConsent(false);
-    setMode('preset');
+    setMode(adult ? 'custom' : 'preset');
     setTopic(learner ? 'learner' : 'navigation');
   }, [adult, learner]);
 
@@ -288,7 +288,6 @@ export function LibrasProvider({ children }: React.PropsWithChildren) {
               <>
                 <Copy muted>Escolha uma instrução pública de apoio para enviar ao VLibras.</Copy>
                 <Pills
-                  scrollable
                   value={topic}
                   options={[
                     { value: learner ? 'learner' : 'navigation', label: 'Navegação' },

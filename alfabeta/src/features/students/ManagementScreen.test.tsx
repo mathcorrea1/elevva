@@ -40,20 +40,20 @@ beforeEach(() => {
   mockJourney = 'teacher';
   mockItems = [];
 });
-const show = () => {
+const show = (params = {}) => {
   const navigation = { navigate: jest.fn(), setParams: jest.fn() };
   const view = render(
     <ThemeProvider>
-      <ManagementScreen {...({ navigation, route: {} } as any)} />
+      <ManagementScreen {...({ navigation, route: { params } } as any)} />
     </ThemeProvider>,
   );
   return { view, navigation };
 };
 
-test('the teacher sees "Alunos" and can still register, link and reach classes', () => {
+test('the teacher list keeps registration and classes without duplicating invitation acceptance', () => {
   const { view, navigation } = show();
   expect(view.getByRole('header', { name: 'Alunos' })).toBeTruthy();
-  expect(view.getByRole('button', { name: 'Vincular aluno por código' })).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Vincular aluno por código' })).toBeNull();
   fireEvent.press(view.getByRole('button', { name: 'Escolas e turmas' }));
   expect(navigation.navigate).toHaveBeenCalledWith('Schools', undefined);
   fireEvent.press(view.getByRole('button', { name: 'Adicionar aluno' }));
@@ -81,4 +81,9 @@ test('the teacher action menu keeps lesson assignment with the chosen student', 
     expect(view.getByRole('button', { name })).toBeTruthy();
   fireEvent.press(view.getByRole('button', { name: 'Atribuir aula' }));
   expect(navigation.navigate).toHaveBeenCalledWith('LessonLibrary', { studentId: 's1' });
+});
+
+test('invitation acceptance remains reachable from the profile deep link', () => {
+  const { view } = show({ invite: 1234 });
+  expect(view.getByLabelText('Código do convite de vínculo')).toBeTruthy();
 });

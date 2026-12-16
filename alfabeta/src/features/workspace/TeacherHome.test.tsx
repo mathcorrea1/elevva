@@ -87,22 +87,20 @@ test('a draft becomes the next step and opens that lesson', () => {
   expect(navigation.navigate).toHaveBeenCalledWith('LessonBuilder', { lessonId: 'l1' });
 });
 
-test('only an empty selected class offers registration', () => {
+test('a selected class does not put filters or registration back on the home screen', () => {
   mockClassroom = 'room-1';
-  const { view, navigation } = show();
-  fireEvent.press(view.getByRole('button', { name: 'Adicionar aluno' }));
-  expect(navigation.navigate).toHaveBeenCalledWith('Children', { add: expect.any(Number) });
+  const { view } = show();
+  expect(view.queryByText('Sua turma')).toBeNull();
+  expect(view.queryByRole('button', { name: 'Filtrar por turma' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Adicionar aluno' })).toBeNull();
+  expect(mockPaths.some((path) => path?.startsWith('/teaching'))).toBe(false);
 });
 
-test('a class with students previews three, never selecting one by itself', () => {
+test('home does not fetch or select students from a previously selected class', () => {
   mockClassroom = 'room-1';
   mockStudents = [1, 2, 3, 4].map((n) => ({ id: 's' + n, name: 'Aluno ' + n }));
-  const { view, navigation } = show();
+  const { view } = show();
   expect(mockUpdate).not.toHaveBeenCalled();
-  expect(view.queryByRole('button', { name: 'Aluno 4' })).toBeNull();
-  fireEvent.press(view.getByRole('button', { name: 'Ver os 4 alunos da turma' }));
-  expect(navigation.navigate).toHaveBeenLastCalledWith('Children', undefined);
-  fireEvent.press(view.getByRole('button', { name: 'Aluno 2' }));
-  expect(mockUpdate).toHaveBeenCalledWith({ studentId: 's2' });
-  expect(navigation.navigate).toHaveBeenLastCalledWith('Student', { student: mockStudents[1] });
+  expect(view.queryByRole('button', { name: 'Aluno 2' })).toBeNull();
+  expect(mockPaths.some((path) => path?.startsWith('/teaching'))).toBe(false);
 });
