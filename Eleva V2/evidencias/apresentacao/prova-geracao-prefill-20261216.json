@@ -1,0 +1,30 @@
+{
+  "generation_id": "d9746979-e5f6-4d96-89ee-151407280061",
+  "elapsed_seconds": 7,
+  "http": 200,
+  "origin": "live",
+  "model": "openai/gpt-oss-120b",
+  "created_at": "2026-12-16T17:50:12.760302+00:00",
+  "local_daily_operations_remaining": {
+    "project_remaining": 17,
+    "matheus_remaining": 4
+  },
+  "provider_headers_before_secondary_review": {
+    "x-ratelimit-remaining-requests": "99",
+    "x-ratelimit-remaining-tokens": "5548"
+  },
+  "title": "Formação de palavras de duas sílabas",
+  "second_reading": {
+    "second_reading": "done",
+    "doubts": []
+  },
+  "manual_review_findings": [
+    "A atividade de ordenar pede arrastar, mas o executor usa selecao e setas. Revisar essa instrucao no editor.",
+    "As silabas BO e LA foram apresentadas ja na ordem correta. Embaralhar antes de disponibilizar."
+  ],
+  "draft_created": false,
+  "published": false,
+  "assigned_to_students": false,
+  "student_progress_changed": false,
+  "test_teacher_is_synthetic": true
+}
