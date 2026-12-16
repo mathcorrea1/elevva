@@ -9,6 +9,13 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
+	redir /apresentacao /apresentacao/
+	# Landing e modo apresentação: arquivos próprios, sem cair no index do aplicativo.
+	handle /apresentacao/* {
+		root * /srv
+		header Cache-Control "no-cache"
+		file_server
+	}
 	handle /__eleva/web-health {
 		respond "eleva-web-ready" 200
 	}

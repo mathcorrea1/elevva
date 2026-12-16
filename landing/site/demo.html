@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elevva · Demonstração</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <nav aria-label="Controles da apresentação">
+    <a class="marca" href="./" title="Voltar à apresentação do Elevva"><img src="assets/icon.png" alt="" width="40" height="40">Elevva</a>
+    <button type="button" id="cheia">Tela cheia</button>
+    <div class="zoom" role="group" aria-label="Tamanho do texto na projeção">
+      <button type="button" id="menor" aria-label="Diminuir">A−</button>
+      <button type="button" id="maior" aria-label="Aumentar">A+</button>
+    </div>
+    <button type="button" id="recarregar">Recarregar</button>
+    <a class="acao" id="direto" href="/" target="_blank" rel="noopener">Abrir direto</a>
+  </nav>
+  <main id="palco">
+    <div id="tela">
+      <iframe id="app" title="Aplicativo Elevva" allow="fullscreen; clipboard-write; autoplay; encrypted-media"></iframe>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

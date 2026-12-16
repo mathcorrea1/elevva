@@ -1,0 +1,13 @@
+/* Identidade dos slides da defesa: Space Grotesk, Manrope, azul-marinho e verde-azulado. */
+@font-face{font-family:'Space Grotesk';font-weight:700;font-display:swap;src:url(assets/fonts/space-grotesk-700.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:400;font-display:swap;src:url(assets/fonts/manrope-400.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:600;font-display:swap;src:url(assets/fonts/manrope-600.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:700;font-display:swap;src:url(assets/fonts/manrope-700.woff2) format('woff2')}
+:root{--navy:#123b63;--blue:#185dce;--teal:#3f7f7d;--mist:#eaf1f8;--ink:#17212b;--soft:#405567;--white:#fff;--focus:#a64500}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--mist);-webkit-font-smoothing:antialiased}
+h1,h2,.marca{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--navy);letter-spacing:-.02em;line-height:1.08}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.marca{display:inline-flex;align-items:center;gap:10px;font-size:26px;text-decoration:none}
+.marca img{width:40px;height:40px;border-radius:11px}

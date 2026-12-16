@@ -13,6 +13,8 @@ RUN npm run check:release-env && npm run build:web
 
 FROM caddy:2.10.2-alpine
 COPY --from=web /build/dist /srv
+# Landing institucional e modo apresentação (estático, isolado do aplicativo).
+COPY landing/site /srv/apresentacao
 COPY deployment/web.Caddyfile /etc/caddy/Caddyfile
 ENV PORT=8080
 EXPOSE 8080
