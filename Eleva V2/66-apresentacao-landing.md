@@ -3,6 +3,69 @@
 Módulo em [`landing/`](../landing/README.md). O código do aplicativo, a API, a identidade, o banco e o
 APK 1.0.8 não mudaram. Só o serviço web ganha os arquivos estáticos (`Dockerfile` e `web.Caddyfile`).
 
+## Publicação concluída — Codex, 16/12/2026
+
+**Web publicada e verificada no Railway**, exclusivamente no serviço `web`, projeto
+`384d6963-1b59-476f-92a3-07ef31b53b11`, ambiente `production`.
+
+| Item | Resultado |
+|---|---|
+| Commit publicado | `7ce64fec5b9f32d91a1079fc4439391eeecc7c9b` |
+| Novo deployment web | `ae25d373-b10d-4be5-82c4-27e1e1a26db8` — **SUCCESS** |
+| Anterior/rollback confirmado antes da publicação | `52d38427-50e1-4b2b-9f43-151518b4633c` — SUCCESS, fonte `6c3f667` |
+| Operação | Publicação explícita do commit novo, sem redeploy da imagem antiga |
+| Deploy automático | Encontrado desligado e reconferido desligado ao final |
+| Falha bloqueante / rollback executado | Nenhuma / não foi necessário |
+
+O build da imagem ocorreu no Railway, sem instalar ou iniciar Docker localmente. API, identidade e
+Libras conservaram exatamente os deployments anteriores: `a6b7498d-b3ff-46ae-90b8-9d316f699470`,
+`c079e6de-4259-4356-910e-4ba0730b8c06` e `b4ea9109-72f3-402e-9989-985740616fc4`, respectivamente.
+Não houve edição de variáveis, migrations, seed/reset, troca de senha, geração de IA ou execução de aula.
+Somente sessões normais das contas sintéticas foram abertas pelos testes de login.
+
+### Verificações reais após publicar
+
+- **21 verificações HTTP aprovadas**: todos os arquivos de `landing/site` publicados com bytes/hash
+  iguais aos arquivos do commit; `/` abre o app, `/apresentacao` redireciona para `/apresentacao/`,
+  `demo.html` e seus assets carregam, health do web e da API retornam 200. Caminho inexistente da
+  apresentação retorna 404, e o isolamento da origem de Libras permanece preservado.
+- **Landing no navegador:** título correto, as duas ações Abrir aplicativo e o rodapé; larguras
+  1280, 1366, 1920, 390 e 320 px sem rolagem horizontal. Desktop abre `demo.html`; celular abre o app direto.
+- **Modo apresentação:** iframe da mesma origem, largura lógica de 390 px, app funcional. Entrar e
+  sair da tela cheia e A+/A− testados por cliques. O recarregamento do iframe e o da página inteira
+  preservaram a sessão. A mesma sessão também funcionou ao abrir `/` e voltar ao modo apresentação.
+- **Professor (conta sintética P/Marina), gestor (G) e estudante (Alice):** login pelo modo apresentação
+  e sessão após recarregar aprovados. A trilha Caminho das palavras apareceu para Alice; nenhuma aula
+  foi aberta no executor, respondida ou concluída. No estudante, modo apresentação e app sem rolagem
+  horizontal nas larguras externas 1280, 390 e 320 px.
+- **VLibras publicado:** Perfil → Apoio em Libras → guia Aulas → consentir → abrir. Avatar visível
+  no player e tradução real HTTP **200** em `traducao2.vlibras.gov.br/translate`, com texto público.
+  A solicitação de coleta anônima do próprio VLibras foi recusada; a tradução funcionou. Não houve
+  envio automático de registros privados nem validação linguística. O serviço externo conserva
+  avisos de permissões/sensores no console; não foram ampliadas permissões para contorná-los.
+- As credenciais vieram dos arquivos privados locais por canal temporário de uso único; não foram
+  incluídas em código versionado, URL, log, recibo ou captura. O acesso pessoal do Matheus não foi
+  usado nesta publicação; o teste feito foi com as contas sintéticas acima.
+
+Evidências: [recibo HTTP](evidencias/apresentacao/publicacao-http-20261216.json),
+[recibo dos percursos](evidencias/apresentacao/publicacao-browser-20261216.json),
+[professor publicado](evidencias/apresentacao/09-professor-publicado.png) e
+[VLibras publicado](evidencias/apresentacao/10-vlibras-publicado.png). São capturas da web real,
+não de uma nova build Android. O APK continua na versão 1.0.8.
+
+### O que falta para a apresentação de hoje
+
+1. Entrar com o Matheus no modo apresentação e conferir os contextos Professor e Gestor.
+2. Ensaiar no computador/projetor reais, F12 fechado e zoom 100%, incluindo tela cheia, som e
+   leitura de Ouvir instrução. A audibilidade no local não é demonstrada por uma execução automatizada.
+3. Manter o APK1.0.8 instalado/logado como reserva e as capturas disponíveis. Nenhum APK novo é
+   necessário para a landing.
+4. Preservar a aula principal da Alice durante o ensaio. Se a rede/IA falhar, usar propostas e
+   resultados já salvos; não repetir gerações para testar a infraestrutura no horário da apresentação.
+
+Os registros de testes locais do Claude abaixo continuam como evidência anterior, distintos da
+publicação e dos testes remotos desta seção.
+
 ## Endereços depois do deploy
 
 - Landing: https://web-production-56933b0d.up.railway.app/apresentacao/

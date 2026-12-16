@@ -1,0 +1,74 @@
+{
+  "checked_at": "2026-12-16T09:34:37-03:00",
+  "deployment": "ae25d373-b10d-4be5-82c4-27e1e1a26db8",
+  "status": "SUCCESS",
+  "source": "7ce64fec5b9f32d91a1079fc4439391eeecc7c9b",
+  "rollback_confirmed": "52d38427-50e1-4b2b-9f43-151518b4633c",
+  "rollback_performed": false,
+  "web_only": true,
+  "web_autodeploy_disabled_before_and_after": true,
+  "unchanged_services": {
+    "api": "a6b7498d-b3ff-46ae-90b8-9d316f699470",
+    "identity": "c079e6de-4259-4356-910e-4ba0730b8c06",
+    "libras": "b4ea9109-72f3-402e-9989-985740616fc4"
+  },
+  "landing": {
+    "title": "Elevva ? Educa??o inteligente. Aprendizagem inclusiva.",
+    "footer_present": true,
+    "both_open_buttons_checked": true,
+    "desktop_targets_demo": true,
+    "mobile_targets_direct_app": true,
+    "viewport_widths_no_horizontal_overflow": [
+      1280,
+      1366,
+      1920,
+      390,
+      320
+    ]
+  },
+  "demo": {
+    "iframe_same_origin": true,
+    "logical_width": 390,
+    "fullscreen_enter_exit": true,
+    "zoom_controls": true,
+    "iframe_reload_preserves_session": true,
+    "outer_reload_preserves_session": true,
+    "session_shared_with_direct_app": true,
+    "student_external_widths_no_horizontal_overflow": [
+      1280,
+      390,
+      320
+    ]
+  },
+  "accounts_tested": {
+    "synthetic_teacher_P": true,
+    "synthetic_manager_G": true,
+    "synthetic_student_Alice": true,
+    "all_preserved_session_after_reload": true,
+    "personal_Matheus": false
+  },
+  "libras": {
+    "public_guide": "Aulas",
+    "consent_obtained": true,
+    "avatar_visually_inspected": true,
+    "canvas_present": true,
+    "translate_http_status": 200,
+    "anonymous_telemetry_declined": true,
+    "linguistic_validation": false,
+    "sensor_permissions_expanded": false
+  },
+  "operator_database_writes": false,
+  "normal_auth_sessions_created": true,
+  "variables_changed": false,
+  "seed_or_reset": false,
+  "password_changed": false,
+  "ai_provider_calls": 0,
+  "lessons_opened_answered_or_completed": false,
+  "blocking_failures": [],
+  "remaining_manual_acceptance": [
+    "Matheus professor and manager in presentation mode",
+    "Actual projector/fullscreen and audible PT-BR reading",
+    "APK1.0.8 available on phone"
+  ],
+  "credentials_in_code_url_log_or_screenshot": false
+}
