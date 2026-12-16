@@ -36,6 +36,16 @@ projetor. O aplicativo usa as dimensões da janela para montar layouts e painéi
 essas dimensões são as de um celular. Nenhuma proteção do navegador foi desativada, e login, sessão
 e VLibras continuam os mesmos.
 
+### Preencher aula para a defesa
+
+Na tela **Criar com IA**, aparece **Preencher aula** nos controles externos do modo apresentação.
+Preenche um objetivo público de palavras com duas sílabas, foco silábico com valor sonoro e duas
+atividades (escolha única e ordenação), incluindo a declaração de conteúdo apenas pedagógico.
+Confira o formulário e use **Gerar proposta de aula** dentro do app. O atalho não chama IA, não
+salva, não publica e não altera o APK. A qualidade da resposta continua sujeita à IA e à revisão.
+O script usa os campos/botões visíveis do iframe da mesma origem; fica oculto nas demais telas e
+não acessa credenciais ou estado interno do React. Se os controles mudarem, informa falha sem enviar nada.
+
 ## Origem dos materiais
 
 - `assets/lumi.webp` e `assets/icon.png`: mascote e ícone oficiais do app (`alfabeta/src/assets`).
